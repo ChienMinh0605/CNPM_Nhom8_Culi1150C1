@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Cài jsoncpp (lớp Model dùng)
+        run: sudo apt-get update && sudo apt-get install -y libjsoncpp-dev
       - name: Cấu hình
         run: cmake -S backend -B backend/build -DBUILD_SERVER=OFF -DBUILD_TESTS=ON
       - name: Biên dịch

@@ -5,7 +5,9 @@
 #include "utils/DateTime.h"
 #include "utils/DbError.h"
 
+using dcsv::ClosedDay;
 using dcsv::makeError;
+using dcsv::TimeSlot;
 using dcsv::TimeSlotRepository;
 using drogon::HttpRequestPtr;
 using drogon::HttpResponse;
@@ -14,15 +16,10 @@ using drogon::Task;
 
 namespace {
 
-// Giờ dạng HH:MM nên so sánh chuỗi cũng là so sánh giờ.
-bool isValidSlot(const std::shared_ptr<Json::Value> &body) {
-  if (!body || !body->isObject()) return false;
-  const Json::Value &b = *body;
-  return b["startTime"].isString() && b["endTime"].isString() &&
-         dcsv::isValidTime(b["startTime"].asString()) &&
-         dcsv::isValidTime(b["endTime"].asString()) &&
-         b["startTime"].asString() < b["endTime"].asString() &&
-         b["capacity"].isInt() && b["capacity"].asInt() > 0;
+// Body sai dạng JSON thì coi như rỗng để Model báo không hợp lệ.
+Json::Value bodyOf(const HttpRequestPtr &req) {
+  const auto body = req->getJsonObject();
+  return body ? *body : Json::Value();
 }
 
 HttpResponsePtr badSlot() {
@@ -52,52 +49,37 @@ HttpResponsePtr noContent() {
   return resp;
 }
 
-HttpResponsePtr listOf(Json::Value items) {
-  Json::Value body;
-  body["total"] = items.size();
-  body["items"] = std::move(items);
-  return HttpResponse::newHttpJsonResponse(body);
-}
-
 }  // namespace
 
 Task<HttpResponsePtr> TimeSlotController::list(HttpRequestPtr) {
-  co_return listOf(co_await TimeSlotRepository::findAll());
+  co_return dcsv::listResponse(co_await TimeSlotRepository::findAll());
 }
 
 Task<HttpResponsePtr> TimeSlotController::create(HttpRequestPtr req) {
-  const auto body = req->getJsonObject();
-  if (!isValidSlot(body)) co_return badSlot();
-  const Json::Value &b = *body;
-  Json::Value created;
+  const auto input = TimeSlot::fromJson(bodyOf(req));
+  if (!input) co_return badSlot();
+  TimeSlot created;
   try {
-    created = co_await TimeSlotRepository::insert(
-        b["startTime"].asString(), b["endTime"].asString(),
-        b["capacity"].asInt());
+    created = co_await TimeSlotRepository::insert(*input);
   } catch (const drogon::orm::DrogonDbException &e) {
     if (dcsv::sqlState(e) != dcsv::SQL_EXCLUSION_VIOLATION) throw;
     co_return overlap();
   }
-  auto resp = HttpResponse::newHttpJsonResponse(created);
-  resp->setStatusCode(drogon::k201Created);
-  co_return resp;
+  co_return dcsv::modelResponse(created, drogon::k201Created);
 }
 
 Task<HttpResponsePtr> TimeSlotController::update(HttpRequestPtr req, long id) {
-  const auto body = req->getJsonObject();
-  if (!isValidSlot(body)) co_return badSlot();
-  const Json::Value &b = *body;
-  Json::Value updated;
+  const auto input = TimeSlot::fromJson(bodyOf(req));
+  if (!input) co_return badSlot();
+  std::optional<TimeSlot> updated;
   try {
-    updated = co_await TimeSlotRepository::update(
-        id, b["startTime"].asString(), b["endTime"].asString(),
-        b["capacity"].asInt());
+    updated = co_await TimeSlotRepository::update(id, *input);
   } catch (const drogon::orm::DrogonDbException &e) {
     if (dcsv::sqlState(e) != dcsv::SQL_EXCLUSION_VIOLATION) throw;
     co_return overlap();
   }
-  if (updated.isNull()) co_return notFound("khung giờ");
-  co_return HttpResponse::newHttpJsonResponse(updated);
+  if (!updated) co_return notFound("khung giờ");
+  co_return dcsv::modelResponse(*updated);
 }
 
 Task<HttpResponsePtr> TimeSlotController::remove(HttpRequestPtr, long id) {
@@ -114,21 +96,14 @@ Task<HttpResponsePtr> TimeSlotController::remove(HttpRequestPtr, long id) {
 }
 
 Task<HttpResponsePtr> TimeSlotController::listClosedDays(HttpRequestPtr) {
-  co_return listOf(co_await TimeSlotRepository::findClosedDays());
+  co_return dcsv::listResponse(co_await TimeSlotRepository::findClosedDays());
 }
 
 Task<HttpResponsePtr> TimeSlotController::saveClosedDay(HttpRequestPtr req) {
-  const auto body = req->getJsonObject();
-  if (!body || !body->isObject() || !(*body)["date"].isString() ||
-      !dcsv::isValidDate((*body)["date"].asString()) ||
-      (body->isMember("reason") && !(*body)["reason"].isString())) {
-    co_return badDate();
-  }
-  auto resp = HttpResponse::newHttpJsonResponse(
-      co_await TimeSlotRepository::saveClosedDay(
-          (*body)["date"].asString(), body->get("reason", "").asString()));
-  resp->setStatusCode(drogon::k201Created);
-  co_return resp;
+  const auto input = ClosedDay::fromJson(bodyOf(req));
+  if (!input) co_return badDate();
+  const ClosedDay saved = co_await TimeSlotRepository::saveClosedDay(*input);
+  co_return dcsv::modelResponse(saved, drogon::k201Created);
 }
 
 Task<HttpResponsePtr> TimeSlotController::removeClosedDay(HttpRequestPtr,

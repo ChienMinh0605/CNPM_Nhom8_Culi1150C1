@@ -2,9 +2,13 @@
 
 #include <drogon/orm/DbClient.h>
 #include <drogon/utils/coroutine.h>
-#include <json/json.h>
 
+#include <optional>
 #include <string>
+#include <vector>
+
+#include "models/TicketOrder.h"
+#include "models/TimeSlot.h"
 
 namespace dcsv {
 
@@ -12,16 +16,15 @@ namespace dcsv {
 // Các hàm nhận db để chạy được trong cùng một giao dịch.
 class TicketOrderRepository {
  public:
-  // { inRange, closed, reason }: ngày có nằm trong 30 ngày tới không (theo giờ
-  // Việt Nam) và có phải ngày đóng cửa không.
-  static drogon::Task<Json::Value> dayStatus(drogon::orm::DbClientPtr db,
-                                             std::string date);
+  // Ngày có nằm trong 30 ngày tới không (theo giờ Việt Nam) và có phải ngày
+  // đóng cửa không.
+  static drogon::Task<DayStatus> dayStatus(drogon::orm::DbClientPtr db,
+                                           std::string date);
 
-  // Các khung giờ còn bán được của ngày, mỗi khung
-  // { id, startTime, endTime, capacity, remaining }. Khung giờ đã qua của hôm
-  // nay không có trong danh sách.
-  static drogon::Task<Json::Value> findSlots(drogon::orm::DbClientPtr db,
-                                             std::string date);
+  // Các khung giờ còn bán được của ngày, kèm số chỗ còn lại. Khung giờ đã qua
+  // của hôm nay không có trong danh sách.
+  static drogon::Task<std::vector<SlotAvailability>> findSlots(
+      drogon::orm::DbClientPtr db, std::string date);
 
   // Khóa dòng khung giờ tới hết giao dịch để hai người mua cùng lúc phải xếp
   // hàng (NFR07), rồi trả số chỗ còn lại; -1 nếu khung giờ không bán được
@@ -30,24 +33,22 @@ class TicketOrderRepository {
                                                      long slotId,
                                                      std::string date);
 
-  // itemsJson: [{ "ticketTypeId": 1, "quantity": 2 }, ...].
-  // Trả [{ ticketTypeId, quantity, price }] của các loại vé đang bán và khóa
-  // giá của chúng tới hết giao dịch.
-  static drogon::Task<Json::Value> priceItems(drogon::orm::DbClientPtr db,
-                                              std::string itemsJson);
+  // Điền giá hiện tại (unitPrice) cho các dòng vé thuộc loại vé đang bán và
+  // khóa giá của chúng tới hết giao dịch. Loại vé không có hoặc đã tắt thì
+  // bị bỏ khỏi kết quả.
+  static drogon::Task<std::vector<OrderLine>> priceLines(
+      drogon::orm::DbClientPtr db, std::vector<OrderLine> lines);
 
-  // Lưu đơn Chờ thanh toán, giữ chỗ holdMinutes phút. Trả
-  // { code, visitDate, timeSlotId, status, totalAmount, expiresAt }.
-  static drogon::Task<Json::Value> insert(drogon::orm::DbClientPtr db,
-                                          std::string date, long slotId,
-                                          int totalAmount, std::string itemsJson,
-                                          int holdMinutes);
+  // Lưu đơn Chờ thanh toán, giữ chỗ holdMinutes phút. paymentUrl để trống.
+  static drogon::Task<CreatedOrder> insert(drogon::orm::DbClientPtr db,
+                                           std::string date, long slotId,
+                                           int totalAmount,
+                                           std::vector<OrderLine> lines,
+                                           int holdMinutes);
 
-  // { code, status, visitDate, startTime, endTime, totalAmount, checkedInAt,
-  //   items: [{ name, quantity, unitPrice }] }; null nếu không có đơn này.
-  // checkedInAt là giờ Việt Nam dạng ISO 8601, null nếu chưa soát.
-  static drogon::Task<Json::Value> findByCode(drogon::orm::DbClientPtr db,
-                                              std::string code);
+  // nullopt nếu không có đơn này.
+  static drogon::Task<std::optional<TicketOrder>> findByCode(
+      drogon::orm::DbClientPtr db, std::string code);
 
   // Chuyển đơn sang Đã thanh toán nếu còn Chờ thanh toán và chưa hết giữ chỗ.
   // Trả false nếu không đổi được.

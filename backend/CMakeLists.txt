@@ -19,21 +19,32 @@ target_include_directories(dcsv_core PUBLIC src)
 find_package(OpenSSL REQUIRED)
 target_link_libraries(dcsv_core PRIVATE OpenSSL::Crypto)
 
-# ---- dcsv_server: máy chủ REST dùng Drogon ----
+# ---- dcsv_models: lớp Model (thực thể theo Hình 10 và DTO), chỉ cần jsoncpp ----
+# Drogon tự tìm jsoncpp; tìm thêm lần nữa thì jsoncpp báo trùng target, nên
+# tìm Drogon trước và chỉ tự tìm jsoncpp khi build test không có Drogon.
 if(BUILD_SERVER)
   find_package(Drogon CONFIG REQUIRED)
+endif()
+if(NOT TARGET JsonCpp::JsonCpp)
+  find_package(jsoncpp CONFIG REQUIRED)
+endif()
+file(GLOB MODEL_SOURCES CONFIGURE_DEPENDS src/models/*.cc)
+add_library(dcsv_models ${MODEL_SOURCES})
+target_link_libraries(dcsv_models PUBLIC dcsv_core JsonCpp::JsonCpp)
+
+# ---- dcsv_server: máy chủ REST dùng Drogon ----
+if(BUILD_SERVER)
   file(GLOB_RECURSE SERVER_SOURCES CONFIGURE_DEPENDS
     src/main.cc
     src/controllers/*.cc
     src/services/*.cc
     src/repositories/*.cc
-    src/models/*.cc
     src/filters/*.cc
     src/integrations/*.cc
     src/jobs/*.cc
   )
   add_executable(dcsv_server ${SERVER_SOURCES})
-  target_link_libraries(dcsv_server PRIVATE dcsv_core Drogon::Drogon)
+  target_link_libraries(dcsv_server PRIVATE dcsv_models Drogon::Drogon)
 endif()
 
 # ---- Unit test ----
@@ -49,7 +60,7 @@ if(BUILD_TESTS)
   endif()
   file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/*.cc)
   add_executable(dcsv_tests ${TEST_SOURCES})
-  target_link_libraries(dcsv_tests PRIVATE dcsv_core GTest::gtest_main)
+  target_link_libraries(dcsv_tests PRIVATE dcsv_models GTest::gtest_main)
   include(GoogleTest)
   gtest_discover_tests(dcsv_tests)
 endif()

@@ -25,7 +25,7 @@ const char *ITEMS =
 
 }  // namespace
 
-drogon::Task<Json::Value> TicketOrderRepository::dayStatus(
+drogon::Task<DayStatus> TicketOrderRepository::dayStatus(
     drogon::orm::DbClientPtr db, std::string date) {
   const auto rows = co_await db->execSqlCoro(
       std::string("SELECT $1::date BETWEEN ") + VN_NOW + "::date AND " +
@@ -33,16 +33,14 @@ drogon::Task<Json::Value> TicketOrderRepository::dayStatus(
           "::date + 30 AS in_range, "
           "(SELECT reason FROM closed_days WHERE day = $1::date) AS reason",
       date);
-  Json::Value status;
-  status["inRange"] = rows[0]["in_range"].as<bool>();
-  status["closed"] = !rows[0]["reason"].isNull();
-  status["reason"] = rows[0]["reason"].isNull()
-                         ? ""
-                         : rows[0]["reason"].as<std::string>();
+  DayStatus status;
+  status.inRange = rows[0]["in_range"].as<bool>();
+  status.closed = !rows[0]["reason"].isNull();
+  if (status.closed) status.reason = rows[0]["reason"].as<std::string>();
   co_return status;
 }
 
-drogon::Task<Json::Value> TicketOrderRepository::findSlots(
+drogon::Task<std::vector<SlotAvailability>> TicketOrderRepository::findSlots(
     drogon::orm::DbClientPtr db, std::string date) {
   const auto rows = co_await db->execSqlCoro(
       std::string("SELECT s.id, to_char(s.start_time, 'HH24:MI') AS start_time, "
@@ -51,17 +49,17 @@ drogon::Task<Json::Value> TicketOrderRepository::findSlots(
           HELD_SEATS + ", 0) AS remaining FROM time_slots s WHERE NOT " +
           slotIsOver() + " ORDER BY s.start_time",
       date);
-  Json::Value items(Json::arrayValue);
+  std::vector<SlotAvailability> slots;
   for (const auto &row : rows) {
-    Json::Value item;
-    item["id"] = row["id"].as<Json::Int64>();
-    item["startTime"] = row["start_time"].as<std::string>();
-    item["endTime"] = row["end_time"].as<std::string>();
-    item["capacity"] = row["capacity"].as<int>();
-    item["remaining"] = row["remaining"].as<int>();
-    items.append(item);
+    SlotAvailability slot;
+    slot.slot.id = row["id"].as<long>();
+    slot.slot.startTime = row["start_time"].as<std::string>();
+    slot.slot.endTime = row["end_time"].as<std::string>();
+    slot.slot.capacity = row["capacity"].as<int>();
+    slot.remaining = row["remaining"].as<int>();
+    slots.push_back(slot);
   }
-  co_return items;
+  co_return slots;
 }
 
 drogon::Task<int> TicketOrderRepository::lockSlotAndCountRemaining(
@@ -82,27 +80,24 @@ drogon::Task<int> TicketOrderRepository::lockSlotAndCountRemaining(
   co_return remaining > 0 ? remaining : 0;
 }
 
-drogon::Task<Json::Value> TicketOrderRepository::priceItems(
-    drogon::orm::DbClientPtr db, std::string itemsJson) {
+drogon::Task<std::vector<OrderLine>> TicketOrderRepository::priceLines(
+    drogon::orm::DbClientPtr db, std::vector<OrderLine> lines) {
   const auto rows = co_await db->execSqlCoro(
       std::string("SELECT t.id, r.quantity, t.price FROM ") + ITEMS +
           " JOIN ticket_types t ON t.id = r.\"ticketTypeId\" AND t.active "
           "FOR SHARE OF t",
-      itemsJson);
-  Json::Value items(Json::arrayValue);
+      OrderLine::listToJson(lines));
+  std::vector<OrderLine> priced;
   for (const auto &row : rows) {
-    Json::Value item;
-    item["ticketTypeId"] = row["id"].as<Json::Int64>();
-    item["quantity"] = row["quantity"].as<int>();
-    item["price"] = row["price"].as<int>();
-    items.append(item);
+    priced.push_back({row["id"].as<long>(), row["quantity"].as<int>(),
+                      row["price"].as<int>()});
   }
-  co_return items;
+  co_return priced;
 }
 
-drogon::Task<Json::Value> TicketOrderRepository::insert(
+drogon::Task<CreatedOrder> TicketOrderRepository::insert(
     drogon::orm::DbClientPtr db, std::string date, long slotId, int totalAmount,
-    std::string itemsJson, int holdMinutes) {
+    std::vector<OrderLine> lines, int holdMinutes) {
   const auto rows = co_await db->execSqlCoro(
       "INSERT INTO ticket_orders "
       "(visit_date, time_slot_id, total_amount, expires_at) "
@@ -115,18 +110,18 @@ drogon::Task<Json::Value> TicketOrderRepository::insert(
                   "(order_id, ticket_type_id, quantity, unit_price) "
                   "SELECT $2, t.id, r.quantity, t.price FROM ") +
           ITEMS + " JOIN ticket_types t ON t.id = r.\"ticketTypeId\"",
-      itemsJson, rows[0]["id"].as<Json::Int64>());
-  Json::Value order;
-  order["code"] = rows[0]["code"].as<std::string>();
-  order["visitDate"] = date;
-  order["timeSlotId"] = static_cast<Json::Int64>(slotId);
-  order["status"] = rows[0]["status"].as<std::string>();
-  order["totalAmount"] = totalAmount;
-  order["expiresAt"] = rows[0]["expires_at"].as<std::string>();
+      OrderLine::listToJson(lines), rows[0]["id"].as<long>());
+  CreatedOrder order;
+  order.code = rows[0]["code"].as<std::string>();
+  order.visitDate = date;
+  order.timeSlotId = slotId;
+  order.status = orderStatusFrom(rows[0]["status"].as<std::string>());
+  order.totalAmount = totalAmount;
+  order.expiresAt = rows[0]["expires_at"].as<std::string>();
   co_return order;
 }
 
-drogon::Task<Json::Value> TicketOrderRepository::findByCode(
+drogon::Task<std::optional<TicketOrder>> TicketOrderRepository::findByCode(
     drogon::orm::DbClientPtr db, std::string code) {
   const auto rows = co_await db->execSqlCoro(
       "SELECT o.id, o.code, o.status, to_char(o.visit_date, 'YYYY-MM-DD') "
@@ -137,30 +132,27 @@ drogon::Task<Json::Value> TicketOrderRepository::findByCode(
       "FROM ticket_orders o JOIN time_slots s ON s.id = o.time_slot_id "
       "WHERE o.code = $1",
       code);
-  if (rows.empty()) co_return Json::Value();
+  if (rows.empty()) co_return std::nullopt;
   const auto &row = rows[0];
-  Json::Value order;
-  order["code"] = row["code"].as<std::string>();
-  order["status"] = row["status"].as<std::string>();
-  order["visitDate"] = row["visit_date"].as<std::string>();
-  order["startTime"] = row["start_time"].as<std::string>();
-  order["endTime"] = row["end_time"].as<std::string>();
-  order["totalAmount"] = row["total_amount"].as<int>();
-  order["checkedInAt"] = row["checked_in_at"].isNull()
-                             ? Json::Value()
-                             : Json::Value(row["checked_in_at"].as<std::string>());
-  order["items"] = Json::Value(Json::arrayValue);
+  TicketOrder order;
+  order.code = row["code"].as<std::string>();
+  order.status = orderStatusFrom(row["status"].as<std::string>());
+  order.visitDate = row["visit_date"].as<std::string>();
+  order.startTime = row["start_time"].as<std::string>();
+  order.endTime = row["end_time"].as<std::string>();
+  order.totalAmount = row["total_amount"].as<int>();
+  if (!row["checked_in_at"].isNull()) {
+    order.checkedInAt = row["checked_in_at"].as<std::string>();
+  }
   const auto items = co_await db->execSqlCoro(
       "SELECT t.name, i.quantity, i.unit_price FROM order_items i "
       "JOIN ticket_types t ON t.id = i.ticket_type_id "
       "WHERE i.order_id = $1 ORDER BY t.id",
-      row["id"].as<Json::Int64>());
+      row["id"].as<long>());
   for (const auto &itemRow : items) {
-    Json::Value item;
-    item["name"] = itemRow["name"].as<std::string>();
-    item["quantity"] = itemRow["quantity"].as<int>();
-    item["unitPrice"] = itemRow["unit_price"].as<int>();
-    order["items"].append(item);
+    order.items.push_back({itemRow["name"].as<std::string>(),
+                           itemRow["quantity"].as<int>(),
+                           itemRow["unit_price"].as<int>()});
   }
   co_return order;
 }

@@ -1,7 +1,5 @@
 #include "controllers/TicketOrderController.h"
 
-#include <set>
-
 #include "repositories/TicketTypeRepository.h"
 #include "services/TicketOrderService.h"
 #include "utils/ApiResponse.h"
@@ -40,88 +38,55 @@ dcsv::VnpayParams vnpayParams(const HttpRequestPtr &req) {
   return params;
 }
 
-// Mỗi dòng một loại vé khác nhau, số lượng dương, cả đơn tối đa 10 vé (FR38).
-bool isValidItems(const Json::Value &items) {
-  if (!items.isArray() || items.empty()) return false;
-  std::set<Json::Int64> typeIds;
-  int quantity = 0;
-  for (const auto &item : items) {
-    if (!item.isObject() || !item["ticketTypeId"].isInt64() ||
-        !item["quantity"].isInt() || item["quantity"].asInt() <= 0 ||
-        item["quantity"].asInt() > TicketOrderService::MAX_TICKETS_PER_ORDER ||
-        !typeIds.insert(item["ticketTypeId"].asInt64()).second) {
-      return false;
-    }
-    quantity += item["quantity"].asInt();
-  }
-  return quantity <= TicketOrderService::MAX_TICKETS_PER_ORDER;
-}
-
 }  // namespace
 
 Task<HttpResponsePtr> TicketOrderController::ticketTypes(HttpRequestPtr) {
-  Json::Value body;
-  body["items"] = co_await dcsv::TicketTypeRepository::findActive();
-  body["total"] = body["items"].size();
-  co_return HttpResponse::newHttpJsonResponse(body);
+  co_return dcsv::listResponse(
+      co_await dcsv::TicketTypeRepository::findActive());
 }
 
 Task<HttpResponsePtr> TicketOrderController::availability(HttpRequestPtr req) {
   const std::string date = req->getParameter("date");
   if (!dcsv::isValidDate(date)) co_return badDate();
-  Json::Value result;
+  dcsv::DayAvailability result;
   try {
     result = co_await TicketOrderService::availability(date);
   } catch (const OrderError &e) {
     co_return orderError(e);
   }
-  co_return HttpResponse::newHttpJsonResponse(result);
+  co_return dcsv::modelResponse(result);
 }
 
 Task<HttpResponsePtr> TicketOrderController::create(HttpRequestPtr req) {
   const auto body = req->getJsonObject();
-  if (!body || !body->isObject() || !(*body)["visitDate"].isString() ||
-      !dcsv::isValidDate((*body)["visitDate"].asString())) {
-    co_return badDate();
+  std::string error;
+  auto request =
+      dcsv::CreateOrderRequest::fromJson(body ? *body : Json::Value(), &error);
+  if (!request) {
+    co_return makeError(drogon::k400BadRequest, "INVALID_INPUT", error);
   }
-  const Json::Value &b = *body;
-  if (!b["timeSlotId"].isInt64() || !isValidItems(b["items"])) {
-    co_return makeError(drogon::k400BadRequest, "INVALID_INPUT",
-                        "Cần chọn khung giờ và từ 1 đến 10 vé, mỗi loại vé "
-                        "một dòng");
-  }
-  // Chỉ chuyển hai trường cần dùng xuống dưới, bỏ mọi trường lạ khách gửi.
-  Json::Value items(Json::arrayValue);
-  for (const auto &item : b["items"]) {
-    Json::Value clean;
-    clean["ticketTypeId"] = item["ticketTypeId"].asInt64();
-    clean["quantity"] = item["quantity"].asInt();
-    items.append(clean);
-  }
-  Json::Value order;
+  dcsv::CreatedOrder order;
   try {
-    order = co_await TicketOrderService::createOrder(
-        b["visitDate"].asString(), b["timeSlotId"].asInt64(), items,
-        req->peerAddr().toIp());
+    order = co_await TicketOrderService::createOrder(std::move(*request),
+                                                     req->peerAddr().toIp());
   } catch (const OrderError &e) {
     co_return orderError(e);
   }
-  auto resp = HttpResponse::newHttpJsonResponse(order);
-  resp->setStatusCode(drogon::k201Created);
-  co_return resp;
+  co_return dcsv::modelResponse(order, drogon::k201Created);
 }
 
 Task<HttpResponsePtr> TicketOrderController::paymentReturn(HttpRequestPtr req) {
-  Json::Value order;
+  dcsv::PaymentResult result;
   try {
-    order = co_await TicketOrderService::paymentResult(vnpayParams(req));
+    result = co_await TicketOrderService::paymentResult(vnpayParams(req));
   } catch (const OrderError &e) {
     co_return orderError(e);
   }
-  co_return HttpResponse::newHttpJsonResponse(order);
+  co_return dcsv::modelResponse(result);
 }
 
 Task<HttpResponsePtr> TicketOrderController::paymentIpn(HttpRequestPtr req) {
-  co_return HttpResponse::newHttpJsonResponse(
-      co_await TicketOrderService::confirmPayment(vnpayParams(req)));
+  const dcsv::IpnReply reply =
+      co_await TicketOrderService::confirmPayment(vnpayParams(req));
+  co_return dcsv::modelResponse(reply);
 }

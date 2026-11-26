@@ -8,55 +8,53 @@ namespace {
 
 const char *COLUMNS = "id, name, audience, price, active";
 
-Json::Value toJson(const drogon::orm::Row &row) {
-  Json::Value item;
-  item["id"] = row["id"].as<Json::Int64>();
-  item["name"] = row["name"].as<std::string>();
-  item["audience"] = row["audience"].as<std::string>();
-  item["price"] = row["price"].as<int>();
-  item["active"] = row["active"].as<bool>();
-  return item;
+TicketType fromRow(const drogon::orm::Row &row) {
+  TicketType type;
+  type.id = row["id"].as<long>();
+  type.name = row["name"].as<std::string>();
+  type.audience = row["audience"].as<std::string>();
+  type.price = row["price"].as<int>();
+  type.active = row["active"].as<bool>();
+  return type;
+}
+
+std::vector<TicketType> fromRows(const drogon::orm::Result &rows) {
+  std::vector<TicketType> types;
+  for (const auto &row : rows) types.push_back(fromRow(row));
+  return types;
 }
 
 }  // namespace
 
-drogon::Task<Json::Value> TicketTypeRepository::findAll() {
-  const auto rows = co_await drogon::app().getDbClient()->execSqlCoro(
-      std::string("SELECT ") + COLUMNS + " FROM ticket_types ORDER BY id");
-  Json::Value items(Json::arrayValue);
-  for (const auto &row : rows) items.append(toJson(row));
-  co_return items;
+drogon::Task<std::vector<TicketType>> TicketTypeRepository::findAll() {
+  co_return fromRows(co_await drogon::app().getDbClient()->execSqlCoro(
+      std::string("SELECT ") + COLUMNS + " FROM ticket_types ORDER BY id"));
 }
 
-drogon::Task<Json::Value> TicketTypeRepository::findActive() {
-  const auto rows = co_await drogon::app().getDbClient()->execSqlCoro(
+drogon::Task<std::vector<TicketType>> TicketTypeRepository::findActive() {
+  co_return fromRows(co_await drogon::app().getDbClient()->execSqlCoro(
       std::string("SELECT ") + COLUMNS +
-      " FROM ticket_types WHERE active ORDER BY id");
-  Json::Value items(Json::arrayValue);
-  for (const auto &row : rows) items.append(toJson(row));
-  co_return items;
+      " FROM ticket_types WHERE active ORDER BY id"));
 }
 
-drogon::Task<Json::Value> TicketTypeRepository::insert(std::string name,
-                                                       std::string audience,
-                                                       int price, bool active) {
+drogon::Task<TicketType> TicketTypeRepository::insert(TicketType type) {
   const auto rows = co_await drogon::app().getDbClient()->execSqlCoro(
       std::string("INSERT INTO ticket_types (name, audience, price, active) "
                   "VALUES ($1, $2, $3, $4) RETURNING ") +
           COLUMNS,
-      name, audience, price, active);
-  co_return toJson(rows[0]);
+      type.name, type.audience, type.price, type.active);
+  co_return fromRow(rows[0]);
 }
 
-drogon::Task<Json::Value> TicketTypeRepository::update(long id, std::string name,
-                                                       std::string audience,
-                                                       int price, bool active) {
+drogon::Task<std::optional<TicketType>> TicketTypeRepository::update(
+    long id, TicketType type) {
   const auto rows = co_await drogon::app().getDbClient()->execSqlCoro(
       std::string("UPDATE ticket_types SET name = $1, audience = $2, "
                   "price = $3, active = $4 WHERE id = $5 RETURNING ") +
           COLUMNS,
-      name, audience, price, active, id);
-  co_return rows.empty() ? Json::Value() : toJson(rows[0]);
+      type.name, type.audience, type.price, type.active, id);
+  if (rows.empty()) co_return std::nullopt;
+  co_return fromRow(rows[0]);
 }
 
 drogon::Task<bool> TicketTypeRepository::remove(long id) {

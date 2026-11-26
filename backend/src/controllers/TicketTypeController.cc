@@ -5,6 +5,7 @@
 #include "utils/DbError.h"
 
 using dcsv::makeError;
+using dcsv::TicketType;
 using dcsv::TicketTypeRepository;
 using drogon::HttpRequestPtr;
 using drogon::HttpResponse;
@@ -13,13 +14,10 @@ using drogon::Task;
 
 namespace {
 
-bool isValid(const std::shared_ptr<Json::Value> &body) {
-  if (!body || !body->isObject()) return false;
-  const Json::Value &b = *body;
-  return b["name"].isString() && !b["name"].asString().empty() &&
-         b["audience"].isString() && b["price"].isInt() &&
-         b["price"].asInt() >= 0 &&
-         (!b.isMember("active") || b["active"].isBool());
+// Body sai dạng JSON thì coi như rỗng để Model báo không hợp lệ.
+std::optional<TicketType> readType(const HttpRequestPtr &req) {
+  const auto body = req->getJsonObject();
+  return TicketType::fromJson(body ? *body : Json::Value());
 }
 
 HttpResponsePtr badRequest() {
@@ -36,33 +34,22 @@ HttpResponsePtr notFound() {
 }  // namespace
 
 Task<HttpResponsePtr> TicketTypeController::list(HttpRequestPtr) {
-  Json::Value body;
-  body["items"] = co_await TicketTypeRepository::findAll();
-  body["total"] = body["items"].size();
-  co_return HttpResponse::newHttpJsonResponse(body);
+  co_return dcsv::listResponse(co_await TicketTypeRepository::findAll());
 }
 
 Task<HttpResponsePtr> TicketTypeController::create(HttpRequestPtr req) {
-  const auto body = req->getJsonObject();
-  if (!isValid(body)) co_return badRequest();
-  const Json::Value &b = *body;
-  auto resp = HttpResponse::newHttpJsonResponse(
-      co_await TicketTypeRepository::insert(
-          b["name"].asString(), b["audience"].asString(), b["price"].asInt(),
-          b.get("active", true).asBool()));
-  resp->setStatusCode(drogon::k201Created);
-  co_return resp;
+  const auto input = readType(req);
+  if (!input) co_return badRequest();
+  const TicketType created = co_await TicketTypeRepository::insert(*input);
+  co_return dcsv::modelResponse(created, drogon::k201Created);
 }
 
 Task<HttpResponsePtr> TicketTypeController::update(HttpRequestPtr req, long id) {
-  const auto body = req->getJsonObject();
-  if (!isValid(body)) co_return badRequest();
-  const Json::Value &b = *body;
-  const Json::Value updated = co_await TicketTypeRepository::update(
-      id, b["name"].asString(), b["audience"].asString(), b["price"].asInt(),
-      b.get("active", true).asBool());
-  if (updated.isNull()) co_return notFound();
-  co_return HttpResponse::newHttpJsonResponse(updated);
+  const auto input = readType(req);
+  if (!input) co_return badRequest();
+  const auto updated = co_await TicketTypeRepository::update(id, *input);
+  if (!updated) co_return notFound();
+  co_return dcsv::modelResponse(*updated);
 }
 
 Task<HttpResponsePtr> TicketTypeController::remove(HttpRequestPtr, long id) {

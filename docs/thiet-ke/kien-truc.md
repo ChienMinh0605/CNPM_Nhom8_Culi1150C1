@@ -23,14 +23,41 @@ Theo đúng Hình 11 (biểu đồ lớp thiết kế): mỗi yêu cầu đi qua
 
 | Thư mục | Vai trò | Quy tắc |
 |---|---|---|
-| `src/controllers` | Nhận HTTP, kiểm tra dữ liệu vào, trả JSON | Không chứa quy tắc nghiệp vụ, không viết SQL |
+| `src/controllers` | Nhận HTTP, đọc dữ liệu vào bằng Model, trả JSON của Model | Không chứa quy tắc nghiệp vụ, không viết SQL |
 | `src/services` | Quy tắc nghiệp vụ | Không biết gì về HTTP |
 | `src/repositories` | Đọc/ghi CSDL | Mọi câu SQL nằm ở đây |
-| `src/models` | Thực thể (Hình 10) và DTO | |
+| `src/models` | Thực thể (Hình 10) và DTO | Không phụ thuộc Drogon; `fromJson` kiểm tra dữ liệu vào, `toJson` đổi ra JSON; có unit test |
 | `src/filters` | Kiểm tra JWT và vai trò trước khi vào controller | Không có quyền trả 403 (NFR03) |
 | `src/integrations` | Dịch vụ ngoài | Mỗi loại một lớp trừu tượng (hàm thuần ảo) + lớp cài đặt |
 | `src/jobs` | Việc định kỳ | Dùng bộ hẹn giờ của Drogon |
 | `src/utils` | Hàm dùng chung | Logic thuần C++ phải có unit test |
+
+### Đối chiếu với mô hình MVC
+
+Hệ thống theo mô hình MVC (Model – View – Controller) như ASP.NET MVC. Khác biệt duy nhất: View
+không do máy chủ sinh ra (như trang Razor `.cshtml`) mà là Flutter Web chạy trên trình duyệt, nhận
+dữ liệu JSON qua REST API (giống cặp ASP.NET Core Web API + giao diện riêng).
+
+| MVC | ASP.NET MVC | DCSV |
+|---|---|---|
+| **Model** – dữ liệu và quy tắc nghiệp vụ | Lớp trong `Models/` (kèm kiểm tra dữ liệu), thường thêm Service, Repository | `src/models` (thực thể, DTO, kiểm tra dữ liệu vào), `src/services` (quy tắc nghiệp vụ), `src/repositories` (đọc ghi CSDL) |
+| **View** – giao diện | Trang Razor `Views/*.cshtml` | `frontend/lib/features/*` (Flutter Web) |
+| **Controller** – nhận yêu cầu, điều phối | Lớp `Controllers/*Controller` | `src/controllers/*Controller` (Drogon) |
+
+Luồng một yêu cầu, ví dụ đặt vé:
+
+```
+View (trang mua vé) ──POST /api/v1/orders──▶ TicketOrderController
+  ─ CreateOrderRequest::fromJson (Model kiểm tra dữ liệu vào; sai thì trả 400)
+  ─▶ TicketOrderService::createOrder (quy tắc: ngày bán, giữ chỗ, tính tiền)
+  ─▶ TicketOrderRepository (SQL, trả CreatedOrder)
+  ◀─ CreatedOrder::toJson ── View nhận JSON, chuyển sang VNPay
+```
+
+Lớp Model của phần bán vé (E05): `TicketType`, `TimeSlot`, `ClosedDay`, `TicketOrder`, `OrderItem`,
+`OrderStatus` (thực thể, theo Hình 10); `CreateOrderRequest`, `OrderLine` (dữ liệu vào);
+`CreatedOrder`, `DayAvailability`, `SlotAvailability`, `CheckInResult`, `PaymentResult`, `IpnReply`
+(DTO trả ra). Các phần khác làm theo cùng mẫu.
 
 ### Lớp dự kiến theo Epic
 

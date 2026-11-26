@@ -1,3 +1,17 @@
 # models
 
-Lớp thực thể theo Hình 10 (Account, Artifact, Exhibition, TicketOrder…) và các DTO trả về cho API.
+Tầng **Model** của MVC (xem `docs/thiet-ke/kien-truc.md`, mục Đối chiếu với mô hình MVC): lớp
+thực thể theo Hình 10 và các DTO trả về cho API.
+
+Quy ước cho mỗi lớp:
+
+- Chỉ chứa dữ liệu và quy tắc của chính nó, không gọi CSDL, không phụ thuộc Drogon (chỉ cần
+  jsoncpp), nên unit test được (`backend/tests/ModelsTest.cc`).
+- `toJson()`: đổi ra JSON trả cho giao diện. Tên trường ở đây chính là tên trường của API.
+- `static fromJson(body)`: đọc và kiểm tra dữ liệu vào từ body yêu cầu, trả `std::nullopt` nếu sai.
+- Repository đổi dòng CSDL thành Model; Service nhận và trả Model; Controller chỉ gọi
+  `fromJson` và `toJson`.
+
+Đã có (E05 – Bán vé và soát vé): `TicketType`, `TimeSlot` (cùng `ClosedDay`, `SlotAvailability`,
+`DayStatus`, `DayAvailability`), `TicketOrder` (cùng `OrderStatus`, `OrderItem`, `OrderLine`,
+`CreateOrderRequest`, `CreatedOrder`), `CheckInResult`, `PaymentResult` (cùng `IpnReply`).
