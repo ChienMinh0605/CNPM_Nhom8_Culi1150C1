@@ -11,7 +11,18 @@ import '../auth/auth_card.dart';
 /// thì điền đường dẫn của màn đó vào đây và thêm vai trò vào pageRoles.
 final _navItems = <(IconData, String, String?, Set<String>)>[
   (Icons.dashboard_outlined, 'Tổng quan', '/quan-tri', pageRoles['/quan-tri']!),
-  (Icons.museum_outlined, 'Hiện vật', null, {'MANAGER', 'CURATOR', 'EDITOR'}),
+  (
+    Icons.museum_outlined,
+    'Hiện vật',
+    '/quan-tri/hien-vat',
+    pageRoles['/quan-tri/hien-vat']!,
+  ),
+  (
+    Icons.place_outlined,
+    'Khu trưng bày',
+    '/quan-tri/khu-trung-bay',
+    pageRoles['/quan-tri/khu-trung-bay']!,
+  ),
   (Icons.edit_note_outlined, 'Biên tập và duyệt', null, {'MANAGER', 'EDITOR'}),
   (
     Icons.confirmation_number_outlined,

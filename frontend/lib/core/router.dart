@@ -2,7 +2,10 @@ import 'package:go_router/go_router.dart';
 
 import '../features/admin/accounts_page.dart';
 import '../features/admin/admin_home_page.dart';
+import '../features/admin/artifact_page.dart';
+import '../features/admin/artifacts_page.dart';
 import '../features/admin/ticket_settings_page.dart';
+import '../features/admin/zones_page.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/register_page.dart';
 import '../features/checkin/check_in_page.dart';
@@ -12,9 +15,15 @@ import '../features/portal/ticket_purchase_page.dart';
 import 'session.dart';
 
 /// Vai trò được mở từng trang (ma trận phân quyền). Trang không có ở đây thì
-/// ai cũng mở được. Đây chỉ là ẩn trang; máy chủ vẫn tự kiểm tra quyền (NFR03).
+/// ai cũng mở được. Đoạn `:id` khớp mọi giá trị; đường dẫn khớp đúng từng chữ
+/// được ưu tiên (`/moi` trước `/:id`). Đây chỉ là ẩn trang; máy chủ vẫn tự
+/// kiểm tra quyền (NFR03).
 const pageRoles = <String, Set<String>>{
   '/quan-tri': {'MANAGER', 'CURATOR', 'EDITOR'},
+  '/quan-tri/hien-vat': {'MANAGER', 'CURATOR', 'EDITOR'},
+  '/quan-tri/hien-vat/moi': {'CURATOR'},
+  '/quan-tri/hien-vat/:id': {'MANAGER', 'CURATOR', 'EDITOR'},
+  '/quan-tri/khu-trung-bay': {'CURATOR'},
   '/quan-tri/ve': {'MANAGER'},
   '/quan-tri/tai-khoan': {'ADMIN'},
   '/soat-ve': {'TICKET_STAFF'},
@@ -37,7 +46,7 @@ String? guard(Uri uri, String? role) {
     }
     return homeFor(role);
   }
-  final roles = pageRoles[uri.path];
+  final roles = pageRoles[uri.path] ?? _patternRoles(uri.path);
   if (roles == null || roles.contains(role)) return null;
   if (role == null) {
     return Uri(
@@ -46,6 +55,21 @@ String? guard(Uri uri, String? role) {
     ).toString();
   }
   return homeFor(role);
+}
+
+Set<String>? _patternRoles(String path) {
+  final parts = path.split('/');
+  bool matches(String pattern) {
+    final keys = pattern.split('/');
+    if (keys.length != parts.length) return false;
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i] == parts[i]) continue;
+      if (!keys[i].startsWith(':') || parts[i].isEmpty) return false;
+    }
+    return true;
+  }
+
+  return pageRoles.entries.where((e) => matches(e.key)).firstOrNull?.value;
 }
 
 /// Ba khu vực giao diện: cổng công khai, trang quản trị, màn hình soát vé.
@@ -80,6 +104,24 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/quan-tri',
       builder: (context, state) => const AdminHomePage(),
+    ),
+    GoRoute(
+      path: '/quan-tri/hien-vat',
+      builder: (context, state) => const ArtifactsPage(),
+    ),
+    // Phải đứng trước '/quan-tri/hien-vat/:id' để "moi" không bị coi là id.
+    GoRoute(
+      path: '/quan-tri/hien-vat/moi',
+      builder: (context, state) => const ArtifactPage(),
+    ),
+    GoRoute(
+      path: '/quan-tri/hien-vat/:id',
+      builder: (context, state) =>
+          ArtifactPage(id: int.tryParse(state.pathParameters['id']!) ?? 0),
+    ),
+    GoRoute(
+      path: '/quan-tri/khu-trung-bay',
+      builder: (context, state) => const ZonesPage(),
     ),
     GoRoute(
       path: '/quan-tri/ve',

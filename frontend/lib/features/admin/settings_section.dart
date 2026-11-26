@@ -13,9 +13,9 @@ class SettingsSection extends StatefulWidget {
     required this.path,
     required this.title,
     required this.description,
-    required this.addLabel,
+    this.addLabel = '',
     required this.emptyText,
-    required this.onAdd,
+    this.onAdd,
     required this.rowBuilder,
     this.onChanged,
   });
@@ -27,8 +27,8 @@ class SettingsSection extends StatefulWidget {
   final String addLabel;
   final String emptyText;
 
-  /// Mở hộp thoại thêm; trả về true nếu đã lưu.
-  final Future<bool?> Function(BuildContext context) onAdd;
+  /// Mở hộp thoại thêm; trả về true nếu đã lưu. Null thì không có nút thêm.
+  final Future<bool?> Function(BuildContext context)? onAdd;
   final Widget Function(BuildContext context, Item item, VoidCallback reload)
   rowBuilder;
 
@@ -56,7 +56,7 @@ class _SettingsSectionState extends State<SettingsSection> {
   }
 
   Future<void> _add() async {
-    if (await widget.onAdd(context) == true) _reload();
+    if (await widget.onAdd!(context) == true) _reload();
   }
 
   @override
@@ -95,11 +95,12 @@ class _SettingsSectionState extends State<SettingsSection> {
                     ],
                   ),
                 ),
-                FilledButton.icon(
-                  onPressed: _add,
-                  icon: const Icon(Icons.add, size: 18),
-                  label: Text(widget.addLabel),
-                ),
+                if (widget.onAdd != null)
+                  FilledButton.icon(
+                    onPressed: _add,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(widget.addLabel),
+                  ),
               ],
             ),
             const SizedBox(height: 16),

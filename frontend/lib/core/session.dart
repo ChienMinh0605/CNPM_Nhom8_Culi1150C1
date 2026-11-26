@@ -19,11 +19,13 @@ const staffRoles = {'ADMIN', 'MANAGER', 'CURATOR', 'EDITOR', 'TICKET_STAFF'};
 
 /// Trang đầu tiên của mỗi vai trò sau khi đăng nhập (FR01): Thành viên về
 /// trang chủ, Nhân viên quầy vé vào màn soát vé, Quản trị viên vào quản lý
-/// tài khoản (chỉ có quyền đó), nhân viên khác vào trang quản trị.
+/// tài khoản (chỉ có quyền đó), Chuyên viên sưu tập vào thẳng danh sách hiện
+/// vật (việc chính hằng ngày), nhân viên khác vào trang quản trị.
 String homeFor(String? role) => switch (role) {
   null || 'MEMBER' => '/',
   'TICKET_STAFF' => '/soat-ve',
   'ADMIN' => '/quan-tri/tai-khoan',
+  'CURATOR' => '/quan-tri/hien-vat',
   _ => '/quan-tri',
 };
 
