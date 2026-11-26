@@ -14,6 +14,7 @@ add_library(dcsv_core
   src/utils/ArtifactCode.cc
   src/utils/DateTime.cc
   src/utils/Jwt.cc
+  src/utils/MediaRules.cc
   src/utils/Password.cc
   src/utils/VnpaySignature.cc
 )

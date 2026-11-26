@@ -18,3 +18,7 @@ Quy ước cho mỗi lớp:
 
 Đã có (E01 – Người dùng): `Account` (cùng `Role`, `LoginRequest`, `RegisterRequest`,
 `StaffAccountRequest`, `AuthSession`).
+
+Đã có (E02 – Hiện vật và tài nguyên số): `Zone` (cùng `ZoneRequest`), `Artifact` (cùng
+`ArtifactPage`, `ArtifactQuery`, `ArtifactRequest`), `MediaAsset` (cùng `MediaUpdateRequest`,
+`VideoRequest`, `MediaOrderRequest`). `JsonFields.h`: hàm đọc trường chuỗi dùng chung.

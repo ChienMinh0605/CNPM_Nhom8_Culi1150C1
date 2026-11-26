@@ -45,16 +45,61 @@ NV = Nhân viên quầy vé, TV = Thành viên.
 
 ### E02 – Hiện vật và tài nguyên số
 
+Nhân viên ở đây là QL, CV, BTV (bộ lọc `ContentStaff`); vai trò khác nhận 403. BTV không thấy
+`conservationStatus`, `storageLocation` (bỏ hẳn hai khóa) và ảnh/video Nội bộ.
+
 | Phương thức | Đường dẫn | Ai gọi | FR |
 |---|---|---|---|
-| GET | `/artifacts` | nhân viên | FR12 |
+| GET | `/artifacts?q=&zoneId=&status=&page=&pageSize=` | nhân viên | FR12 |
 | POST | `/artifacts` | CV | FR09, FR10 |
 | GET | `/artifacts/{id}` | nhân viên | FR12, FR18 |
 | PUT, DELETE | `/artifacts/{id}` | CV | FR11 |
-| POST | `/artifacts/{id}/media` | CV | FR13, FR14 |
-| PUT, DELETE | `/media/{id}` | CV | FR14, FR15 |
+| POST | `/artifacts/{id}/media` | CV | FR13 |
+| POST | `/artifacts/{id}/videos` | CV | FR13 |
+| PUT | `/artifacts/{id}/media-order` | CV | FR14 |
+| PUT, DELETE | `/media/{id}` | CV | FR14, FR15, NFR13 |
+| GET | `/media/{id}/file` | QL, CV; BTV chỉ ảnh Công khai | FR13 |
 | GET | `/zones` | nhân viên | FR16 |
-| PUT | `/zones/{id}` | CV | FR16 |
+| PUT, DELETE | `/zones/{id}` | CV | FR16 |
+| PUT | `/zones/{id}/cover` | CV | FR16 |
+| GET | `/public/zones/{id}/cover` | mọi người | FR16, FR30 |
+
+Dữ liệu trả về:
+
+- Khu: `{ id, code, name, periodRange, description, sortOrder, hasCover, artifactCount }`.
+- Hiện vật (danh sách): `{ id, code, zoneId, zoneName, name, dating, material, status, coverMediaId,
+  updatedAt }`; `coverMediaId` là null nếu không có ảnh đại diện mà người gọi được xem. Danh sách
+  sắp theo lần sửa gần nhất, `{ items, total }` với `total` là tổng số khớp.
+- Hiện vật (chi tiết) thêm `dimensions, discoveryPlace, conservationStatus, storageLocation,
+  expertDescription, createdAt, media: [...]`.
+- Media: `{ id, type, title, source, license, visibility, sortOrder, isCover }`, ảnh có thêm
+  `contentType`, video có thêm `youtubeId`.
+
+Quy tắc:
+
+- `q` tìm trong mã hoặc tên, không phân biệt hoa thường và dấu. `pageSize` mặc định 20, tối đa 100.
+  `status` khác `DRAFT`, `PENDING`, `PUBLISHED`, `UNPUBLISHED`: 400.
+- Tạo và sửa hồ sơ: body `{ zoneId, name, dating, material, dimensions?, discoveryPlace?,
+  conservationStatus?, storageLocation?, expertDescription? }`. Mã `DCSV-[mã khu]-[4 chữ số]` cấp
+  tự động, không dùng lại số đã cấp, đổi khu thì mã giữ nguyên. Khu không tồn tại: 400
+  `ZONE_NOT_FOUND`; khu hết 9999 mã: 409 `ZONE_FULL`. Trả chi tiết (tạo: 201).
+- Sửa hồ sơ, và mọi thay đổi ảnh/video (thêm, sửa, xóa, sắp thứ tự), đưa hồ sơ Đã xuất bản hoặc
+  Đã gỡ về Nháp (FR11).
+- Xóa hồ sơ chỉ khi Nháp, không thì 409 `ARTIFACT_NOT_DRAFT`; xóa luôn file ảnh. Trả 204.
+- Tải ảnh: `multipart/form-data`, một hoặc nhiều file ở trường `files`. Chỉ nhận JPEG, PNG, WEBP
+  (xét nội dung file, không xét đuôi) và tối đa 10 MB mỗi ảnh; có file sai thì 400 `INVALID_FILE`
+  và không lưu file nào. Ảnh mới là Nội bộ, nối cuối thứ tự; ảnh đầu tiên của hiện vật thành ảnh
+  đại diện. Trả 201 `{ items: [Media...], total }`.
+- Thêm video: body `{ url, title? }`, `url` là đường dẫn YouTube (`watch?v=`, `youtu.be/`,
+  `embed/`, `shorts/`). Trả 201 Media.
+- Sắp thứ tự: body `{ ids: [...], coverId }`, `ids` gồm đúng mọi ảnh/video của hiện vật, `coverId`
+  là một ảnh của hiện vật hoặc null. Trả `{ items: [Media...], total }` theo thứ tự mới.
+- Sửa media: body `{ title, source, license, visibility }`; `PUBLIC` mà thiếu nguồn hoặc giấy
+  phép: 400 (NFR13). Xóa ảnh đại diện thì ảnh còn lại đầu tiên thay vào. Xóa trả 204.
+- `GET /media/{id}/file` trả file với `Cache-Control: private, no-store`; video: 404.
+- Sửa khu: body `{ name, periodRange, description }`. Mã khu không sửa được. Xóa khu còn hiện
+  vật: 409 `ZONE_HAS_ARTIFACTS`. Ảnh bìa: `multipart/form-data`, đúng một file ở trường `file`,
+  cùng quy tắc ảnh; trả Khu.
 
 ### E03 – Biên tập và duyệt
 

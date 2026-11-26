@@ -1,0 +1,90 @@
+#pragma once
+
+#include <json/json.h>
+
+#include <map>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "models/MediaAsset.h"
+
+namespace dcsv {
+
+// Vòng đời hồ sơ (Hình 8): DRAFT, PENDING, PUBLISHED, UNPUBLISHED.
+bool isArtifactStatus(const std::string &status);
+
+// Hồ sơ hiện vật (FR09–FR12; Hình 10). conservationStatus, storageLocation là
+// thông tin nội bộ: nullopt khi người xem là Biên tập viên, và khi đó toJson
+// bỏ hẳn hai khóa này.
+struct Artifact {
+  long id = 0;
+  std::string code;  // DCSV-[mã khu]-[4 chữ số], cấp một lần (FR10)
+  long zoneId = 0;
+  std::string zoneName;
+  std::string name;
+  std::string dating;  // niên đại
+  std::string material;
+  std::string dimensions;
+  std::string discoveryPlace;
+  std::optional<std::string> conservationStatus;
+  std::optional<std::string> storageLocation;
+  std::string expertDescription;
+  std::string status = "DRAFT";
+  std::optional<long> coverMediaId;  // ảnh đại diện mà người xem được thấy
+  std::string createdAt;  // giờ Việt Nam, dạng 2026-11-21T09:05:00+07:00
+  std::string updatedAt;
+  std::vector<MediaAsset> media;  // chỉ có ở chi tiết
+
+  // Dòng danh sách: { id, code, zoneId, zoneName, name, dating, material,
+  // status, coverMediaId, updatedAt }.
+  Json::Value toJson() const;
+  // Chi tiết: toJson() thêm dimensions, discoveryPlace, conservationStatus,
+  // storageLocation, expertDescription, createdAt, media.
+  Json::Value toDetailJson() const;
+};
+
+// Một trang kết quả tra cứu: { items, total } với total là tổng số khớp.
+struct ArtifactPage {
+  std::vector<Artifact> items;
+  long total = 0;
+
+  Json::Value toJson() const;
+};
+
+// Điều kiện tra cứu (FR12) từ tham số ?q=&zoneId=&status=&page=&pageSize=.
+// q tìm trong mã hoặc tên; zoneId 0 và status "" là không lọc.
+struct ArtifactQuery {
+  static constexpr int DEFAULT_PAGE_SIZE = 20;
+  static constexpr int MAX_PAGE_SIZE = 100;
+
+  std::string q;
+  long zoneId = 0;
+  std::string status;
+  int page = 1;  // từ 1
+  int pageSize = DEFAULT_PAGE_SIZE;
+
+  // pageSize lớn hơn 100 thì lấy 100. nullopt nếu số sai hoặc status không
+  // thuộc vòng đời.
+  static std::optional<ArtifactQuery> fromParams(
+      const std::map<std::string, std::string> &params, std::string *error);
+};
+
+// Tạo hoặc sửa hồ sơ (FR09, FR11): zoneId, name, dating, material bắt buộc;
+// các trường còn lại tùy chọn, mặc định "".
+struct ArtifactRequest {
+  long zoneId = 0;
+  std::string name;
+  std::string dating;
+  std::string material;
+  std::string dimensions;
+  std::string discoveryPlace;
+  std::string conservationStatus;
+  std::string storageLocation;
+  std::string expertDescription;
+
+  static std::optional<ArtifactRequest> fromJson(const Json::Value &body,
+                                                 std::string *error);
+};
+
+}  // namespace dcsv

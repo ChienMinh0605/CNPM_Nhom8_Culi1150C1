@@ -49,6 +49,20 @@ class ManagerOnly : public drogon::HttpCoroFilter<ManagerOnly> {
       const drogon::HttpRequestPtr &req) override;
 };
 
+class CuratorOnly : public drogon::HttpCoroFilter<CuratorOnly> {
+ public:
+  drogon::Task<drogon::HttpResponsePtr> doFilter(
+      const drogon::HttpRequestPtr &req) override;
+};
+
+// Quản lý, Chuyên viên sưu tập, Biên tập viên: những vai trò làm nội dung
+// (xem hiện vật, khu trưng bày).
+class ContentStaff : public drogon::HttpCoroFilter<ContentStaff> {
+ public:
+  drogon::Task<drogon::HttpResponsePtr> doFilter(
+      const drogon::HttpRequestPtr &req) override;
+};
+
 class TicketStaffOnly : public drogon::HttpCoroFilter<TicketStaffOnly> {
  public:
   drogon::Task<drogon::HttpResponsePtr> doFilter(
