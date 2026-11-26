@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import 'package:dcsv_frontend/core/api_client.dart';
+import 'package:dcsv_frontend/core/session.dart';
 import 'package:dcsv_frontend/features/portal/ticket_purchase_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 http.Response _json(Object body, [int status = 200]) => http.Response.bytes(
   utf8.encode(jsonEncode(body)),
@@ -44,11 +46,24 @@ const _openDay = {
   ],
 };
 
+/// Thành viên đã đăng nhập, trừ khi test truyền phiên khác.
+Future<Session> _member() async {
+  SharedPreferences.setMockInitialValues({});
+  final session = Session();
+  await session.signIn({
+    'token': 't',
+    'account': {'id': 1, 'fullName': 'An', 'role': 'MEMBER'},
+  });
+  return session;
+}
+
 Future<void> _pump(
   WidgetTester tester,
   MockClient client, {
   Future<void> Function(String url)? openPayment,
+  Session? session,
 }) async {
+  final member = session ?? await _member();
   // Màn rộng để thấy cả các bước lẫn khung tóm tắt.
   tester.view.physicalSize = const Size(1400, 1400);
   tester.view.devicePixelRatio = 1;
@@ -58,6 +73,7 @@ Future<void> _pump(
       home: TicketPurchasePage(
         api: ApiClient(httpClient: client, baseUrl: ''),
         openPayment: openPayment ?? (_) async {},
+        session: member,
       ),
     ),
   );

@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
+import '../../core/session.dart';
 import '../../core/theme.dart';
 
 typedef _Json = Map<String, dynamic>;
@@ -23,13 +24,18 @@ Future<void> _openInSameTab(String url) async {
 }
 
 /// US19 – Mua vé online (FR38, FR39): chọn ngày, khung giờ, loại vé và số
-/// lượng, rồi chuyển sang VNPay.
-///
-/// shortcut: chưa bắt đăng nhập Thành viên, thêm khi US01 và US04 xong.
+/// lượng, rồi chuyển sang VNPay. Ai cũng xem được giá và chỗ trống; bấm
+/// thanh toán thì phải là Thành viên đã đăng nhập.
 class TicketPurchasePage extends StatefulWidget {
-  const TicketPurchasePage({super.key, this.api, this.openPayment});
+  const TicketPurchasePage({
+    super.key,
+    this.api,
+    this.openPayment,
+    this.session,
+  });
 
   final ApiClient? api;
+  final Session? session;
 
   /// Mở đường dẫn thanh toán; test truyền hàm khác để không rời trang.
   final Future<void> Function(String url)? openPayment;
@@ -139,7 +145,28 @@ class _TicketPurchasePageState extends State<TicketPurchasePage> {
     });
   }
 
+  Session get _session => widget.session ?? defaultSession;
+
   Future<void> _pay() async {
+    // shortcut: chuyển sang đăng nhập thì mất lựa chọn đang có, khách chọn
+    // lại; giữ lựa chọn khi cần (lưu vào tham số đường dẫn).
+    if (_session.role == null) {
+      context.go(
+        Uri(
+          path: '/dang-nhap',
+          queryParameters: {'tiep': '/mua-ve'},
+        ).toString(),
+      );
+      return;
+    }
+    if (_session.role != 'MEMBER') {
+      setState(
+        () => _payError =
+            'Tài khoản nhân viên không mua vé được. Hãy đăng nhập bằng tài '
+            'khoản Thành viên.',
+      );
+      return;
+    }
     setState(() {
       _paying = true;
       _payError = null;
@@ -184,6 +211,9 @@ class _TicketPurchasePageState extends State<TicketPurchasePage> {
       error: _payError ?? _blockReason(),
       paying: _paying,
       onPay: _canPay ? _pay : null,
+      payLabel: _session.role == null
+          ? 'Đăng nhập để thanh toán'
+          : 'Thanh toán qua VNPay',
     );
 
     return Scaffold(
@@ -550,6 +580,7 @@ class _Summary extends StatelessWidget {
     required this.error,
     required this.paying,
     required this.onPay,
+    required this.payLabel,
   });
 
   final DateTime date;
@@ -560,6 +591,7 @@ class _Summary extends StatelessWidget {
   final String? error;
   final bool paying;
   final VoidCallback? onPay;
+  final String payLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -624,9 +656,7 @@ class _Summary extends StatelessWidget {
                 backgroundColor: dcsvAmber,
                 minimumSize: const Size.fromHeight(48),
               ),
-              child: Text(
-                paying ? 'Đang chuyển sang VNPay…' : 'Thanh toán qua VNPay',
-              ),
+              child: Text(paying ? 'Đang chuyển sang VNPay…' : payLabel),
             ),
             const SizedBox(height: 12),
             Text(

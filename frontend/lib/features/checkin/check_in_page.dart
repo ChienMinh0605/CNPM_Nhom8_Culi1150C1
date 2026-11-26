@@ -3,14 +3,14 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
+import '../auth/auth_card.dart';
 
 const _validColor = Color(0xFF1B6E3C);
 const _invalidColor = Color(0xFFB3261E);
 
 /// US21 – Soát vé bằng mã QR (FR43–FR45). Nhân viên quầy vé quét mã QR bằng
 /// camera điện thoại, hoặc nhập tay mã vé khi không quét được.
-///
-/// shortcut: chưa bắt đăng nhập Nhân viên quầy vé, thêm khi US01 xong.
+/// Chỉ Nhân viên quầy vé mở được (xem pageRoles).
 class CheckInPage extends StatefulWidget {
   const CheckInPage({super.key, this.api, this.useCamera = true});
 
@@ -89,7 +89,16 @@ class _CheckInPageState extends State<CheckInPage> {
   Widget build(BuildContext context) {
     final result = _result;
     return Scaffold(
-      appBar: AppBar(title: const Text('Soát vé')),
+      appBar: AppBar(
+        title: const Text('Soát vé'),
+        actions: const [
+          IconButton(
+            icon: Icon(Icons.logout),
+            tooltip: 'Đăng xuất',
+            onPressed: logout,
+          ),
+        ],
+      ),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
