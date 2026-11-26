@@ -20,6 +20,70 @@ CREATE TABLE accounts (
 );
 CREATE UNIQUE INDEX accounts_email ON accounts (lower(email));
 
+-- ===== E02 – Hiện vật và tài nguyên số =====
+
+-- Khu trưng bày theo dòng thời gian (FR16). code là phần giữa của mã hiện vật
+-- nên không sửa được. next_seq: số thứ tự mã đã cấp, không dùng lại khi xóa
+-- hồ sơ (FR10).
+CREATE TABLE zones (
+  id                 BIGSERIAL PRIMARY KEY,
+  code               TEXT    NOT NULL UNIQUE,
+  name               TEXT    NOT NULL CHECK (name <> ''),
+  period_range       TEXT    NOT NULL CHECK (period_range <> ''),
+  description        TEXT    NOT NULL DEFAULT '',
+  sort_order         INTEGER NOT NULL,
+  cover_file         TEXT,                         -- khóa file trong kho ảnh
+  cover_content_type TEXT,
+  next_seq           INTEGER NOT NULL DEFAULT 0
+);
+
+-- Hồ sơ hiện vật (FR09–FR12). Khu còn hiện vật thì CSDL chặn xóa khu.
+CREATE TABLE artifacts (
+  id                  BIGSERIAL PRIMARY KEY,
+  code                TEXT   NOT NULL UNIQUE,      -- DCSV-KN-0001 (FR10)
+  zone_id             BIGINT NOT NULL REFERENCES zones (id) ON DELETE RESTRICT,
+  name                TEXT   NOT NULL CHECK (name <> ''),
+  dating              TEXT   NOT NULL,             -- niên đại
+  material            TEXT   NOT NULL CHECK (material <> ''),
+  dimensions          TEXT   NOT NULL DEFAULT '',
+  discovery_place     TEXT   NOT NULL DEFAULT '',
+  conservation_status TEXT   NOT NULL DEFAULT '',  -- nội bộ
+  storage_location    TEXT   NOT NULL DEFAULT '',  -- nội bộ
+  expert_description  TEXT   NOT NULL DEFAULT '',
+  -- Vòng đời nội dung (Hình 8); sửa hồ sơ Đã xuất bản hoặc Đã gỡ thì về Nháp (FR11).
+  status              TEXT   NOT NULL DEFAULT 'DRAFT'
+                      CHECK (status IN ('DRAFT', 'PENDING', 'PUBLISHED', 'UNPUBLISHED')),
+  created_by          BIGINT NOT NULL REFERENCES accounts (id),
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX artifacts_zone ON artifacts (zone_id);
+CREATE INDEX artifacts_status ON artifacts (status);
+
+-- Ảnh và video YouTube của hiện vật (FR13–FR15). Ảnh mới tải lên là Nội bộ.
+CREATE TABLE media_assets (
+  id           BIGSERIAL PRIMARY KEY,
+  artifact_id  BIGINT  NOT NULL REFERENCES artifacts (id) ON DELETE CASCADE,
+  type         TEXT    NOT NULL CHECK (type IN ('IMAGE', 'VIDEO')),
+  file_key     TEXT,                               -- ảnh: khóa file trong kho ảnh
+  content_type TEXT,                               -- ảnh
+  youtube_id   TEXT,                               -- video
+  title        TEXT    NOT NULL DEFAULT '',
+  source       TEXT    NOT NULL DEFAULT '',
+  license      TEXT    NOT NULL DEFAULT '',
+  visibility   TEXT    NOT NULL DEFAULT 'INTERNAL' CHECK (visibility IN ('PUBLIC', 'INTERNAL')),
+  sort_order   INTEGER NOT NULL DEFAULT 0,
+  is_cover     BOOLEAN NOT NULL DEFAULT FALSE,
+  CHECK (type <> 'IMAGE' OR (file_key IS NOT NULL AND content_type IS NOT NULL)),
+  CHECK (type <> 'VIDEO' OR youtube_id IS NOT NULL),
+  -- NFR13: ảnh công khai phải ghi nguồn và giấy phép.
+  CHECK (visibility = 'INTERNAL' OR (source <> '' AND license <> '')),
+  CHECK (NOT is_cover OR type = 'IMAGE')
+);
+CREATE INDEX media_assets_artifact ON media_assets (artifact_id, sort_order);
+-- Mỗi hiện vật tối đa một ảnh đại diện.
+CREATE UNIQUE INDEX media_assets_one_cover ON media_assets (artifact_id) WHERE is_cover;
+
 -- ===== E05 – Bán vé và soát vé =====
 
 -- Loại vé (FR34). Loại vé bị tắt không hiện ở trang mua vé (FR35).
