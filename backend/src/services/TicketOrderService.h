@@ -29,7 +29,8 @@ class TicketOrderService {
   // Ngày đóng cửa thì không có khung giờ nào.
   static drogon::Task<DayAvailability> availability(std::string date);
 
-  // request đã được kiểm tra dạng (CreateOrderRequest::fromJson). Trả đơn
+  // request đã được kiểm tra dạng (CreateOrderRequest::fromJson) và có
+  // memberId của Thành viên đang đăng nhập. Trả đơn
   // Chờ thanh toán kèm paymentUrl để chuyển sang VNPay.
   static drogon::Task<CreatedOrder> createOrder(CreateOrderRequest request,
                                                 std::string clientIp);

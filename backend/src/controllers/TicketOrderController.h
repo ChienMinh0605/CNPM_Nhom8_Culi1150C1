@@ -7,14 +7,15 @@
 class TicketOrderController
     : public drogon::HttpController<TicketOrderController> {
  public:
-  // shortcut: POST /orders chưa bắt đăng nhập Thành viên nên đơn chưa gắn
-  // người mua, thêm bộ lọc và lưu member_id khi US01, US04 xong.
+  // Chỉ Thành viên đặt vé; tài khoản nhân viên không mua vé (ma trận phân
+  // quyền, mục 1).
   METHOD_LIST_BEGIN
   ADD_METHOD_TO(TicketOrderController::ticketTypes,
                 "/api/v1/public/ticket-types", drogon::Get);
   ADD_METHOD_TO(TicketOrderController::availability,
                 "/api/v1/public/availability", drogon::Get);
-  ADD_METHOD_TO(TicketOrderController::create, "/api/v1/orders", drogon::Post);
+  ADD_METHOD_TO(TicketOrderController::create, "/api/v1/orders", drogon::Post,
+                "dcsv::MemberOnly");
   // Hai đường dẫn dưới tự kiểm chữ ký VNPay nên không cần đăng nhập.
   ADD_METHOD_TO(TicketOrderController::paymentReturn, "/api/v1/payment/return",
                 drogon::Get);

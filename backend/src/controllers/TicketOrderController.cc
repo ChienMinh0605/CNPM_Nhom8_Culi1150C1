@@ -1,5 +1,6 @@
 #include "controllers/TicketOrderController.h"
 
+#include "filters/AuthFilters.h"
 #include "repositories/TicketTypeRepository.h"
 #include "services/TicketOrderService.h"
 #include "utils/ApiResponse.h"
@@ -65,6 +66,7 @@ Task<HttpResponsePtr> TicketOrderController::create(HttpRequestPtr req) {
   if (!request) {
     co_return makeError(drogon::k400BadRequest, "INVALID_INPUT", error);
   }
+  request->memberId = dcsv::currentAccount(req).id;
   dcsv::CreatedOrder order;
   try {
     order = co_await TicketOrderService::createOrder(std::move(*request),

@@ -66,7 +66,7 @@ drogon::Task<CreatedOrder> TicketOrderService::createOrder(
   for (const auto &line : priced) total += line.unitPrice * line.quantity;
 
   CreatedOrder order = co_await TicketOrderRepository::insert(
-      tx, date, slotId, total, request.lines, HOLD_MINUTES);
+      tx, request.memberId, date, slotId, total, request.lines, HOLD_MINUTES);
   order.paymentUrl = VnpayGateway::createPaymentUrl(order.code, total, clientIp,
                                                     HOLD_MINUTES);
   co_return order;

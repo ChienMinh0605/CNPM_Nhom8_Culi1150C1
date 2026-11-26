@@ -63,6 +63,9 @@ struct OrderLine {
 
 // Yêu cầu đặt vé (FR38, FR39).
 struct CreateOrderRequest {
+  // Thành viên đặt vé: controller gán từ tài khoản đang đăng nhập, fromJson
+  // không đọc từ body.
+  long memberId = 0;
   std::string visitDate;
   long timeSlotId = 0;
   std::vector<OrderLine> lines;

@@ -105,13 +105,14 @@ TEST(TicketOrderModel, JsonHasNullCheckInUntilScanned) {
 TEST(CreateOrderRequestModel, ReadsValidRequestAndDropsUnknownFields) {
   std::string error;
   const auto request = CreateOrderRequest::fromJson(
-      parse(R"({"visitDate":"2026-12-01","timeSlotId":7,"items":[
+      parse(R"({"visitDate":"2026-12-01","timeSlotId":7,"memberId":99,"items":[
         {"ticketTypeId":1,"quantity":2,"price":0},
         {"ticketTypeId":3,"quantity":1}]})"),
       &error);
   ASSERT_TRUE(request) << error;
   EXPECT_EQ(request->timeSlotId, 7);
   EXPECT_EQ(request->ticketCount(), 3);
+  EXPECT_EQ(request->memberId, 0);  // không đọc từ body
   EXPECT_EQ(OrderLine::listToJson(request->lines),
             "[{\"quantity\":2,\"ticketTypeId\":1},"
             "{\"quantity\":1,\"ticketTypeId\":3}]\n");

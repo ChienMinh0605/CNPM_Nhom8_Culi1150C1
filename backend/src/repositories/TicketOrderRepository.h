@@ -39,9 +39,11 @@ class TicketOrderRepository {
   static drogon::Task<std::vector<OrderLine>> priceLines(
       drogon::orm::DbClientPtr db, std::vector<OrderLine> lines);
 
-  // Lưu đơn Chờ thanh toán, giữ chỗ holdMinutes phút. paymentUrl để trống.
+  // Lưu đơn Chờ thanh toán của Thành viên memberId, giữ chỗ holdMinutes
+  // phút. paymentUrl để trống.
   static drogon::Task<CreatedOrder> insert(drogon::orm::DbClientPtr db,
-                                           std::string date, long slotId,
+                                           long memberId, std::string date,
+                                           long slotId,
                                            int totalAmount,
                                            std::vector<OrderLine> lines,
                                            int holdMinutes);

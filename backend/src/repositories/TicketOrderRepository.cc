@@ -96,15 +96,15 @@ drogon::Task<std::vector<OrderLine>> TicketOrderRepository::priceLines(
 }
 
 drogon::Task<CreatedOrder> TicketOrderRepository::insert(
-    drogon::orm::DbClientPtr db, std::string date, long slotId, int totalAmount,
-    std::vector<OrderLine> lines, int holdMinutes) {
+    drogon::orm::DbClientPtr db, long memberId, std::string date, long slotId,
+    int totalAmount, std::vector<OrderLine> lines, int holdMinutes) {
   const auto rows = co_await db->execSqlCoro(
       "INSERT INTO ticket_orders "
-      "(visit_date, time_slot_id, total_amount, expires_at) "
-      "VALUES ($1::date, $2, $3, now() + make_interval(mins => $4)) "
+      "(member_id, visit_date, time_slot_id, total_amount, expires_at) "
+      "VALUES ($1, $2::date, $3, $4, now() + make_interval(mins => $5)) "
       "RETURNING id, code, status, to_char(expires_at AT TIME ZONE 'UTC', "
       "'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS expires_at",
-      date, slotId, totalAmount, holdMinutes);
+      memberId, date, slotId, totalAmount, holdMinutes);
   co_await db->execSqlCoro(
       std::string("INSERT INTO order_items "
                   "(order_id, ticket_type_id, quantity, unit_price) "

@@ -58,9 +58,7 @@ CREATE TABLE ticket_orders (
   -- Mã đơn ngẫu nhiên, khó đoán: dùng làm mã giao dịch VNPay và nội dung QR.
   code          TEXT NOT NULL UNIQUE
                 DEFAULT upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)),
-  -- shortcut: chưa có bảng tài khoản (US04) nên chưa có khóa ngoại và còn cho
-  -- NULL; khi có bảng đó thì thêm NOT NULL REFERENCES.
-  member_id     BIGINT,
+  member_id     BIGINT  NOT NULL REFERENCES accounts (id),  -- Thành viên đặt vé
   visit_date    DATE    NOT NULL,
   time_slot_id  BIGINT  NOT NULL REFERENCES time_slots (id),
   status        TEXT    NOT NULL DEFAULT 'PENDING'
@@ -72,6 +70,7 @@ CREATE TABLE ticket_orders (
   checked_in_at TIMESTAMPTZ
 );
 CREATE INDEX ticket_orders_slot_day ON ticket_orders (time_slot_id, visit_date);
+CREATE INDEX ticket_orders_member ON ticket_orders (member_id);  -- Vé của tôi (FR42)
 
 -- Dòng vé của đơn. unit_price giữ giá lúc mua (NFR08).
 CREATE TABLE order_items (
