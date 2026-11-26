@@ -1,5 +1,25 @@
 -- Lược đồ bảng. Mỗi mảng thêm bảng của mình vào đúng phần bên dưới.
 
+-- ===== E01 – Người dùng =====
+
+-- Tài khoản nhân viên (5 vai trò, FR05) và Thành viên (FR08). Mỗi tài khoản
+-- một vai trò; nhân viên không mua vé bằng tài khoản nhân viên.
+CREATE TABLE accounts (
+  id              BIGSERIAL PRIMARY KEY,
+  full_name       TEXT    NOT NULL,
+  email           TEXT    NOT NULL,                 -- lưu chữ thường
+  phone           TEXT CHECK (phone ~ '^0[0-9]{9}$'),
+  password_hash   TEXT    NOT NULL,                 -- bcrypt (NFR02)
+  role            TEXT    NOT NULL CHECK (role IN
+                    ('ADMIN', 'MANAGER', 'CURATOR', 'EDITOR', 'TICKET_STAFF', 'MEMBER')),
+  locked          BOOLEAN NOT NULL DEFAULT FALSE,   -- FR02
+  -- Tăng lên khi đăng xuất hoặc bị khóa: mọi token cũ hết hiệu lực (FR03).
+  session_version INTEGER NOT NULL DEFAULT 0,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (role <> 'MEMBER' OR phone IS NOT NULL)     -- Thành viên phải có số điện thoại
+);
+CREATE UNIQUE INDEX accounts_email ON accounts (lower(email));
+
 -- ===== E05 – Bán vé và soát vé =====
 
 -- Loại vé (FR34). Loại vé bị tắt không hiện ở trang mua vé (FR35).
