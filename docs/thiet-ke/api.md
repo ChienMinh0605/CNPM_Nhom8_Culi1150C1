@@ -7,6 +7,7 @@
 
 - Tiền tố: `/api/v1`. Dữ liệu vào và ra là JSON, UTF-8.
 - Đăng nhập trả về JWT; các yêu cầu sau gửi kèm header `Authorization: Bearer <token>`.
+  Token hết hạn sau 8 giờ, và hết hiệu lực ngay khi đăng xuất hoặc tài khoản bị khóa.
 - Ngày dạng `YYYY-MM-DD`, thời điểm dạng ISO 8601; tiền là số nguyên VNĐ. Giao diện tự định dạng lại (NFR10).
 - Danh sách có phân trang: tham số `page` (từ 1) và `pageSize`; kết quả `{ "items": [...], "total": n }`.
 - Lỗi trả về cùng một dạng:
@@ -37,6 +38,7 @@ NV = Nhân viên quầy vé, TV = Thành viên.
 | POST | `/auth/forgot-password` | mọi người | FR04 |
 | POST | `/auth/reset-password` | mọi người | FR04 |
 | POST | `/auth/register` | khách | FR08 |
+| GET | `/auth/me` | đã đăng nhập | FR01, FR07 |
 | GET, POST | `/accounts` | QTV | FR05 |
 | PUT | `/accounts/{id}` | QTV | FR06 |
 | POST | `/accounts/{id}/lock`, `/accounts/{id}/unlock` | QTV | FR06 |

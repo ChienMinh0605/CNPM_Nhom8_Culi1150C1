@@ -10,14 +10,17 @@ option(BUILD_TESTS "Build unit test (GoogleTest)" OFF)
 
 # ---- dcsv_core: logic thuần C++, không phụ thuộc Drogon, test được độc lập ----
 add_library(dcsv_core
+  src/utils/AccountRules.cc
   src/utils/ArtifactCode.cc
   src/utils/DateTime.cc
+  src/utils/Jwt.cc
+  src/utils/Password.cc
   src/utils/VnpaySignature.cc
 )
 target_include_directories(dcsv_core PUBLIC src)
-# HMAC-SHA512 để ký VNPay.
+# OpenSSL: HMAC ký VNPay và JWT. crypt (libxcrypt của hệ điều hành): bcrypt.
 find_package(OpenSSL REQUIRED)
-target_link_libraries(dcsv_core PRIVATE OpenSSL::Crypto)
+target_link_libraries(dcsv_core PRIVATE OpenSSL::Crypto crypt)
 
 # ---- dcsv_models: lớp Model (thực thể theo Hình 10 và DTO), chỉ cần jsoncpp ----
 # Drogon tự tìm jsoncpp; tìm thêm lần nữa thì jsoncpp báo trùng target, nên

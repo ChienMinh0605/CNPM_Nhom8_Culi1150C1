@@ -15,3 +15,6 @@ Quy ước cho mỗi lớp:
 Đã có (E05 – Bán vé và soát vé): `TicketType`, `TimeSlot` (cùng `ClosedDay`, `SlotAvailability`,
 `DayStatus`, `DayAvailability`), `TicketOrder` (cùng `OrderStatus`, `OrderItem`, `OrderLine`,
 `CreateOrderRequest`, `CreatedOrder`), `CheckInResult`, `PaymentResult` (cùng `IpnReply`).
+
+Đã có (E01 – Người dùng): `Account` (cùng `Role`, `LoginRequest`, `RegisterRequest`,
+`StaffAccountRequest`, `AuthSession`).

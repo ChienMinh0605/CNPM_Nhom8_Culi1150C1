@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include "models/Account.h"
 #include "models/CheckInResult.h"
 #include "models/PaymentResult.h"
 #include "models/TicketOrder.h"
@@ -168,4 +169,95 @@ TEST(PaymentResultModel, AddsResponseCodeToOrderFields) {
   const Json::Value ipn = IpnReply{"00", "Confirm Success"}.toJson();
   EXPECT_EQ(ipn["RspCode"].asString(), "00");
   EXPECT_EQ(ipn["Message"].asString(), "Confirm Success");
+}
+
+TEST(AccountModel, RoleRoundTripAndUnknownRole) {
+  for (const auto role : {Role::Admin, Role::Manager, Role::Curator,
+                          Role::Editor, Role::TicketStaff, Role::Member}) {
+    EXPECT_EQ(roleFrom(toString(role)), role);
+  }
+  EXPECT_EQ(roleFrom("admin"), std::nullopt);
+  EXPECT_EQ(roleFrom(""), std::nullopt);
+}
+
+TEST(AccountModel, JsonNeverHasPasswordHashOrSessionVersion) {
+  Account account;
+  account.id = 3;
+  account.fullName = "An";
+  account.email = "an@gmail.com";
+  account.role = Role::TicketStaff;
+  account.passwordHash = "$2b$12$bi-mat";
+  account.sessionVersion = 4;
+  const Json::Value json = account.toJson();
+  EXPECT_EQ(json.getMemberNames(),
+            (std::vector<std::string>{"email", "fullName", "id", "locked",
+                                      "phone", "role"}));
+  EXPECT_TRUE(json["phone"].isNull());
+  EXPECT_EQ(json["role"].asString(), "TICKET_STAFF");
+  EXPECT_EQ(Json::FastWriter().write(json).find("bi-mat"), std::string::npos);
+
+  const Json::Value session = AuthSession{"tok", account}.toJson();
+  EXPECT_EQ(session["token"].asString(), "tok");
+  EXPECT_EQ(session["account"], json);
+}
+
+TEST(AccountModel, LoginNormalizesEmailAndNeedsBothFields) {
+  std::string error;
+  const auto login = LoginRequest::fromJson(
+      parse(R"({"email":" An@Gmail.COM ","password":"x"})"), &error);
+  ASSERT_TRUE(login);
+  EXPECT_EQ(login->email, "an@gmail.com");
+  EXPECT_FALSE(LoginRequest::fromJson(parse(R"({"email":"an@gmail.com"})"),
+                                      &error));
+  EXPECT_EQ(error, "Cần nhập email và mật khẩu");
+  EXPECT_FALSE(LoginRequest::fromJson(parse("[]"), &error));
+}
+
+TEST(AccountModel, RegisterChecksEveryField) {
+  std::string error;
+  const auto ok = RegisterRequest::fromJson(
+      parse(R"({"fullName":" Bình ","email":"Binh@Gmail.com",
+                "phone":"0912345678","password":"matkhau1","role":"ADMIN"})"),
+      &error);
+  ASSERT_TRUE(ok) << error;
+  EXPECT_EQ(ok->fullName, "Bình");
+  EXPECT_EQ(ok->email, "binh@gmail.com");
+  for (const char *body : {
+           R"({"email":"b@gmail.com","phone":"0912345678","password":"matkhau1"})",
+           R"({"fullName":"B","email":"b@gmail","phone":"0912345678","password":"matkhau1"})",
+           R"({"fullName":"B","email":"b@gmail.com","phone":"912345678","password":"matkhau1"})",
+           R"({"fullName":"B","email":"b@gmail.com","password":"matkhau1"})",
+           R"({"fullName":"B","email":"b@gmail.com","phone":"0912345678","password":"matkhau"})",
+           R"({"fullName":"B","email":"b@gmail.com","phone":"0912345678","password":12345678})",
+       }) {
+    EXPECT_FALSE(RegisterRequest::fromJson(parse(body), &error)) << body;
+    EXPECT_FALSE(error.empty()) << body;
+  }
+}
+
+TEST(AccountModel, StaffRequestOnlyTakesStaffRoles) {
+  std::string error;
+  const auto created = StaffAccountRequest::fromJson(
+      parse(R"({"fullName":"C","email":"c@dcsv.vn","role":"CURATOR",
+                "password":"matkhau1"})"),
+      &error, true);
+  ASSERT_TRUE(created) << error;
+  EXPECT_EQ(created->role, Role::Curator);
+  EXPECT_EQ(created->password, "matkhau1");
+
+  EXPECT_FALSE(StaffAccountRequest::fromJson(
+      parse(R"({"fullName":"C","email":"c@dcsv.vn","role":"MEMBER",
+                "password":"matkhau1"})"),
+      &error, true));
+  EXPECT_EQ(error, "Vai trò phải là một trong 5 vai trò nhân viên");
+  EXPECT_FALSE(StaffAccountRequest::fromJson(
+      parse(R"({"fullName":"C","email":"c@dcsv.vn","role":"BOSS"})"), &error,
+      false));
+  // Tạo mới bắt buộc mật khẩu đúng quy tắc; sửa thì bỏ qua mật khẩu.
+  const char *noPassword = R"({"fullName":"C","email":"c@dcsv.vn","role":"EDITOR"})";
+  EXPECT_FALSE(StaffAccountRequest::fromJson(parse(noPassword), &error, true));
+  const auto updated =
+      StaffAccountRequest::fromJson(parse(noPassword), &error, false);
+  ASSERT_TRUE(updated) << error;
+  EXPECT_EQ(updated->password, "");
 }

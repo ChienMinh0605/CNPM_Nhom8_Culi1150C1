@@ -57,7 +57,9 @@ View (trang mua vé) ──POST /api/v1/orders──▶ TicketOrderController
 Lớp Model của phần bán vé (E05): `TicketType`, `TimeSlot`, `ClosedDay`, `TicketOrder`, `OrderItem`,
 `OrderStatus` (thực thể, theo Hình 10); `CreateOrderRequest`, `OrderLine` (dữ liệu vào);
 `CreatedOrder`, `DayAvailability`, `SlotAvailability`, `CheckInResult`, `PaymentResult`, `IpnReply`
-(DTO trả ra). Các phần khác làm theo cùng mẫu.
+(DTO trả ra). Phần người dùng (E01): `Account`, `Role` (thực thể); `LoginRequest`,
+`RegisterRequest`, `StaffAccountRequest` (dữ liệu vào); `AuthSession` (DTO trả ra). Các phần khác
+làm theo cùng mẫu.
 
 ### Lớp dự kiến theo Epic
 
