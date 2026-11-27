@@ -4,8 +4,8 @@ Dữ liệu trong `database/init/04_seed_hien_vat.sql`. Hiện vật đều có 
 bản gốc nằm ở bảo tàng ghi trong từng mục. Bài viết tự viết lại từ các nguồn dưới đây.
 Wikipedia chỉ dùng để tìm đầu mối, không dùng làm nguồn chính.
 
-Ảnh: mới ghi đường dẫn trang ảnh, tác giả và giấy phép; **chưa tải về**. Khi tải, ảnh đặt chế độ
-Công khai và ghi đúng nguồn, giấy phép như bảng (NFR13).
+Ảnh nằm trong `database/anh-hien-vat/` (danh sách `anh.json`, video `video.json`), nạp vào hệ thống
+bằng `database/nap_anh_video.py`; ảnh đặt Công khai, ghi nguồn và giấy phép như bảng (NFR13).
 
 ## KN – Khởi nguồn (Tiền sử – sơ sử, đến năm 179 TCN)
 
@@ -37,7 +37,11 @@ Nguồn lệch nhau: Niên đại: Bảo tàng Lịch sử Quốc gia ghi 400.00
 
 > Cần xem lại: Bảo tàng không cho kích thước và số hiệu của chiếc rìu đang trưng bày nên để trống kích thước (một trang du lịch có ghi số đo rìu Núi Đọ nhưng không phải nguồn uy tín nên không dùng). Không tìm được ảnh giấy phép tự do chụp đúng hiện vật.
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-KN-0001-1.jpg` | [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1005/28086/hand-axe.html) | Bản quyền thuộc Bảo tàng Lịch sử Quốc gia; dùng phi thương mại cho đồ án học tập |
+
+Video: [Núi Đọ với những câu chuyện thời đồ đá (Ký sự Thanh Hóa Tên đất hồn người – Tập 3)](https://www.youtube.com/watch?v=MWo9eEOrv2Q) – kênh Truyền hình Thanh Hóa
 
 ### DCSV-KN-0002 · Trống đồng Ngọc Lũ
 
@@ -59,9 +63,9 @@ Nguồn lệch nhau: Về nơi phát hiện: một bài của Bảo tàng Lịch
 
 > Cần xem lại: Chưa đọc được bài tiếng Việt gốc trên baotanglichsu.vn, chỉ đọc hai bài tiếng Anh của bảo tàng. Giấy phép 'Public domain' của ảnh do người tải lên tự khai, chưa rõ căn cứ.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Ngoc_Lu.jpg](https://commons.wikimedia.org/wiki/File:Ngoc_Lu.jpg) | VuThiAnh | Public domain | ảnh toàn thân trống, chú thích h 63 cm, d 79,3 cm; giấy phép do người tải lên tự khai, nên kiểm tra lại trên trang file |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-KN-0002-1.jpg` | [VuThiAnh, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ngoc_Lu.jpg) | Public domain |
 
 ### DCSV-KN-0003 · Trống đồng Hoàng Hạ
 
@@ -83,10 +87,10 @@ Nguồn lệch nhau: Nơi phát hiện: Bảo tàng Lịch sử Quốc gia ghi l
 
 > Cần xem lại: Cách gọi 'đẹp thứ hai sau Ngọc Lũ' là nhận định của tác giả bài viết (PGS. Trịnh Sinh), không phải xếp hạng chính thức. Chưa tìm được nguồn nói về tình trạng bảo quản hiện nay.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:National_Museum_Vietnamese_History_24.jpg](https://commons.wikimedia.org/wiki/File:National_Museum_Vietnamese_History_24.jpg) | Gryffindor | CC BY-SA 3.0 | ảnh chụp trống tại Bảo tàng Lịch sử Quốc gia (2008) |
-| [File:HoangHaBronzeDrum.jpg](https://commons.wikimedia.org/wiki/File:HoangHaBronzeDrum.jpg) | VuThiAnh | Public domain | ảnh toàn thân trống; giấy phép do người tải lên tự khai |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-KN-0003-1.jpg` | [Gryffindor, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:National_Museum_Vietnamese_History_24.jpg) | CC BY-SA 3.0 |
+| `DCSV-KN-0003-2.jpg` | [VuThiAnh, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:HoangHaBronzeDrum.jpg) | Public domain |
 
 ### DCSV-KN-0004 · Thạp đồng Đào Thịnh
 
@@ -109,10 +113,10 @@ Nguồn lệch nhau: Năm phát hiện: VnExpress (2012) ghi năm 1960; các bà
 
 > Cần xem lại: Chi tiết 'có thể có tượng thứ năm đã mất' chỉ dựa trên lời kể của người dân được nhắc trong bài của PGS. Trịnh Sinh, chưa được xác nhận. Không rõ con số 98 cm đo cả nắp hay không.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Dao_Thinh_jar_with_typical_characteristics_of_Dong_Son_culture,_Dao_Thinh_village,_Yen_Bai_province,_c._2500-2000_years_before_present,_bronze_-_National_Museum_of_Vietnamese_History_-_Hanoi,_Vietnam_-_DSC05483.JPG](https://commons.wikimedia.org/wiki/File:Dao_Thinh_jar_with_typical_characteristics_of_Dong_Son_culture,_Dao_Thinh_village,_Yen_Bai_province,_c._2500-2000_years_before_present,_bronze_-_National_Museum_of_Vietnamese_History_-_Hanoi,_Vietnam_-_DSC05483.JPG) | Daderot | CC0 | ảnh chụp thạp tại Bảo tàng Lịch sử Quốc gia (2014) |
-| [File:Thap_dong_Dao_Thinh.JPG](https://commons.wikimedia.org/wiki/File:Thap_dong_Dao_Thinh.JPG) | Hoangkid | CC BY-SA 4.0 | ảnh toàn thân thạp (2016) |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-KN-0004-1.jpg` | [Daderot, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dao_Thinh_jar_with_typical_characteristics_of_Dong_Son_culture,_Dao_Thinh_village,_Yen_Bai_province,_c._2500-2000_years_before_present,_bronze_-_National_Museum_of_Vietnamese_History_-_Hanoi,_Vietnam_-_DSC05483.JPG) | CC0 |
+| `DCSV-KN-0004-2.jpg` | [Hoangkid, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Thap_dong_Dao_Thinh.JPG) | CC BY-SA 4.0 |
 
 ### DCSV-KN-0005 · Tượng đồng hai người cõng nhau thổi khèn
 
@@ -134,9 +138,9 @@ Nguồn lệch nhau: Nơi và người phát hiện: hai bài của Bảo tàng 
 
 > Cần xem lại: Mộ gạch ở Lạch Trường thường được xếp vào thời Bắc thuộc (thời Hán), nên tượng có thể được chôn muộn hơn thời điểm đúc; nguồn đã đọc không giải thích điều này. Cùng di tích Lạch Trường còn có cây đèn đồng hình người quỳ do khu GT phụ trách, cần tránh nhầm hai hiện vật.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Statue_of_a_panpipe-playing_couple_piggybacking.jpg](https://commons.wikimedia.org/wiki/File:Statue_of_a_panpipe-playing_couple_piggybacking.jpg) | Gary Todd | CC0 | ảnh chụp tượng trong phòng trưng bày Đông Sơn – Trần, Bảo tàng Lịch sử Quốc gia (2012) |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-KN-0005-1.jpg` | [Gary Todd, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Statue_of_a_panpipe-playing_couple_piggybacking.jpg) | CC0 |
 
 ### DCSV-KN-0006 · Bộ sưu tập trang sức vàng Lai Nghi
 
@@ -158,7 +162,12 @@ Nguồn:
 
 > Cần xem lại: Chưa mở được văn bản Quyết định 1712/QĐ-TTg trên vanban.chinhphu.vn (không tìm được đường dẫn mà không phải dùng ô tìm kiếm); đã đọc bản văn trên caselaw.vn và đối chiếu với Báo Đầu tư, Báo Luật sư Việt Nam. Niên đại kéo dài đến giữa thế kỷ 1, tức vượt mốc 179 TCN của khu KN; vẫn xếp vào KN vì Sa Huỳnh là văn hóa sơ sử cùng thời với Đông Sơn, khu GT không có hiện vật Sa Huỳnh. Sau đợt sắp xếp đơn vị hành chính năm 2025, tỉnh Quảng Nam có thể đã đổi tên hoặc sáp nhập; nên kiểm tra lại tên chính thức hiện nay của Bảo tàng Quảng Nam. Không tìm được ảnh giấy phép tự do chụp đúng bộ sưu tập. Ý 'người thợ Sa Huỳnh nhận khuyên tai từ nơi khác qua trao đổi rồi làm theo' là cách diễn giải dễ hiểu của nhận định 'kiểu làm tại chỗ đã sao chép kiểu du nhập', chưa rõ khuyên tai mẫu đến từ đâu.
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-KN-0006-1.jpg` | [Bài: Thu Hoài; ảnh: BTQN (Bảo tàng Quảng Nam), Báo Văn hóa](https://baovanhoa.vn/van-hoa/de-nghi-cong-nhan-bao-vat-quoc-gia-hien-vat-bo-trang-suc-van-hoa-sa-huynh-108833.html) | Bản quyền thuộc Báo Văn hóa; dùng phi thương mại cho đồ án học tập |
+| `DCSV-KN-0006-2.jpg` | [Bài: Thu Hoài; ảnh: BTQN (Bảo tàng Quảng Nam), Báo Văn hóa](https://baovanhoa.vn/van-hoa/de-nghi-cong-nhan-bao-vat-quoc-gia-hien-vat-bo-trang-suc-van-hoa-sa-huynh-108833.html) | Bản quyền thuộc Báo Văn hóa; dùng phi thương mại cho đồ án học tập |
+
+Video: [Độc đáo bộ sưu tập vàng được công nhận Bảo vật quốc gia](https://www.youtube.com/watch?v=fnteopaqRV8) – kênh Nghệ An TV
 
 ### DCSV-KN-0007 · Sưu tập khuôn đúc Cổ Loa
 
@@ -181,7 +190,10 @@ Nguồn lệch nhau: Niên đại: Nhân Dân ghi thế kỷ 3–2 TCN (cách na
 
 > Cần xem lại: Câu 'gồm 11 khuôn hai mang và chủ yếu là ba mang' trong bài Nhân Dân không rõ 11 là tổng số khuôn hay chỉ số khuôn hai mang; đã hiểu là tổng 11 khuôn. Chưa mở được văn bản gốc Quyết định 2283/QĐ-TTg trên vanban.chinhphu.vn; số và ngày quyết định đối chiếu qua dsvh.gov.vn và Nhân Dân. Không tìm thấy ảnh giấy phép tự do chụp đúng các khuôn này trên Commons.
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-KN-0007-1.jpg` | [Nội dung: Tuyết Loan; Ảnh: Tuyết Loan, Vương Anh, Ngọc Trâm; ảnh và tư liệu: Bảo tàng Lịch sử Quốc gia, Bảo tàng Hà Nội, Hoàng thành Thăng Long, Khu di tích Cổ Loa, Sở VHTT Hà Nội, TTXVN (không ghi riêng từng ảnh), Báo Nhân Dân (special.nhandan.vn, 29/10/2024)](https://special.nhandan.vn/nhung-bao-vat-quoc-gia-cua-ha-noi/index.html) | Bản quyền thuộc Báo Nhân Dân (special.nhandan.vn, 29/10/2024); dùng phi thương mại cho đồ án học tập |
+| `DCSV-KN-0007-2.jpg` | [VNA (không ghi người chụp), VietnamPlus (TTXVN), 06/01/2021](https://en.vietnamplus.vn/co-loa-arrowhead-mould-collection-recognised-as-national-treasure/194341.vnp) | Bản quyền thuộc VietnamPlus (TTXVN), 06/01/2021; dùng phi thương mại cho đồ án học tập |
 
 ## GT – Giao thoa (179 TCN – 938)
 
@@ -221,9 +233,9 @@ Nguồn lệch nhau: Về niên đại: Cục Di sản văn hóa và Bảo tàng
 
 > Cần xem lại: Danh mục quyết định ghi cây đèn thuộc văn hóa Đông Sơn, trong khi hồ sơ hiện vật ghi Hậu Đông Sơn; xếp vào khu GT theo niên đại những thế kỷ đầu Công nguyên. Ảnh Commons ghi 'Original' nhưng chưa có nguồn thứ hai xác nhận đó là bản gốc chứ không phải bản sao.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:The_Bronze_Lamp_in_the_Shape_of_a_Kneeling_Man_(Original).jpg](https://commons.wikimedia.org/wiki/File:The_Bronze_Lamp_in_the_Shape_of_a_Kneeling_Man_(Original).jpg) | Hoangkid | Public domain | Ảnh chụp cây đèn tại Bảo tàng Lịch sử Quốc gia (mô tả trên Commons ghi là bản gốc) |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-GT-0001-1.jpg` | Hoangkid, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:The_Bronze_Lamp_in_the_Shape_of_a_Kneeling_Man_(Original).jpg) | Public domain |
 
 ### DCSV-GT-0002 · Bia “Xá lợi tháp minh”
 
@@ -244,9 +256,13 @@ Nguồn lệch nhau: Kích thước: Báo Bắc Ninh ghi bia 43,5 × 45 × 8,5 c
 
 > Cần xem lại: Chưa mở được trang của Bảo tàng Bắc Ninh (baotangbacninh.vn không phản hồi) để đối chiếu kích thước. Năm 601 nước Vạn Xuân của nhà Tiền Lý vẫn còn, nhưng bia lại dùng niên hiệu nhà Tùy; phần giới thiệu chỉ nói chung, chưa khẳng định quan hệ chính trị cụ thể lúc đó.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:X%C3%A1_L%E1%BB%A3i_Th%C3%A1p_Minh_stele.jpg](https://commons.wikimedia.org/wiki/File:X%C3%A1_L%E1%BB%A3i_Th%C3%A1p_Minh_stele.jpg) | Hoangkid | CC BY 3.0 | Ảnh mặt bia khắc chữ |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-GT-0002-1.jpg` | [Hoangkid, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:X%C3%A1_L%E1%BB%A3i_Th%C3%A1p_Minh_stele.jpg) | CC BY 3.0 |
+
+Video: [Bảo vật quốc gia -  Xá lợi tháp minh - văn bia cổ nhất Việt Nam tại Bảo tàng Bắc Ninh |VTV2](https://www.youtube.com/watch?v=AYwbPbeZ6iI) – kênh VTV2 Chất lượng cuộc sống
+
+Video: [Bí ẩn của tấm bia đá có niên đại cổ nhất được tìm thấy ở Việt Nam-Bia xá lợi tháp minh](https://www.youtube.com/watch?v=43w516Bc8KM) – kênh Bắc Ninh Bảo tàng tỉnh
 
 ### DCSV-GT-0003 · Chuông Thanh Mai
 
@@ -271,7 +287,12 @@ Nguồn lệch nhau: Kích thước: Hànộimới ghi cao 60 cm, miệng 36,5 c
 
 > Cần xem lại: Chưa tìm được hồ sơ hiện vật của Cục Di sản hay Bảo tàng Hà Nội ghi kích thước chính thức. Trên Commons chỉ có ảnh bản sao ở Bảo tàng Lịch sử Quốc gia nên không đưa ảnh vào.
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-GT-0003-1.jpg` | [Quý Đoàn, VnExpress](https://vnexpress.net/12-bao-vat-quoc-gia-moi-3135467.html) | Bản quyền thuộc VnExpress; dùng phi thương mại cho đồ án học tập |
+| `DCSV-GT-0003-2.jpg` | [Nội dung: Tuyết Loan; Ảnh: Tuyết Loan, Vương Anh, Ngọc Trâm; ảnh và tư liệu: Bảo tàng Lịch sử Quốc gia, Bảo tàng Hà Nội, Hoàng thành Thăng Long, Khu di tích Cổ Loa, Sở VHTT Hà Nội, TTXVN (không ghi riêng từng ảnh), Báo Nhân Dân (special.nhandan.vn, 29/10/2024)](https://special.nhandan.vn/nhung-bao-vat-quoc-gia-cua-ha-noi/index.html) | Bản quyền thuộc Báo Nhân Dân (special.nhandan.vn, 29/10/2024); dùng phi thương mại cho đồ án học tập |
+
+Video: [Chiếc chuông đồng có niên đại cổ nhất Việt Nam | Bchannel](https://www.youtube.com/watch?v=Gfi2dLnDGwc) – kênh An Vien TV
 
 ### DCSV-GT-0004 · Bia Võ Cạnh
 
@@ -294,9 +315,9 @@ Nguồn lệch nhau: Kích thước: Cục Di sản và Báo Khánh Hòa ghi cao
 
 > Cần xem lại: Niên đại thế kỷ 2–3 chủ yếu dựa vào tự dạng chữ; mô tả ảnh trên Commons ghi thế kỷ 3–4, chưa có nguồn uy tín nào khác để đối chiếu. Bia thường được xếp vào Champa sớm, nhưng văn bia nói về một tiểu quốc phía Nam trước khi Champa hợp nhất; ghi theo Cục Di sản là văn hóa Champa.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Vo_Canh_stele_(National_Museum_of_Vietnamese_History).jpg](https://commons.wikimedia.org/wiki/File:Vo_Canh_stele_(National_Museum_of_Vietnamese_History).jpg) | Hoangkid | CC BY-SA 4.0 | Bản gốc tại Bảo tàng Lịch sử Quốc gia |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-GT-0004-1.jpg` | Hoangkid, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Vo_Canh_stele_(National_Museum_of_Vietnamese_History).jpg) | CC BY-SA 4.0 |
 
 ### DCSV-GT-0005 · Tượng thần Vishnu bằng đồng (Óc Eo)
 
@@ -316,7 +337,10 @@ Nguồn:
 
 > Cần xem lại: Năm tìm thấy 1936 chỉ thấy trong VnExpress, hồ sơ Cục Di sản và trang bảo tàng không ghi năm. Không tìm được ảnh tự do nào trên Commons chắc chắn chụp đúng pho tượng đồng này (các ảnh Vishnu Óc Eo trên Commons phần lớn là tượng đá), nên để trống ảnh.
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-GT-0005-1.jpg` | [Damian Vo, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bronze_statue_of_Vishnu,_Museum_of_Vietnamese_History,_HCMC,_2021.jpg) | CC BY-SA 4.0 |
+| `DCSV-GT-0005-2.jpg` | Gary Todd, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Oc-Eo_Culture_(9980752616).jpg) | CC0 |
 
 ### DCSV-GT-0006 · Tượng Phật Đồng Dương
 
@@ -339,9 +363,9 @@ Nguồn lệch nhau: Năm phát hiện: Cục Di sản (trang di tích Đồng D
 
 > Cần xem lại: Phong cách Amaravati thường gắn với các thế kỷ đầu Công nguyên, nên có thể pho tượng được làm trước khi Phật viện Đồng Dương được xây (năm 875) rồi mới đưa về đây; các nguồn đã đọc đều ghi thế kỷ 8–9 nên giữ theo đó. Nặng 120 kg chỉ thấy ở VnExpress.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Buddha,_T%C6%B0%E1%BB%A3ng_Ph%E1%BA%ADt_%C4%90%E1%BB%93ng_D%C6%B0%C6%A1ng_(BTLS._4419),_the_Museum_of_Vietnamese_History01.jpg](https://commons.wikimedia.org/wiki/File:Buddha,_T%C6%B0%E1%BB%A3ng_Ph%E1%BA%ADt_%C4%90%E1%BB%93ng_D%C6%B0%C6%A1ng_(BTLS._4419),_the_Museum_of_Vietnamese_History01.jpg) | Hoangvantoanajc | CC BY-SA 3.0 | Tượng trưng bày tại Bảo tàng Lịch sử TP.HCM, tên file ghi đúng số đăng ký BTLS.4419 |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-GT-0006-1.jpg` | Hoangvantoanajc, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Buddha,_T%C6%B0%E1%BB%A3ng_Ph%E1%BA%ADt_%C4%90%E1%BB%93ng_D%C6%B0%C6%A1ng_(BTLS._4419),_the_Museum_of_Vietnamese_History01.jpg) | CC BY-SA 3.0 |
 
 ### DCSV-GT-0007 · Đài thờ Mỹ Sơn E1
 
@@ -361,10 +385,10 @@ Nguồn:
 
 Nguồn lệch nhau: Số khối đá: hồ sơ hiện vật trên dsvh.gov.vn ghi 12 khối, bài trên Tạp chí Di sản văn hóa ghi 14 khối (kể cả 2 khối bậc cấp). Có thể hai cách đếm khác nhau, nên bài viết không nêu số khối. Kích thước 353 cm của hồ sơ khớp với cạnh 271 cm cộng bậc cấp nhô ra 82 cm của bài tạp chí. Mô tả ảnh trên Commons ghi thế kỷ 7; chọn thế kỷ 7–8 theo Cục Di sản.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Pedestal,_My_Son_E1,_view_1,_7th_century,_Quang_Nam_-_Museum_of_Cham_Sculpture_-_Danang,_Vietnam_-_DSC01700.JPG](https://commons.wikimedia.org/wiki/File:Pedestal,_My_Son_E1,_view_1,_7th_century,_Quang_Nam_-_Museum_of_Cham_Sculpture_-_Danang,_Vietnam_-_DSC01700.JPG) | Daderot | CC0 | Toàn cảnh đài thờ tại Bảo tàng Điêu khắc Chăm |
-| [File:Musician_on_pedestal_MySonE1.jpg](https://commons.wikimedia.org/wiki/File:Musician_on_pedestal_MySonE1.jpg) | DoktorMax (en.wikipedia) | Public domain | Chi tiết nhạc công trên đài thờ |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-GT-0007-1.jpg` | [Daderot, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pedestal,_My_Son_E1,_view_1,_7th_century,_Quang_Nam_-_Museum_of_Cham_Sculpture_-_Danang,_Vietnam_-_DSC01700.JPG) | CC0 |
+| `DCSV-GT-0007-2.jpg` | [DoktorMax at en.wikipedia, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Musician_on_pedestal_MySonE1.jpg) | Public domain |
 
 ### DCSV-GT-0008 · Tượng Phật Lợi Mỹ
 
@@ -383,9 +407,9 @@ Nguồn:
 
 > Cần xem lại: Các nguồn đã đọc không ghi năm phát hiện và địa danh hành chính cụ thể của Lợi Mỹ (xã, huyện), nên để trống năm phát hiện.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Buddha,_Loi_My,_Dong_Thap,_4th-6th_century_AD,_trai_wood_-_Museum_of_Vietnamese_History_-_Ho_Chi_Minh_City_-_DDSC06064.JPG](https://commons.wikimedia.org/wiki/File:Buddha,_Loi_My,_Dong_Thap,_4th-6th_century_AD,_trai_wood_-_Museum_of_Vietnamese_History_-_Ho_Chi_Minh_City_-_DDSC06064.JPG) | Daderot | Public domain | Tượng trưng bày tại Bảo tàng Lịch sử TP.HCM |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-GT-0008-1.jpg` | [Daderot, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Buddha,_Loi_My,_Dong_Thap,_4th-6th_century_AD,_trai_wood_-_Museum_of_Vietnamese_History_-_Ho_Chi_Minh_City_-_DDSC06064.JPG) | Public domain |
 
 ## RB – Rồng bay (938 – 1407)
 
@@ -423,7 +447,12 @@ Nguồn lệch nhau: Bản dịch bài ký trong bài VietNamNet ghi tên ngư�
 
 > Cần xem lại: Kích thước 1,4 m là cột hoàn chỉnh trung bình theo VietNamNet; chưa đọc được hồ sơ hiện vật của Bảo tàng tỉnh Ninh Bình. Lưu ý không nhầm với cột kinh chùa Nhất Trụ (năm 995, thời Tiền Lê) là bảo vật quốc gia riêng (Quyết định 2382/QĐ-TTg ngày 25/12/2015) đặt tại Khu di tích Cố đô Hoa Lư.
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-RB-0001-1.jpg` | [Tran Nghi (tác giả bài; ảnh không ghi người chụp riêng), VietNamNet (18/02/2026)](https://vietnamnet.vn/en/a-thousand-year-old-buddhist-scripture-pillar-and-a-prince-s-repentance-2491438.html) | Bản quyền thuộc VietNamNet (18/02/2026); dùng phi thương mại cho đồ án học tập |
+| `DCSV-RB-0001-2.jpg` | [Tran Nghi (tác giả bài; ảnh không ghi người chụp riêng), VietNamNet (18/02/2026)](https://vietnamnet.vn/en/a-thousand-year-old-buddhist-scripture-pillar-and-a-prince-s-repentance-2491438.html) | Bản quyền thuộc VietNamNet (18/02/2026); dùng phi thương mại cho đồ án học tập |
+
+Video: [Độc đáo bộ sưu tập Cột Kinh Phật thời Đinh | THDT](https://www.youtube.com/watch?v=smbZf0gVk6E) – kênh Truyền Hình Đồng Tháp
 
 ### DCSV-RB-0002 · Lá đề chim phượng Hoàng thành Thăng Long
 
@@ -445,7 +474,13 @@ Nguồn lệch nhau: Năm phát lộ: VietnamPlus ghi 2003, Kiến Thức ghi 20
 
 > Cần xem lại: Có HAI bảo vật quốc gia tên gần giống nhau: hiện vật này ('Lá đề chim phượng Hoàng thành Thăng Long', đợt 10, Quyết định 2198/QĐ-TTg) và 'Lá đề trang trí chim phượng đất nung thời Lý, Hoàng thành Thăng Long' (đợt 12, Quyết định 73/QĐ-TTg ngày 18/01/2024; phần bệ đã mất, chưa phục chế). Khi tìm ảnh hay dữ liệu cần phân biệt kỹ. Chưa có bài báo lớn tiếng Việt nào tôi mở được có trích đúng số 2198 kèm tên hiện vật, chỉ có trang của Chính phủ.
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-RB-0002-1.jpg` | [Damian Vo, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_phoenix_leaf_of_Thang_Long_Citadel,_Hoang_Dieu_Archaeological_Site,_October_2020.jpg) | CC BY-SA 4.0 |
+
+Video: [Lá đề chim phượng - Bảo vật quốc gia hiếm có bằng đất nung | An Viên TV](https://www.youtube.com/watch?v=_GJWmGdjFBc) – kênh An Vien TV
+
+Video: [National Treasure: “La de chim phuong” roof tile](https://www.youtube.com/watch?v=34XYcgvmZ5s) – kênh Vietnam News Agency (VNA)
 
 ### DCSV-RB-0003 · Tượng Phật A Di Đà chùa Phật Tích
 
@@ -467,11 +502,15 @@ Nguồn:
 
 Nguồn lệch nhau: Ngày của Quyết định 1426/QĐ-TTg: danh mục trên dsvh.gov.vn ghi 01/12/2012, còn văn bản (LuatVietnam) và bài của Bảo tàng Lịch sử quốc gia đăng ngày 04/10/2012 cho thấy ngày 01/10/2012; chọn 01/10/2012. Chiều cao: Nhân Dân ghi 1,85 m (cả bệ 2,7 m); một số trang khác (kienthuc.net.vn, chưa mở đọc) ghi 1,87 m (cả bệ 2,87 m); chọn số của Nhân Dân.
 
-> Cần xem lại: Chưa tìm được tài liệu của bảo tàng hay cơ quan di sản ghi kích thước đo đạc chính thức. Bài VnExpress nói có ý kiến cho rằng nhiều người nhầm về việc tượng bị Pháp phá; mức độ hư hại và phần nào là phục dựng chưa rõ. Ảnh: trên Commons có nhiều ảnh khác (Tuongphat.jpg, Buddha at Phat Tich Temple.jpg, loạt ảnh của Daderot...) nhưng chúng chụp BẢN PHỤC CHẾ ở Bảo tàng Lịch sử/Bảo tàng Mỹ thuật nên không dùng; ảnh của Bongbech chỉ ghi tên là chùa Phật Tích, chưa xem được ảnh để chắc là bản gốc.
+> Cần xem lại: Chưa tìm được tài liệu của bảo tàng hay cơ quan di sản ghi kích thước đo đạc chính thức. Bài VnExpress nói có ý kiến cho rằng nhiều người nhầm về việc tượng bị Pháp phá; mức độ hư hại và phần nào là phục dựng chưa rõ. Ảnh: trên Commons có nhiều ảnh khác (Tuongphat.jpg, Buddha at Phat Tich Temple.jpg, loạt ảnh của Daderot...) nhưng chúng chụp BẢN PHỤC CHẾ ở Bảo tàng Lịch sử/Bảo tàng Mỹ thuật nên không dùng; ảnh của Bongbech chỉ ghi tên là chùa Phật Tích, chưa xem được ảnh để chắc là bản gốc. Ảnh Commons của Bongbech chụp tượng Phật lớn hiện đại trên đồi, không phải tượng thời Lý; đã bỏ.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:T%C6%B0%E1%BB%A3ng_A_Di_%C4%90%C3%A0,_ch%C3%B9a_Ph%E1%BA%ADt_T%C3%ADch.jpg](https://commons.wikimedia.org/wiki/File:T%C6%B0%E1%BB%A3ng_A_Di_%C4%90%C3%A0,_ch%C3%B9a_Ph%E1%BA%ADt_T%C3%ADch.jpg) | Bongbech | CC BY-SA 4.0 | Tượng tại chùa Phật Tích, chụp ngày 09/03/2024 (theo trang ảnh) |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-RB-0003-1.jpg` | [Nguyễn Thắng (tác giả bài ảnh), Tiền Phong (chuyên trang Tâm Việt)](https://tamviet.tienphong.vn/doc-dao-bao-vat-quoc-gia-o-ngoi-chua-nghin-nam-tuoi-tai-bac-ninh-post1391308.tpo) | Bản quyền thuộc Tiền Phong (chuyên trang Tâm Việt); dùng phi thương mại cho đồ án học tập |
+
+Video: [Tuyệt tác tượng phật A DI ĐÀ tại chùa Phật Tích - Bắc Ninh |VTV2](https://www.youtube.com/watch?v=rNEFgX0V6yM) – kênh VTV2 Chất lượng cuộc sống
+
+Video: [GIÁ TRỊ NGHỆ THUẬT CỦA BẢO TƯỢNG A DI ĐÀ THỜI LÝ](https://www.youtube.com/watch?v=bwtxhJfKv2s) – kênh An Vien TV
 
 ### DCSV-RB-0004 · Bia Sùng Thiện Diên Linh
 
@@ -493,9 +532,11 @@ Nguồn lệch nhau: Kích thước: Bảo tàng Lịch sử quốc gia ghi cao 
 
 > Cần xem lại: Kết quả tìm kiếm dẫn một tài liệu của Sở VHTTDL Hà Nam (hanam.dms.gov.vn) nói người soạn văn bia là Thượng thư bộ Hình Nguyễn Công Bật và mặt sau ghi việc Thái hậu Ỷ Lan cúng 72 mẫu ruộng, nhưng tôi không mở được trang đó (lỗi chứng chỉ) nên không đưa vào phần mô tả. Chưa rõ kích thước của bảo tàng có tính cả đế/trán bia hay không. Địa danh 'huyện Duy Tiên' trong các nguồn là tên trước khi sắp xếp hành chính.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Ph%E1%BA%A7n_%C4%91%E1%BA%BF_bia_S%C3%B9ng_Thi%E1%BB%87n_Di%C3%AAn_Linh.jpg](https://commons.wikimedia.org/wiki/File:Ph%E1%BA%A7n_%C4%91%E1%BA%BF_bia_S%C3%B9ng_Thi%E1%BB%87n_Di%C3%AAn_Linh.jpg) | Anh Nguyễn 2000 | CC BY-SA 4.0 | Chỉ chụp phần đế bia, ngày 10/02/2022 |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-RB-0004-1.jpg` | [Anh Nguyễn 2000, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ph%E1%BA%A7n_%C4%91%E1%BA%BF_bia_S%C3%B9ng_Thi%E1%BB%87n_Di%C3%AAn_Linh.jpg) | CC BY-SA 4.0 |
+
+Video: [Chùa Long Đọi Sơn và thông điệp từ văn bia cổ](https://www.youtube.com/watch?v=QHLq3ewoRw8) – kênh Báo Nhân Dân
 
 ### DCSV-RB-0005 · Chum gốm hoa nâu Hiệp An
 
@@ -516,7 +557,11 @@ Nguồn:
 
 > Cần xem lại: Chưa đọc được hồ sơ hiện vật của Bảo tàng tỉnh Hải Dương (đường kính miệng, đáy, số kiểm kê). Lò sản xuất chum chưa được nguồn nào xác định. Hải Dương đã sáp nhập vào Hải Phòng năm 2025, nên tên bảo tàng có thể đã đổi.
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-RB-0005-1.jpg` | [Tinh Le (ghi cuối bài), VietNamNet (04/06/2024)](https://vietnamnet.vn/en/national-treasure-hiep-an-ceramic-jar-of-the-tran-dynasty-2287793.html) | Bản quyền thuộc VietNamNet (04/06/2024); dùng phi thương mại cho đồ án học tập |
+
+Video: [Chum gốm hoa nâu Hiệp An thời Trần là Bảo vật quốc gia](https://www.youtube.com/watch?v=uVyIOIb8lk8) – kênh Truyền hình Hải Phòng (THP3)
 
 ### DCSV-RB-0006 · Chuông chùa Vân Bản
 
@@ -538,7 +583,10 @@ Nguồn lệch nhau: Trang 'Recognizing 37 more national treasures' của Bảo 
 
 > Cần xem lại: Năm đúc cụ thể chưa thống nhất: chỉ có các khoảng ước đoán (1258–1304, 1288–1304, thế kỷ 13–14).
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-RB-0006-1.jpg` | [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1004/20014/vietnam-national-treasure-bell-of-van-ban-pagoda.html) | Bản quyền thuộc Bảo tàng Lịch sử Quốc gia; dùng phi thương mại cho đồ án học tập |
+| `DCSV-RB-0006-2.jpg` | [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1004/20014/vietnam-national-treasure-bell-of-van-ban-pagoda.html) | Bản quyền thuộc Bảo tàng Lịch sử Quốc gia; dùng phi thương mại cho đồ án học tập |
 
 ### DCSV-RB-0007 · Ấn đồng "Môn hạ sảnh ấn"
 
@@ -560,10 +608,10 @@ Nguồn lệch nhau: Danh mục dsvh.gov.vn ghi ngày Quyết định 1426/QĐ-T
 
 > Cần xem lại: Cũng theo đoạn trích bài của Phạm Quốc Quân (chưa mở đọc), có nghi vấn về khả năng tồn tại hai ấn Môn hạ sảnh trong kho; cần đọc bài gốc trước khi khẳng định. Lý do ấn có mặt ở Hà Tĩnh chưa được xác định. Ảnh của Gary Todd chỉ ghi 'Tran Dynasty Bronze Official Seal, 1377' tại Bảo tàng Lịch sử quốc gia, khớp niên đại với ấn Môn hạ sảnh nhưng trang ảnh không ghi tên ấn.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Tran_Dynasty_Bronze_Official_Seal,_1377.jpg](https://commons.wikimedia.org/wiki/File:Tran_Dynasty_Bronze_Official_Seal,_1377.jpg) | Gary Todd | CC0 | Ấn trưng bày trong phòng Đông Sơn – nhà Trần, Bảo tàng Lịch sử quốc gia, chụp năm 2012 |
-| [File:M%C3%B4n_H%E1%BA%A1_S%E1%BA%A3nh_%E1%BA%A5n_(%E9%96%80%E4%B8%8B%E7%9C%81%E5%8D%B0)_print_-_B%E1%BA%A3o_t%C3%A0ng_l%E1%BB%8Bch_s%E1%BB%AD_Qu%E1%BB%91c_gia.jpg](https://commons.wikimedia.org/wiki/File:M%C3%B4n_H%E1%BA%A1_S%E1%BA%A3nh_%E1%BA%A5n_(%E9%96%80%E4%B8%8B%E7%9C%81%E5%8D%B0)_print_-_B%E1%BA%A3o_t%C3%A0ng_l%E1%BB%8Bch_s%E1%BB%AD_Qu%E1%BB%91c_gia.jpg) | Triều đình nhà Trần (dấu in của ấn) | Public domain | Hình dấu in của ấn, không phải ảnh chụp hiện vật |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-RB-0007-1.jpg` | [Gary Todd, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tran_Dynasty_Bronze_Official_Seal,_1377.jpg) | CC0 |
+| `DCSV-RB-0007-2.jpg` | The imperial government of the Trần Dynasty., Wikimedia Commons (https://commons.wikimedia.org/wiki/File:M%C3%B4n_H%E1%BA%A1_S%E1%BA%A3nh_%E1%BA%A5n_(%E9%96%80%E4%B8%8B%E7%9C%81%E5%8D%B0)_print_-_B%E1%BA%A3o_t%C3%A0ng_l%E1%BB%8Bch_s%E1%BB%AD_Qu%E1%BB%91c_gia.jpg) | Public domain |
 
 ## VN – Vững nền (1428 – 1802)
 
@@ -603,7 +651,10 @@ Nguồn lệch nhau: Cổng Chính phủ ghi QĐ 1426/QĐ-TTg (đợt 1) ký ng�
 
 > Cần xem lại: Năm dựng bia chính xác chưa có nguồn nhà nước nêu rõ: các nguồn đã đọc chỉ nói vua mất năm 1433 và bia được dựng cùng việc xây lăng (chú thích ảnh bản phục chế trên Commons ghi năm Thuận Thiên 6 – 1433, nhưng đó không phải nguồn uy tín), nên chỉ ghi "thế kỷ 15". Ảnh trên Commons (kể cả ảnh CC0) đều chụp bản phục chế ở Bảo tàng Lịch sử Quốc gia, không phải bản gốc ở Lam Kinh, nên chưa đưa vào images.
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-VN-0001-1.jpg` | [Tinh Le (ghi cuối bài), VietNamNet (30/11/2024)](https://vietnamnet.vn/en/the-six-clawed-turtle-vietnam-s-unique-national-treasure-at-lam-kinh-2347005.html) | Bản quyền thuộc VietNamNet (30/11/2024); dùng phi thương mại cho đồ án học tập |
+| `DCSV-VN-0001-2.jpg` | [Tinh Le (ghi cuối bài), VietNamNet (30/11/2024)](https://vietnamnet.vn/en/the-six-clawed-turtle-vietnam-s-unique-national-treasure-at-lam-kinh-2347005.html) | Bản quyền thuộc VietNamNet (30/11/2024); dùng phi thương mại cho đồ án học tập |
 
 ### DCSV-VN-0002 · Bình gốm hoa lam vẽ thiên nga
 
@@ -628,10 +679,10 @@ Nguồn lệch nhau: Niên đại: Danh mục bảo vật quốc gia ghi "thời
 
 > Cần xem lại: Lò sản xuất chưa thống nhất (Chu Đậu theo đa số, Thăng Long theo TS Bùi Minh Trí).
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Pot,_Chu_Dau_kiln,_Hai_Duong_province,_Early_Le_dynasty,_15th_century_AD,_blue_and_white_glazed_ceramic_-_National_Museum_of_Vietnamese_History_-_Hanoi,_Vietnam_-_DSC05696.JPG](https://commons.wikimedia.org/wiki/File:Pot,_Chu_Dau_kiln,_Hai_Duong_province,_Early_Le_dynasty,_15th_century_AD,_blue_and_white_glazed_ceramic_-_National_Museum_of_Vietnamese_History_-_Hanoi,_Vietnam_-_DSC05696.JPG) | Daderot | CC0 | Chụp tại Bảo tàng Lịch sử Quốc gia, 2014; ảnh thuộc thể loại Commons "Pottery jar with swan patterns" |
-| [File:National_Museum_of_Vietnamese_History_March_2nd,_2018_131.jpg](https://commons.wikimedia.org/wiki/File:National_Museum_of_Vietnamese_History_March_2nd,_2018_131.jpg) | Donald Trung | CC BY-SA 4.0 | Chụp tại Bảo tàng Lịch sử Quốc gia ngày 02/03/2018; thuộc thể loại "Pottery jar with swan patterns" |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-VN-0002-1.jpg` | [Daderot, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pot,_Chu_Dau_kiln,_Hai_Duong_province,_Early_Le_dynasty,_15th_century_AD,_blue_and_white_glazed_ceramic_-_National_Museum_of_Vietnamese_History_-_Hanoi,_Vietnam_-_DSC05696.JPG) | CC0 |
+| `DCSV-VN-0002-2.jpg` | [Donald Trung, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:National_Museum_of_Vietnamese_History_March_2nd,_2018_131.jpg) | CC BY-SA 4.0 |
 
 ### DCSV-VN-0003 · 82 bia Tiến sĩ Văn Miếu – Quốc Tử Giám
 
@@ -658,10 +709,12 @@ Nguồn lệch nhau: Niên đại: danh mục nhà nước ghi 1484 – 1780 (n�
 
 > Cần xem lại: Kích thước mỗi bia khác nhau, chưa có nguồn nhà nước nêu số liệu nên để trống. Chưa đọc được nguồn uy tín ghi rõ loại đá và nơi khai thác đá.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Stelae_of_Doctors_-_Temple_of_Literature,_Hanoi_-_DSC04680.JPG](https://commons.wikimedia.org/wiki/File:Stelae_of_Doctors_-_Temple_of_Literature,_Hanoi_-_DSC04680.JPG) | Daderot | CC0 | Dãy bia tiến sĩ trong nhà bia, chụp năm 2014 |
-| [File:BiaTienSi1442.jpg](https://commons.wikimedia.org/wiki/File:BiaTienSi1442.jpg) | Ngokhong (thành viên Wikipedia tiếng Việt) | CC BY-SA 3.0 | Tấm bia khoa thi 1442, dựng năm 1484 |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-VN-0003-1.jpg` | [Daderot, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stelae_of_Doctors_-_Temple_of_Literature,_Hanoi_-_DSC04680.JPG) | CC0 |
+| `DCSV-VN-0003-2.jpg` | [vi:Thành viên:Ngokhong, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:BiaTienSi1442.jpg) | CC BY-SA 3.0 |
+
+Video: [Di sản Văn miếu Quốc tử giám | Di sản kể chuyện](https://www.youtube.com/watch?v=4YiV7v9z_go) – kênh HTV - Đài Hà Nội
 
 ### DCSV-VN-0004 · Cây đèn gốm thời Mạc của Đặng Huyền Thông
 
@@ -686,7 +739,9 @@ Nguồn lệch nhau: Ngày công nhận: Tuổi Trẻ và VietnamPlus ghi 23/12/
 
 > Cần xem lại: Các nguồn đã đọc không nói rõ hiện vật chuyển từ Bảo tàng Hà Tây sang Bảo tàng Hà Nội lúc nào (có lẽ khi hợp nhất Hà Tây vào Hà Nội năm 2008, nhưng chưa có nguồn xác nhận). Chùa Thanh Lan, xã Lai Khê ngày nay ở đâu chưa xác minh. Không tìm được ảnh có giấy phép tự do trên Commons.
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-VN-0004-2.jpg` | [Nội dung: Tuyết Loan; Ảnh: Tuyết Loan, Vương Anh, Ngọc Trâm; ảnh và tư liệu: Bảo tàng Lịch sử Quốc gia, Bảo tàng Hà Nội, Hoàng thành Thăng Long, Khu di tích Cổ Loa, Sở VHTT Hà Nội, TTXVN (không ghi riêng từng ảnh), Báo Nhân Dân (special.nhandan.vn, 29/10/2024)](https://special.nhandan.vn/nhung-bao-vat-quoc-gia-cua-ha-noi/index.html) | Bản quyền thuộc Báo Nhân Dân (special.nhandan.vn, 29/10/2024); dùng phi thương mại cho đồ án học tập |
 
 ### DCSV-VN-0005 · Tượng Phật nghìn mắt nghìn tay chùa Bút Tháp
 
@@ -709,11 +764,11 @@ Nguồn lệch nhau: Số tay nhỏ: VnExpress ghi 958 tay nhỏ, bài Người 
 
 > Cần xem lại: Đừng nhầm với "Tượng Quan Âm nghìn mắt nghìn tay" ở Bảo tàng Mỹ thuật Việt Nam, là một bảo vật quốc gia khác (đợt 2, QĐ 2599/QĐ-TTg). Theo chú thích trên Commons (không phải nguồn uy tín), một số ảnh chụp bản sao ở Bảo tàng Mỹ thuật Việt Nam (ghi năm 1657) hoặc ở Bảo tàng Lịch sử Quốc gia, nên chỉ chọn ảnh chụp tại chùa. Chưa có nguồn nói về tình trạng bảo quản hiện nay.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:La_statue_de_Quan_Am_dans_la_pagode_But_Thap.jpg](https://commons.wikimedia.org/wiki/File:La_statue_de_Quan_Am_dans_la_pagode_But_Thap.jpg) | Jean-Pierre Dalbéra | CC BY 2.0 | Tượng gốc trong chính điện chùa Bút Tháp, chụp năm 2010 |
-| [File:Quan_%C3%A2m_ch%C3%B9a_B%C3%BAt_Th%C3%A1p_01.jpg](https://commons.wikimedia.org/wiki/File:Quan_%C3%A2m_ch%C3%B9a_B%C3%BAt_Th%C3%A1p_01.jpg) | Khangoii | CC BY-SA 4.0 | Toàn cảnh khu thờ Quan Âm ở chùa Bút Tháp, có tượng nghìn mắt nghìn tay, chụp năm 2023 |
-| [File:VN_But_Thap2_tango7174.JPG](https://commons.wikimedia.org/wiki/File:VN_But_Thap2_tango7174.JPG) | Tango7174 | CC BY-SA 4.0 | Tượng tại chùa Bút Tháp, chụp năm 2006 |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-VN-0005-1.jpg` | [Jean-Pierre Dalbéra, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:La_statue_de_Quan_Am_dans_la_pagode_But_Thap.jpg) | CC BY 2.0 |
+| `DCSV-VN-0005-2.jpg` | [Khangoii, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Quan_%C3%A2m_ch%C3%B9a_B%C3%BAt_Th%C3%A1p_01.jpg) | CC BY-SA 4.0 |
+| `DCSV-VN-0005-3.jpg` | [Tango7174, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:VN_But_Thap2_tango7174.JPG) | CC BY-SA 4.0 |
 
 ### DCSV-VN-0006 · Bia Thủy Môn Đình
 
@@ -737,7 +792,11 @@ Nguồn lệch nhau: Vị trí hai chữ Việt Nam: bài VnExpress "12 bảo v�
 
 > Cần xem lại: Kích thước 130 × 84 × 25 cm lấy từ Báo Lạng Sơn, câu văn nói về tấm bia "được dựng trong nhà bia" – tức có thể là số đo của phiên bản tại di tích chứ không phải bia gốc; chưa có nguồn của Bảo tàng tỉnh Lạng Sơn xác nhận. Các nguồn đã đọc không nói bia gốc được đưa vào bảo tàng năm nào. Không tìm được ảnh có giấy phép tự do trên Commons.
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-VN-0006-1.jpg` | [Hồng Vân, VnExpress (02/2016)](https://vnexpress.net/bia-thuy-mon-dinh-dau-an-chu-quyen-noi-phen-dau-to-quoc-3351996.html) | Bản quyền thuộc VnExpress (02/2016); dùng phi thương mại cho đồ án học tập |
+
+Video: [Bia Thủy Môn Đình - Bảo vật Quốc gia nơi địa đầu Tổ quốc](https://www.youtube.com/watch?v=Y10DTNDZwyo) – kênh Báo Nhân Dân
 
 ### DCSV-VN-0007 · Trống đồng Cảnh Thịnh
 
@@ -761,10 +820,10 @@ Nguồn lệch nhau: Ngày ký QĐ 1426/QĐ-TTg: vanban.chinhphu.vn ghi 01/10/20
 
 > Cần xem lại: Bài tiếng Anh của bảo tàng gọi chồng bà Nguyễn Thị Lộc là một vị quận công kiêm chức đứng đầu hàng hoạn quan, chi tiết lạ chưa đối chiếu được với bản dịch minh văn tiếng Việt nên không đưa vào bài. Chưa rõ trống được đưa về bảo tàng năm nào.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Bronze_Drum,_Tay_Son_Dynasty,_1800_(9738817964).jpg](https://commons.wikimedia.org/wiki/File:Bronze_Drum,_Tay_Son_Dynasty,_1800_(9738817964).jpg) | Gary Todd | CC0 | Chụp tại Bảo tàng Lịch sử Quốc gia năm 2012; ảnh thuộc thể loại Commons "Canh Thinh bronze drum" |
-| [File:Thap_dong_thoi_Tay_Son_1800.png](https://commons.wikimedia.org/wiki/File:Thap_dong_thoi_Tay_Son_1800.png) | Bình Giang (Wikipedia tiếng Việt) | Public domain | Chụp tại Bảo tàng Lịch sử Việt Nam, Hà Nội; thể loại "Canh Thinh bronze drum" |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-VN-0007-1.jpg` | Gary Todd from Xinzheng, China, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Bronze_Drum,_Tay_Son_Dynasty,_1800_(9738817964).jpg) | Public domain |
+| `DCSV-VN-0007-2.png` | [Bình Giang at Vietnamese Wikipedia, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Thap_dong_thoi_Tay_Son_1800.png) | Public domain |
 
 ## HT – Hoàng triều (1802 – 1945)
 
@@ -800,10 +859,14 @@ Nguồn lệch nhau: Tuổi Trẻ ghi Cửu đỉnh được công nhận Bảo 
 
 > Cần xem lại: Kích thước 'cao trung bình 2,3 m' là số trung bình; chưa tìm được bảng số đo từng đỉnh từ Trung tâm Bảo tồn Di tích Cố đô Huế. Chưa mở được văn bản gốc Quyết định 1426/QĐ-TTg trên vanban.chinhphu.vn, số quyết định đối chiếu qua Báo Văn hóa.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Nine_Dynastic_Urns,_The_Mieu_(Temple_of_the_Generations),_Citadel,_Hue,_Vietnam_(2524373536).jpg](https://commons.wikimedia.org/wiki/File:Nine_Dynastic_Urns,_The_Mieu_(Temple_of_the_Generations),_Citadel,_Hue,_Vietnam_(2524373536).jpg) | yeowatzup | CC BY 2.0 | Toàn cảnh hàng Cửu đỉnh trước Thế Miếu |
-| [File:C%E1%BB%ADu_%C4%91%E1%BB%89nh_Hu%E1%BA%BF.jpg](https://commons.wikimedia.org/wiki/File:C%E1%BB%ADu_%C4%91%E1%BB%89nh_Hu%E1%BA%BF.jpg) | AJ Oswald | CC BY-SA 2.0 | Cận cảnh một đỉnh và hình đúc nổi |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-HT-0001-1.jpg` | yeowatzup, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Nine_Dynastic_Urns,_The_Mieu_(Temple_of_the_Generations),_Citadel,_Hue,_Vietnam_(2524373536).jpg) | CC BY 2.0 |
+| `DCSV-HT-0001-2.jpg` | [AJ Oswald, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:C%E1%BB%ADu_%C4%91%E1%BB%89nh_Hu%E1%BA%BF.jpg) | CC BY-SA 2.0 |
+
+Video: [CỬU ĐỈNH HOÀNG CUNG HUẾ / THE NINE URNS – HUE ROYAL PALACE](https://www.youtube.com/watch?v=zGvt07TfRf4) – kênh Trung tâm Bảo tồn Di tích Cố đô Huế
+
+Video: [Những bản đúc nổi trên Cửu đỉnh – Hoàng cung Huế được UNESCO vinh danh Di sản Tư liệu Thế giới](https://www.youtube.com/watch?v=Z7uw8jVXbpQ) – kênh Báo và Phát thanh, Truyền hình Huế
 
 ### DCSV-HT-0002 · Ấn vàng "Hoàng đế chi bảo"
 
@@ -826,7 +889,14 @@ Nguồn lệch nhau: Các báo ghi người ký Quyết định 1712/QĐ-TTg kh�
 
 > Cần xem lại: Chưa mở được văn bản gốc Quyết định 1712/QĐ-TTg trên vanban.chinhphu.vn; ngày 31/12/2024 lấy theo Báo Văn hóa, danh sách trên chinhphu.vn chỉ ghi số quyết định và năm. Kích thước mặt ấn chỉ thấy ở Tiền Phong ('khoảng 13,8x13,7 cm'). Hiện chưa có nguồn nào cho biết ấn sẽ chuyển về bảo tàng công lập. Không tìm được ảnh tự do chụp đúng bản gốc: ảnh 'Statue of the Hoàng Đế chi bảo... Huế (2009)' trên Commons là mô hình phục chế, không phải hiện vật gốc.
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-HT-0002-1.jpg` | [Minh Duy, Báo Nhân Dân (bài: Khải Hoàn – Minh Duy, 11/2023)](https://nhandan.vn/an-vang-hoang-de-chi-bao-hoi-huong-post783153.html) | Bản quyền thuộc Báo Nhân Dân (bài: Khải Hoàn – Minh Duy, 11/2023); dùng phi thương mại cho đồ án học tập |
+| `DCSV-HT-0002-2.jpg` | [Hồng Vĩnh, Tiền Phong](https://tienphong.vn/nhin-gan-an-vang-hoang-de-chi-bao-gan-11-kg-post1872587.tpo) | Bản quyền thuộc Tiền Phong; dùng phi thương mại cho đồ án học tập |
+
+Video: [Cận cảnh ấn vàng "Hoàng đế chi bảo" sắp hồi hương về Việt Nam | VTV24](https://www.youtube.com/watch?v=vYGTCppIbKA) – kênh VTV24
+
+Video: [Cận cảnh ấn vàng 'Hoàng đế chi bảo'](https://www.youtube.com/watch?v=xjkT46nHfxQ) – kênh Báo Tuổi Trẻ
 
 ### DCSV-HT-0003 · Ngai vua triều Nguyễn (điện Thái Hòa)
 
@@ -850,10 +920,12 @@ Nguồn lệch nhau: Văn bản của UBND TP Huế đăng trên bvhttdl.gov.vn 
 
 > Cần xem lại: Chưa rõ ngai được chế tác chính xác vào năm nào trong thời Nguyễn; nguồn chỉ ghi khung 1802–1945. Chưa mở được bản PDF gốc của quyết định để xem ngày ký in trên văn bản.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Ngai_vang_trong_Dien_Thai_Hoa.jpg](https://commons.wikimedia.org/wiki/File:Ngai_vang_trong_Dien_Thai_Hoa.jpg) | Mai Trung Dũng | CC BY-SA 3.0 | Ngai vàng và bửu tán trong điện Thái Hòa (ảnh trước sự cố 2025) |
-| [File:Ngai_v%C3%A0ng_trong_%C4%91i%E1%BB%87n_Th%C3%A1i_H%C3%B2a(1).jpg](https://commons.wikimedia.org/wiki/File:Ngai_v%C3%A0ng_trong_%C4%91i%E1%BB%87n_Th%C3%A1i_H%C3%B2a(1).jpg) | Pham hieu 94 | CC BY-SA 3.0 | Ngai vàng trong điện Thái Hòa |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-HT-0003-1.jpg` | [Mai Trung Dũng, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ngai_vang_trong_Dien_Thai_Hoa.jpg) | CC BY-SA 3.0 |
+| `DCSV-HT-0003-2.jpg` | Pham hieu 94, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Ngai_v%C3%A0ng_trong_%C4%91i%E1%BB%87n_Th%C3%A1i_H%C3%B2a(1).jpg) | CC BY-SA 3.0 |
+
+Video: [Đưa Bảo vật quốc gia “Ngai vua triều Nguyễn” trưng bày trở lại tại điện Thái Hòa](https://www.youtube.com/watch?v=X9IV0gsgavA) – kênh Báo và Phát thanh, Truyền hình Huế
 
 ### DCSV-HT-0004 · Ngai hoàng đế Duy Tân
 
@@ -878,7 +950,12 @@ Nguồn lệch nhau: Một số báo viết vua Duy Tân lên ngôi 'khi 7 tuổ
 
 > Cần xem lại: Chưa có nguồn nêu năm chế tác chính xác; suy từ công năng là năm 1907. Không tìm được ảnh có giấy phép tự do chụp đúng chiếc ngai này trên Wikimedia Commons.
 
-Ảnh: chưa tìm được ảnh có giấy phép tự do.
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-HT-0004-1.jpg` | [Bảo tàng Cổ vật cung đình Huế (bài: Nhật Linh), Tuổi Trẻ (03/01/2025)](https://tuoitre.vn/4-hien-vat-cua-nhieu-thoi-vua-vua-duoc-cong-nhan-la-bao-vat-quoc-gia-2025010311222724.htm) | Bản quyền thuộc Tuổi Trẻ (03/01/2025); dùng phi thương mại cho đồ án học tập |
+| `DCSV-HT-0004-2.jpg` | [Văn Thắng (tác giả bài), Sài Gòn Giải Phóng (01/06/2025)](https://www.sggp.org.vn/lap-tu-kinh-bao-ve-3-ngai-vua-trieu-nguyen-post797742.html) | Bản quyền thuộc Sài Gòn Giải Phóng (01/06/2025); dùng phi thương mại cho đồ án học tập |
+
+Video: [Không chỉ có ngai vua triều Nguyễn, Huế còn có một ngai vua rất quý giá, cũng là bảo vật quốc gia](https://www.youtube.com/watch?v=F2MU5nb_PQ4) – kênh Báo Pháp Luật TP HCM
 
 ### DCSV-HT-0005 · Cửu vị thần công (chín khẩu súng đồng thời Gia Long)
 
@@ -902,10 +979,10 @@ Nguồn lệch nhau: Trọng lượng: Tiền Phong ghi trung bình 11.000 kg v�
 
 > Cần xem lại: Danh sách đợt 1 trên chinhphu.vn không in số quyết định; số 1426/QĐ-TTg đối chiếu qua Báo Văn hóa (bài về Cửu đỉnh) và mốc ngày ký 01/10/2012 của VietnamPlus. Quy đổi 'cân' thời Nguyễn sang kg không thống nhất giữa các nguồn nên không tự quy đổi.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:B%E1%BB%91n_kh%E1%BA%A9u_trong_C%E1%BB%ADu_v%E1%BB%8B_th%E1%BA%A7n_c%C3%B4ng_Xu%C3%A2n,_H%E1%BA%A1,_Thu,_%C4%90%C3%B4ng.JPG](https://commons.wikimedia.org/wiki/File:B%E1%BB%91n_kh%E1%BA%A9u_trong_C%E1%BB%ADu_v%E1%BB%8B_th%E1%BA%A7n_c%C3%B4ng_Xu%C3%A2n,_H%E1%BA%A1,_Thu,_%C4%90%C3%B4ng.JPG) | LÊ TẤN LỘC | CC BY-SA 3.0 | Nhóm Tứ thời: bốn khẩu Xuân, Hạ, Thu, Đông |
-| [File:N%C4%83m_kh%E1%BA%A9u_trong_C%E1%BB%ADu_v%E1%BB%8B_th%E1%BA%A7n_c%C3%B4ng_Kim,_M%E1%BB%99c,_Thu%E1%BB%B7,_Ho%E1%BA%A3,_Th%E1%BB%95.JPG](https://commons.wikimedia.org/wiki/File:N%C4%83m_kh%E1%BA%A9u_trong_C%E1%BB%ADu_v%E1%BB%8B_th%E1%BA%A7n_c%C3%B4ng_Kim,_M%E1%BB%99c,_Thu%E1%BB%B7,_Ho%E1%BA%A3,_Th%E1%BB%95.JPG) | LÊ TẤN LỘC | CC BY-SA 3.0 | Nhóm Ngũ hành: năm khẩu Kim, Mộc, Thủy, Hỏa, Thổ |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-HT-0005-1.jpg` | [LÊ TẤN LỘC, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:B%E1%BB%91n_kh%E1%BA%A9u_trong_C%E1%BB%ADu_v%E1%BB%8B_th%E1%BA%A7n_c%C3%B4ng_Xu%C3%A2n,_H%E1%BA%A1,_Thu,_%C4%90%C3%B4ng.JPG) | CC BY-SA 3.0 |
+| `DCSV-HT-0005-2.jpg` | [LÊ TẤN LỘC, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:N%C4%83m_kh%E1%BA%A9u_trong_C%E1%BB%ADu_v%E1%BB%8B_th%E1%BA%A7n_c%C3%B4ng_Kim,_M%E1%BB%99c,_Thu%E1%BB%B7,_Ho%E1%BA%A3,_Th%E1%BB%95.JPG) | CC BY-SA 3.0 |
 
 ### DCSV-HT-0006 · Mộc bản triều Nguyễn
 
@@ -928,9 +1005,13 @@ Nguồn lệch nhau: Số lượng tấm mộc bản lệch nhau giữa các ngu
 
 > Cần xem lại: Chưa tìm được nguồn đã đọc ghi rõ năm mộc bản được chuyển vào khu biệt điện Trần Lệ Xuân cũ (một kết quả tìm kiếm nói năm 1984) nên không đưa mốc này vào. Không phải Bảo vật quốc gia (là Di sản tư liệu UNESCO) nên national_treasure để null. Chưa xác định được loại gỗ dùng làm ván khắc từ nguồn chính thức.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Woodblocks_of_the_Nguy%E1%BB%85n_Dynasty_01.jpg](https://commons.wikimedia.org/wiki/File:Woodblocks_of_the_Nguy%E1%BB%85n_Dynasty_01.jpg) | Diane Selwyn | CC BY-SA 3.0 | Mộc bản triều Nguyễn tại Trung tâm Lưu trữ quốc gia IV, Đà Lạt |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-HT-0006-1.jpg` | [Diane Selwyn, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Woodblocks_of_the_Nguy%E1%BB%85n_Dynasty_01.jpg) | CC BY-SA 3.0 |
+
+Video: [Khám phá báu vật quốc gia: Mộc bản Triều Nguyễn | VTC16](https://www.youtube.com/watch?v=vqnrWJIMLsg) – kênh KÊNH VTC16
+
+Video: [Gìn giữ, phát huy giá trị của Mộc bản triều Nguyễn](https://www.youtube.com/watch?v=CYDDAx6NvyA) – kênh Báo Nhân Dân
 
 ### DCSV-HT-0007 · Châu bản triều Nguyễn
 
@@ -953,6 +1034,37 @@ Nguồn lệch nhau: Quy mô: Cục Văn thư và Lưu trữ nhà nước ghi 77
 
 > Cần xem lại: Chưa đối chiếu được với danh mục Ký ức thế giới trên trang UNESCO để xác nhận việc ghi danh cấp quốc tế năm 2017; phần công chúng chỉ nêu mốc chắc chắn 5/2014. Không phải Bảo vật quốc gia nên national_treasure để null. Ảnh trên Commons là ảnh tư liệu một văn bản châu bản (năm 1820), giấy phép Public domain do văn bản gốc thuộc triều Nguyễn; chưa rõ người chụp.
 
-| Ảnh | Tác giả | Giấy phép | Ghi chú |
-|---|---|---|---|
-| [File:Nh%C3%A0_Vua_ph%C3%AA_duy%E1%BB%87t_tr%C3%AAn_b%E1%BA%A3n_t%E1%BA%A5u_ng%C3%A0y_15_th%C3%A1ng_Ch%C3%ADn_n%C4%83m_Minh_M%E1%BB%87nh_th%E1%BB%A9_nh%E1%BA%A5t_(1820)_c%E1%BB%A7a_Tr%E1%BA%A7n_T%C3%B4ng_X%C3%A1c_v%E1%BB%81_vi%E1%BB%87c_b%E1%BB%95_c%C3%A1c_Th%E1%BB%A7_h%E1%BB%A3p_v%C3%A0o_l%C3%A0m_vi%E1%BB%87c_t%E1%BA%A1i_Qu%E1%BB%91c_s%E1%BB%AD_qu%C3%A1n.jpg](https://commons.wikimedia.org/wiki/File:Nh%C3%A0_Vua_ph%C3%AA_duy%E1%BB%87t_tr%C3%AAn_b%E1%BA%A3n_t%E1%BA%A5u_ng%C3%A0y_15_th%C3%A1ng_Ch%C3%ADn_n%C4%83m_Minh_M%E1%BB%87nh_th%E1%BB%A9_nh%E1%BA%A5t_(1820)_c%E1%BB%A7a_Tr%E1%BA%A7n_T%C3%B4ng_X%C3%A1c_v%E1%BB%81_vi%E1%BB%87c_b%E1%BB%95_c%C3%A1c_Th%E1%BB%A7_h%E1%BB%A3p_v%C3%A0o_l%C3%A0m_vi%E1%BB%87c_t%E1%BA%A1i_Qu%E1%BB%91c_s%E1%BB%AD_qu%C3%A1n.jpg) | The imperial government of the Nguyễn Dynasty. | Public domain | Bản tấu năm Minh Mạng thứ nhất (1820) có lời phê son của nhà vua |
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-HT-0007-1.jpg` | The imperial government of the Nguyễn Dynasty., Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Nh%C3%A0_Vua_ph%C3%AA_duy%E1%BB%87t_tr%C3%AAn_b%E1%BA%A3n_t%E1%BA%A5u_ng%C3%A0y_15_th%C3%A1ng_Ch%C3%ADn_n%C4%83m_Minh_M%E1%BB%87nh_th%E1%BB%A9_nh%E1%BA%A5t_(1820)_c%E1%BB%A7a_Tr%E1%BA%A7n_T%C3%B4ng_X%C3%A1c_v%E1%BB%81_vi%E1%BB%87c_b%E1%BB%95_c%C3%A1c_Th%E1%BB%A7_h%E1%BB%A3p_v%C3%A0o_l%C3%A0m_vi%E1%BB%87c_t%E1%BA%A1i_Qu%E1%BB%91c_s%E1%BB%AD_qu%C3%A1n.jpg) | Public domain |
+
+Video: [Châu bản triều Nguyễn chính thức được UNESCO công nhận là Di sản tư liệu thế giới](https://www.youtube.com/watch?v=DpG5kceTKnY) – kênh Báo Nhân Dân
+
+Video: [VTC14_Châu bản triều Nguyễn: Cơ sở pháp lý về chủ quyền biển đảo Việt Nam](https://www.youtube.com/watch?v=MBWt_2WYSgo) – kênh KÊNH VTC14
+
+## Ảnh báo chí dùng theo mục đích học tập
+
+Các ảnh dưới đây không có giấy phép tự do; dùng phi thương mại cho đồ án, ghi đủ tác giả và nguồn
+(Điều 25 Luật Sở hữu trí tuệ). Trước khi đưa web lên host công khai, cân nhắc xin phép hoặc thay ảnh.
+
+- `DCSV-KN-0006-1.jpg` – [Bài: Thu Hoài; ảnh: BTQN (Bảo tàng Quảng Nam), Báo Văn hóa](https://baovanhoa.vn/van-hoa/de-nghi-cong-nhan-bao-vat-quoc-gia-hien-vat-bo-trang-suc-van-hoa-sa-huynh-108833.html)
+- `DCSV-KN-0006-2.jpg` – [Bài: Thu Hoài; ảnh: BTQN (Bảo tàng Quảng Nam), Báo Văn hóa](https://baovanhoa.vn/van-hoa/de-nghi-cong-nhan-bao-vat-quoc-gia-hien-vat-bo-trang-suc-van-hoa-sa-huynh-108833.html)
+- `DCSV-VN-0004-2.jpg` – [Nội dung: Tuyết Loan; Ảnh: Tuyết Loan, Vương Anh, Ngọc Trâm; ảnh và tư liệu: Bảo tàng Lịch sử Quốc gia, Bảo tàng Hà Nội, Hoàng thành Thăng Long, Khu di tích Cổ Loa, Sở VHTT Hà Nội, TTXVN (không ghi riêng từng ảnh), Báo Nhân Dân (special.nhandan.vn, 29/10/2024)](https://special.nhandan.vn/nhung-bao-vat-quoc-gia-cua-ha-noi/index.html)
+- `DCSV-GT-0003-1.jpg` – [Quý Đoàn, VnExpress](https://vnexpress.net/12-bao-vat-quoc-gia-moi-3135467.html)
+- `DCSV-GT-0003-2.jpg` – [Nội dung: Tuyết Loan; Ảnh: Tuyết Loan, Vương Anh, Ngọc Trâm; ảnh và tư liệu: Bảo tàng Lịch sử Quốc gia, Bảo tàng Hà Nội, Hoàng thành Thăng Long, Khu di tích Cổ Loa, Sở VHTT Hà Nội, TTXVN (không ghi riêng từng ảnh), Báo Nhân Dân (special.nhandan.vn, 29/10/2024)](https://special.nhandan.vn/nhung-bao-vat-quoc-gia-cua-ha-noi/index.html)
+- `DCSV-KN-0007-1.jpg` – [Nội dung: Tuyết Loan; Ảnh: Tuyết Loan, Vương Anh, Ngọc Trâm; ảnh và tư liệu: Bảo tàng Lịch sử Quốc gia, Bảo tàng Hà Nội, Hoàng thành Thăng Long, Khu di tích Cổ Loa, Sở VHTT Hà Nội, TTXVN (không ghi riêng từng ảnh), Báo Nhân Dân (special.nhandan.vn, 29/10/2024)](https://special.nhandan.vn/nhung-bao-vat-quoc-gia-cua-ha-noi/index.html)
+- `DCSV-KN-0007-2.jpg` – [VNA (không ghi người chụp), VietnamPlus (TTXVN), 06/01/2021](https://en.vietnamplus.vn/co-loa-arrowhead-mould-collection-recognised-as-national-treasure/194341.vnp)
+- `DCSV-KN-0001-1.jpg` – [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1005/28086/hand-axe.html)
+- `DCSV-RB-0006-1.jpg` – [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1004/20014/vietnam-national-treasure-bell-of-van-ban-pagoda.html)
+- `DCSV-RB-0006-2.jpg` – [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1004/20014/vietnam-national-treasure-bell-of-van-ban-pagoda.html)
+- `DCSV-VN-0001-1.jpg` – [Tinh Le (ghi cuối bài), VietNamNet (30/11/2024)](https://vietnamnet.vn/en/the-six-clawed-turtle-vietnam-s-unique-national-treasure-at-lam-kinh-2347005.html)
+- `DCSV-VN-0001-2.jpg` – [Tinh Le (ghi cuối bài), VietNamNet (30/11/2024)](https://vietnamnet.vn/en/the-six-clawed-turtle-vietnam-s-unique-national-treasure-at-lam-kinh-2347005.html)
+- `DCSV-RB-0001-1.jpg` – [Tran Nghi (tác giả bài; ảnh không ghi người chụp riêng), VietNamNet (18/02/2026)](https://vietnamnet.vn/en/a-thousand-year-old-buddhist-scripture-pillar-and-a-prince-s-repentance-2491438.html)
+- `DCSV-RB-0001-2.jpg` – [Tran Nghi (tác giả bài; ảnh không ghi người chụp riêng), VietNamNet (18/02/2026)](https://vietnamnet.vn/en/a-thousand-year-old-buddhist-scripture-pillar-and-a-prince-s-repentance-2491438.html)
+- `DCSV-RB-0005-1.jpg` – [Tinh Le (ghi cuối bài), VietNamNet (04/06/2024)](https://vietnamnet.vn/en/national-treasure-hiep-an-ceramic-jar-of-the-tran-dynasty-2287793.html)
+- `DCSV-VN-0006-1.jpg` – [Hồng Vân, VnExpress (02/2016)](https://vnexpress.net/bia-thuy-mon-dinh-dau-an-chu-quyen-noi-phen-dau-to-quoc-3351996.html)
+- `DCSV-HT-0004-1.jpg` – [Bảo tàng Cổ vật cung đình Huế (bài: Nhật Linh), Tuổi Trẻ (03/01/2025)](https://tuoitre.vn/4-hien-vat-cua-nhieu-thoi-vua-vua-duoc-cong-nhan-la-bao-vat-quoc-gia-2025010311222724.htm)
+- `DCSV-HT-0004-2.jpg` – [Văn Thắng (tác giả bài), Sài Gòn Giải Phóng (01/06/2025)](https://www.sggp.org.vn/lap-tu-kinh-bao-ve-3-ngai-vua-trieu-nguyen-post797742.html)
+- `DCSV-HT-0002-1.jpg` – [Minh Duy, Báo Nhân Dân (bài: Khải Hoàn – Minh Duy, 11/2023)](https://nhandan.vn/an-vang-hoang-de-chi-bao-hoi-huong-post783153.html)
+- `DCSV-HT-0002-2.jpg` – [Hồng Vĩnh, Tiền Phong](https://tienphong.vn/nhin-gan-an-vang-hoang-de-chi-bao-gan-11-kg-post1872587.tpo)
+- `DCSV-RB-0003-1.jpg` – [Nguyễn Thắng (tác giả bài ảnh), Tiền Phong (chuyên trang Tâm Việt)](https://tamviet.tienphong.vn/doc-dao-bao-vat-quoc-gia-o-ngoi-chua-nghin-nam-tuoi-tai-bac-ninh-post1391308.tpo)
