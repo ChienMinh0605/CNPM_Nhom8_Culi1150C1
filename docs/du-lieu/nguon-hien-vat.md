@@ -1029,10 +1029,11 @@ Nguồn:
 - Cục Văn thư và Lưu trữ nhà nước (archives.org.vn), [Châu bản triều Nguyễn tại triển lãm “Di sản tư liệu thế giới ở Việt Nam”](https://www.archives.org.vn/gioi-thieu-tai-lieu-nghiep-vu/chau-ban-trieu-nguyen-tai-trien-lam-%E2%80%9Cdi-san-tu-lieu-the-gioi-o-viet-nam%E2%80%9D.htm) – ấn chương trên Châu bản, nội dung ngoại giao, thương mại, khoa cử, Hoàng Sa – Trường Sa, chữ Pháp và chữ Việt giai đoạn cuối
 - VnExpress, [10 di sản tư liệu của Việt Nam](https://vnexpress.net/10-di-san-tu-lieu-cua-viet-nam-4746403.html) – 2014 khu vực, ba năm sau cấp thế giới; 86.000 văn bản gốc; Dục Đức, Hiệp Hòa không có Châu bản; tình trạng xuống cấp
 - Nhân Dân, [Tổ chức giới thiệu Di sản tư liệu thế giới Mộc bản triều Nguyễn với cộng đồng quốc tế](https://nhandan.vn/ocop/to-chuc-gioi-thieu-di-san-tu-lieu-the-gioi-moc-ban-trieu-nguyen-voi-cong-dong-quoc-te-post300217.html) – Châu bản là di sản tư liệu khu vực châu Á – Thái Bình Dương (2014)
+- Báo Nhân Dân (kênh YouTube), [Châu bản triều Nguyễn chính thức được UNESCO công nhận là Di sản tư liệu thế giới](https://www.youtube.com/watch?v=DpG5kceTKnY) – ghi danh cấp thế giới năm 2017
 
-Nguồn lệch nhau: Quy mô: Cục Văn thư và Lưu trữ nhà nước ghi 773 tập gốc tương đương khoảng 200.000 tờ; VnExpress ghi '86.000 văn bản gốc của 11 triều vua' (một văn bản có thể gồm nhiều tờ). Chọn số liệu 773 tập theo cơ quan lưu trữ. Cấp ghi danh: các trang archives.org.vn năm 2014–2016 và Nhân Dân chỉ nói cấp khu vực châu Á – Thái Bình Dương (2014); trang giới thiệu của archives.org.vn và VnExpress nói thêm năm 2017 được vinh danh cấp thế giới.
+Nguồn lệch nhau: Quy mô: Cục Văn thư và Lưu trữ nhà nước ghi 773 tập gốc tương đương khoảng 200.000 tờ; VnExpress ghi '86.000 văn bản gốc của 11 triều vua' (một văn bản có thể gồm nhiều tờ). Chọn số liệu 773 tập theo cơ quan lưu trữ. Cấp ghi danh: các bài trước năm 2017 chỉ nói cấp khu vực (2014); trang giới thiệu của archives.org.vn, VnExpress và video của Báo Nhân Dân xác nhận năm 2017 được ghi danh cấp thế giới.
 
-> Cần xem lại: Chưa đối chiếu được với danh mục Ký ức thế giới trên trang UNESCO để xác nhận việc ghi danh cấp quốc tế năm 2017; phần công chúng chỉ nêu mốc chắc chắn 5/2014. Không phải Bảo vật quốc gia nên national_treasure để null. Ảnh trên Commons là ảnh tư liệu một văn bản châu bản (năm 1820), giấy phép Public domain do văn bản gốc thuộc triều Nguyễn; chưa rõ người chụp.
+> Cần xem lại: Không phải Bảo vật quốc gia nên national_treasure để null. Ảnh trên Commons là ảnh tư liệu một văn bản châu bản (năm 1820), giấy phép Public domain do văn bản gốc thuộc triều Nguyễn; chưa rõ người chụp.
 
 | Ảnh | Nguồn | Giấy phép |
 |---|---|---|

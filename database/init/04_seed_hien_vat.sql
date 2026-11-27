@@ -1892,10 +1892,10 @@ Toàn bộ khối mộc bản gốc đang được bảo quản tại **Trung t�
    'Hình thành tại Nội các triều Nguyễn ở Huế; năm 1942 chuyển về Viện Văn hóa Huế, 1959 sang Viện Đại học Huế, 1961 lên văn khố Đà Lạt, 1975 về Sài Gòn, năm 1991 chuyển ra Hà Nội',
    'Một phần tài liệu đang xuống cấp, có tập bị bết dính, đóng cục (theo Trung tâm Lưu trữ quốc gia I, qua VnExpress). UNESCO ghi danh Di sản tư liệu Ký ức thế giới khu vực châu Á – Thái Bình Dương tháng 5/2014; Cục Văn thư và Lưu trữ nhà nước cho biết năm 2017 tiếp tục được vinh danh ở cấp thế giới.',
    'Bản gốc: Trung tâm Lưu trữ quốc gia I (Cục Văn thư và Lưu trữ nhà nước, Bộ Nội vụ), Hà Nội',
-   'Châu bản là các văn thư hành chính do quần thần và cơ quan triều Nguyễn soạn, trình lên hoàng đế và được vua phê duyệt bằng mực son; khối này còn gồm thượng dụ, chiếu chỉ do vua ban và một số quốc thư, hòa ước với nước ngoài. Quy trình chặt chẽ: văn bản lập ba bản gửi Nội các sơ duyệt, Nội các ghi ý kiến vào phiếu nghĩ, vua phê lên bản chính bằng son, rồi Nội các chép lại lời phê lên hai bản phó bằng mực đen để gửi bộ liên quan và Quốc sử quán. Các hình thức ngự phê gồm châu điểm (chấm son), châu phê (lời phê), châu khuyên (vòng son), châu mạt, châu sổ, châu cải (gạch, sửa chữ). Hệ thống ấn chương đóng trên văn bản, từ kim bảo tỷ của hoàng đế đến ấn, kiềm, quan phòng của các cơ quan, cho phép xác thực từng tài liệu. Châu bản là nguồn gốc để biên soạn Đại Nam thực lục, Khâm định Đại Nam hội điển sự lệ, và chứa nhiều văn bản về chủ quyền Hoàng Sa, Trường Sa.',
+   'Châu bản là các văn thư hành chính do quần thần và cơ quan triều Nguyễn soạn, trình lên hoàng đế và được vua phê duyệt bằng mực son; khối này còn gồm thượng dụ, chiếu chỉ do vua ban và một số quốc thư, hòa ước với nước ngoài. Quy trình chặt chẽ: văn bản lập ba bản gửi Nội các sơ duyệt, Nội các ghi ý kiến vào phiếu nghĩ, vua phê lên bản chính bằng son, rồi Nội các chép lại lời phê lên hai bản phó bằng mực đen để gửi bộ liên quan và Quốc sử quán. Các hình thức ngự phê gồm châu điểm (chấm son), châu phê (lời phê), châu khuyên (vòng son), châu mạt, châu sổ, châu cải (gạch, sửa chữ). Hệ thống ấn chương đóng trên văn bản, từ kim bảo tỷ của hoàng đế đến ấn, kiềm, quan phòng của các cơ quan, cho phép xác thực từng tài liệu. Châu bản là nguồn gốc để biên soạn Đại Nam thực lục, Khâm định Đại Nam hội điển sự lệ, và chứa nhiều văn bản về chủ quyền Hoàng Sa, Trường Sa. Khối tài liệu được UNESCO ghi danh Di sản tư liệu khu vực châu Á – Thái Bình Dương (5/2014) và Di sản tư liệu thế giới (2017).',
    'PUBLISHED',
    (SELECT id FROM accounts WHERE role = 'CURATOR' ORDER BY id LIMIT 1),
-   'Khối văn bản hành chính triều Nguyễn có bút phê son của các hoàng đế (1802–1945), 773 tập, được UNESCO ghi danh, lưu tại Trung tâm Lưu trữ quốc gia I.',
+   'Văn bản hành chính triều Nguyễn (1802–1945) có bút phê son của các vua, 773 tập, Di sản tư liệu thế giới UNESCO (2017), lưu tại Trung tâm Lưu trữ quốc gia I.',
    '## Châu bản triều Nguyễn – những trang giấy có nét son của nhà vua
 
 Thử tưởng tượng một ông quan ở tỉnh xa gửi tờ tấu về kinh đô Huế xin ý kiến. Vài ngày sau, tờ tấu ấy trở lại với một nét chấm đỏ, một vòng tròn đỏ, hay vài dòng chữ thảo màu son của chính nhà vua. Những văn bản mang **bút tích son của hoàng đế** như vậy được gọi là **Châu bản** – "châu" nghĩa là màu đỏ son.
@@ -1917,7 +1917,7 @@ Châu bản ghi lại gần như mọi mặt đời sống quốc gia trong 143 
 
 ### Hơn nửa thế kỷ di chuyển
 
-Châu bản được cất ở Nội các cho đến năm 1942, sau đó lần lượt chuyển qua Viện Văn hóa Huế, Viện Đại học Huế, văn khố Đà Lạt và Sài Gòn. Năm 1975, khối tài liệu suýt bị đưa ra nước ngoài nhưng không kịp. Năm 1991, toàn bộ được chuyển ra Hà Nội. Tháng 5/2014, UNESCO ghi danh Châu bản là di sản tư liệu khu vực châu Á – Thái Bình Dương.
+Châu bản được cất ở Nội các cho đến năm 1942, sau đó lần lượt chuyển qua Viện Văn hóa Huế, Viện Đại học Huế, văn khố Đà Lạt và Sài Gòn. Năm 1975, khối tài liệu suýt bị đưa ra nước ngoài nhưng không kịp. Năm 1991, toàn bộ được chuyển ra Hà Nội. Tháng 5/2014, UNESCO ghi danh Châu bản là di sản tư liệu khu vực châu Á – Thái Bình Dương. Ba năm sau, năm 2017, Châu bản được đưa tiếp vào danh mục **Di sản tư liệu thế giới** thuộc Chương trình Ký ức thế giới của UNESCO.
 
 ### Bản gốc đang ở đâu?
 
@@ -1929,7 +1929,8 @@ Toàn bộ Châu bản gốc đang được bảo quản tại **Trung tâm Lưu
 - Cục Văn thư và Lưu trữ nhà nước (archives.org.vn): *Châu bản triều Nguyễn – Di sản tư liệu thuộc chương trình Ký ức thế giới khu vực Châu Á – Thái Bình Dương của UNESCO*
 - Cục Văn thư và Lưu trữ nhà nước (archives.org.vn): *Châu bản triều Nguyễn tại triển lãm “Di sản tư liệu thế giới ở Việt Nam”*
 - VnExpress: *10 di sản tư liệu của Việt Nam*
-- Nhân Dân: *Tổ chức giới thiệu Di sản tư liệu thế giới Mộc bản triều Nguyễn với cộng đồng quốc tế*',
+- Nhân Dân: *Tổ chức giới thiệu Di sản tư liệu thế giới Mộc bản triều Nguyễn với cộng đồng quốc tế*
+- Báo Nhân Dân (kênh YouTube): *Châu bản triều Nguyễn chính thức được UNESCO công nhận là Di sản tư liệu thế giới*',
    (SELECT id FROM accounts WHERE role = 'EDITOR' ORDER BY id LIMIT 1),
    now(),
    now());
