@@ -8,6 +8,7 @@ import '../../core/session.dart';
 import 'admin_shell.dart';
 import 'artifact_media.dart';
 import 'artifacts_page.dart';
+import 'content_editor_page.dart';
 import 'settings_section.dart';
 
 const _path = '/api/v1/artifacts';
@@ -26,6 +27,7 @@ const _textFields = [
 
 /// US05 – Hồ sơ hiện vật (FR09–FR12) và ảnh, video của nó (US06). Không có
 /// [id] là tạo mới. Chỉ Chuyên viên sưu tập sửa; Quản lý và Biên tập viên xem.
+/// Khối bài giới thiệu: Biên tập viên mở trang viết, Quản lý gỡ (US08, US10).
 class ArtifactPage extends StatefulWidget {
   const ArtifactPage({
     super.key,
@@ -46,8 +48,8 @@ class ArtifactPage extends StatefulWidget {
 
 class _ArtifactPageState extends State<ArtifactPage> {
   late final ApiClient _api = widget.api ?? ApiClient();
-  late final bool _canEdit =
-      (widget.session ?? defaultSession).role == 'CURATOR';
+  late final Session _session = widget.session ?? defaultSession;
+  late final bool _canEdit = _session.role == 'CURATOR';
   final _formKey = GlobalKey<FormState>();
   final _controllers = {
     for (final (key, _, _, _) in _textFields) key: TextEditingController(),
@@ -156,6 +158,119 @@ class _ArtifactPageState extends State<ArtifactPage> {
     }
   }
 
+  Future<void> _unpublish() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Gỡ nội dung ${_artifact!['code']}?'),
+        content: const Text(
+          'Hiện vật sẽ ẩn khỏi cổng công khai. Biên tập viên sửa và gửi duyệt '
+          'lại thì mới hiện trở lại.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Hủy'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+            child: const Text('Gỡ nội dung'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await _api.send(
+        'POST',
+        '/api/v1/contents/artifact/${_artifact!['id']}/unpublish',
+      );
+      await _reloadMedia();
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Đã gỡ nội dung khỏi cổng công khai')),
+      );
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(errorText(error))));
+    }
+  }
+
+  /// Trạng thái bài giới thiệu và người phụ trách, mọi vai trò được xem đều
+  /// thấy. Lý do từ chối chỉ Quản lý và Biên tập viên phụ trách thấy.
+  Widget _content(BuildContext context) {
+    final theme = Theme.of(context);
+    final artifact = _artifact!;
+    final role = _session.role;
+    final editorId = artifact['editorId'];
+    final mine = editorId == null || editorId == _session.account?['id'];
+    final editorName = artifact['editorName'] as String?;
+    final rejectReason = artifact['rejectReason'] as String?;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Bài giới thiệu công chúng',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                artifactStatusBadge(artifact['status']),
+                Text(
+                  editorName == null
+                      ? 'Chưa có Biên tập viên phụ trách'
+                      : 'Biên tập viên phụ trách: $editorName',
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+            if (rejectReason != null &&
+                (role == 'MANAGER' || (role == 'EDITOR' && mine))) ...[
+              const SizedBox(height: 12),
+              noticeBox(
+                context,
+                'Quản lý đã từ chối: $rejectReason',
+                error: true,
+                icon: Icons.error_outline,
+              ),
+            ],
+            if (role == 'EDITOR') ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () =>
+                    GoRouter.maybeOf(context)
+                        ?.go('/quan-tri/hien-vat/${artifact['id']}/bien-tap'),
+                icon: const Icon(Icons.edit_note_outlined, size: 18),
+                label: Text(
+                  mine ? 'Viết bài giới thiệu' : 'Xem bài giới thiệu',
+                ),
+              ),
+            ],
+            if (role == 'MANAGER' && artifact['status'] == 'PUBLISHED') ...[
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: _unpublish,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: theme.colorScheme.error,
+                ),
+                child: const Text('Gỡ nội dung'),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   void _delete() {
     final router = GoRouter.maybeOf(context);
     confirmDelete(
@@ -214,6 +329,8 @@ class _ArtifactPageState extends State<ArtifactPage> {
                   const SizedBox(height: 8),
                   _form(context),
                   if (_artifact != null) ...[
+                    const SizedBox(height: 16),
+                    _content(context),
                     const SizedBox(height: 16),
                     MediaSection(
                       api: _api,

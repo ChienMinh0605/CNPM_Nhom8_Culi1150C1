@@ -7,7 +7,7 @@ class AdminHomePage extends StatelessWidget {
   const AdminHomePage({super.key});
 
   static const _stories = [
-    'US08–US11 – Biên tập, gửi duyệt, duyệt, triển lãm',
+    'US11 – Trang triển lãm',
     'US22 – Báo cáo doanh thu và lượt khách',
   ];
 

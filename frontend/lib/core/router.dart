@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart' show ValueKey;
 import 'package:go_router/go_router.dart';
 
 import '../features/admin/accounts_page.dart';
 import '../features/admin/admin_home_page.dart';
 import '../features/admin/artifact_page.dart';
 import '../features/admin/artifacts_page.dart';
+import '../features/admin/content_editor_page.dart';
+import '../features/admin/content_pages.dart';
 import '../features/admin/ticket_settings_page.dart';
 import '../features/admin/zones_page.dart';
 import '../features/auth/login_page.dart';
@@ -23,6 +26,10 @@ const pageRoles = <String, Set<String>>{
   '/quan-tri/hien-vat': {'MANAGER', 'CURATOR', 'EDITOR'},
   '/quan-tri/hien-vat/moi': {'CURATOR'},
   '/quan-tri/hien-vat/:id': {'MANAGER', 'CURATOR', 'EDITOR'},
+  '/quan-tri/hien-vat/:id/bien-tap': {'EDITOR'},
+  '/quan-tri/noi-dung': {'EDITOR'},
+  '/quan-tri/duyet': {'MANAGER'},
+  '/quan-tri/duyet/hien-vat/:id': {'MANAGER'},
   '/quan-tri/khu-trung-bay': {'CURATOR'},
   '/quan-tri/ve': {'MANAGER'},
   '/quan-tri/tai-khoan': {'ADMIN'},
@@ -116,8 +123,33 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/quan-tri/hien-vat/:id',
-      builder: (context, state) =>
-          ArtifactPage(id: int.tryParse(state.pathParameters['id']!) ?? 0),
+      builder: (context, state) => ArtifactPage(
+        // Khóa theo đường dẫn: đổi id thì dựng trang mới, không giữ dữ liệu id cũ.
+        key: ValueKey(state.uri.path),
+        id: int.tryParse(state.pathParameters['id']!) ?? 0,
+      ),
+    ),
+    GoRoute(
+      path: '/quan-tri/hien-vat/:id/bien-tap',
+      builder: (context, state) => ContentEditorPage(
+        key: ValueKey(state.uri.path),
+        id: int.tryParse(state.pathParameters['id']!) ?? 0,
+      ),
+    ),
+    GoRoute(
+      path: '/quan-tri/noi-dung',
+      builder: (context, state) => const MyContentsPage(),
+    ),
+    GoRoute(
+      path: '/quan-tri/duyet',
+      builder: (context, state) => const PendingContentsPage(),
+    ),
+    GoRoute(
+      path: '/quan-tri/duyet/hien-vat/:id',
+      builder: (context, state) => ReviewPage(
+        key: ValueKey(state.uri.path),
+        id: int.tryParse(state.pathParameters['id']!) ?? 0,
+      ),
     ),
     GoRoute(
       path: '/quan-tri/khu-trung-bay',

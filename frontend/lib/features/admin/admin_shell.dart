@@ -23,7 +23,18 @@ final _navItems = <(IconData, String, String?, Set<String>)>[
     '/quan-tri/khu-trung-bay',
     pageRoles['/quan-tri/khu-trung-bay']!,
   ),
-  (Icons.edit_note_outlined, 'Biên tập và duyệt', null, {'MANAGER', 'EDITOR'}),
+  (
+    Icons.edit_note_outlined,
+    'Nội dung của tôi',
+    '/quan-tri/noi-dung',
+    pageRoles['/quan-tri/noi-dung']!,
+  ),
+  (
+    Icons.fact_check_outlined,
+    'Chờ duyệt',
+    '/quan-tri/duyet',
+    pageRoles['/quan-tri/duyet']!,
+  ),
   (
     Icons.confirmation_number_outlined,
     'Bán vé',

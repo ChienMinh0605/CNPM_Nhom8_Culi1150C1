@@ -18,6 +18,7 @@ class SettingsSection extends StatefulWidget {
     this.onAdd,
     required this.rowBuilder,
     this.onChanged,
+    this.header,
   });
 
   final ApiClient api;
@@ -34,6 +35,9 @@ class SettingsSection extends StatefulWidget {
 
   /// Gọi sau mỗi lần danh sách được tải lại (thêm, sửa, xóa).
   final VoidCallback? onChanged;
+
+  /// Đặt giữa phần mô tả và danh sách, ví dụ bộ lọc.
+  final Widget? header;
 
   @override
   State<SettingsSection> createState() => _SettingsSectionState();
@@ -103,6 +107,10 @@ class _SettingsSectionState extends State<SettingsSection> {
                   ),
               ],
             ),
+            if (widget.header != null) ...[
+              const SizedBox(height: 16),
+              widget.header!,
+            ],
             const SizedBox(height: 16),
             Card(
               child: FutureBuilder<List<Item>>(
@@ -252,11 +260,13 @@ class FormDialog extends StatefulWidget {
     required this.title,
     required this.fields,
     required this.onSubmit,
+    this.submitLabel = 'Lưu',
   });
 
   final String title;
   final List<Widget> fields;
   final Future<void> Function() onSubmit;
+  final String submitLabel;
 
   @override
   State<FormDialog> createState() => _FormDialogState();
@@ -322,7 +332,7 @@ class _FormDialogState extends State<FormDialog> {
         ),
         FilledButton(
           onPressed: _saving ? null : _submit,
-          child: Text(_saving ? 'Đang lưu…' : 'Lưu'),
+          child: Text(_saving ? 'Đang lưu…' : widget.submitLabel),
         ),
       ],
     );
