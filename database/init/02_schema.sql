@@ -55,10 +55,18 @@ CREATE TABLE artifacts (
                       CHECK (status IN ('DRAFT', 'PENDING', 'PUBLISHED', 'UNPUBLISHED')),
   created_by          BIGINT NOT NULL REFERENCES accounts (id),
   created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- E03: phần công chúng do Biên tập viên viết và quy trình duyệt (FR17–FR24).
+  summary             TEXT   NOT NULL DEFAULT '',  -- tối đa 200 ký tự (FR17)
+  public_description  TEXT   NOT NULL DEFAULT '',  -- Markdown, tối đa 20000 ký tự (FR17)
+  editor_id           BIGINT REFERENCES accounts (id),  -- BTV đầu tiên lưu bài
+  reject_reason       TEXT,                        -- NULL khi không bị từ chối (FR23)
+  submitted_at        TIMESTAMPTZ,                 -- lần gửi duyệt gần nhất (FR19)
+  published_at        TIMESTAMPTZ                  -- lần duyệt gần nhất (FR23)
 );
 CREATE INDEX artifacts_zone ON artifacts (zone_id);
 CREATE INDEX artifacts_status ON artifacts (status);
+CREATE INDEX artifacts_editor ON artifacts (editor_id);
 
 -- Ảnh và video YouTube của hiện vật (FR13–FR15). Ảnh mới tải lên là Nội bộ.
 CREATE TABLE media_assets (
