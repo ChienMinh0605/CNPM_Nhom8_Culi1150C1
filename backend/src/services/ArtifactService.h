@@ -10,9 +10,11 @@
 
 namespace dcsv {
 
-// Lỗi nghiệp vụ của hiện vật, ảnh/video và khu trưng bày (E02). code là mã
-// lỗi trả cho giao diện: NOT_FOUND, FORBIDDEN, INVALID_INPUT, INVALID_FILE,
-// ZONE_NOT_FOUND, ZONE_FULL, ARTIFACT_NOT_DRAFT, ZONE_HAS_ARTIFACTS.
+// Lỗi nghiệp vụ của hiện vật, ảnh/video, khu trưng bày (E02) và quy trình
+// duyệt (E03). code là mã lỗi trả cho giao diện: NOT_FOUND, FORBIDDEN,
+// NOT_OWNER, INVALID_INPUT, INVALID_FILE, INCOMPLETE, ZONE_NOT_FOUND,
+// ZONE_FULL, ARTIFACT_NOT_DRAFT, ZONE_HAS_ARTIFACTS, CONTENT_LOCKED,
+// INVALID_STATE.
 struct ArtifactError : std::runtime_error {
   ArtifactError(std::string errorCode, const std::string &message)
       : std::runtime_error(message), code(std::move(errorCode)) {}

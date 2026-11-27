@@ -103,19 +103,49 @@ Quy tắc:
 
 ### E03 – Biên tập và duyệt
 
+Giai đoạn này chỉ có hiện vật; `{type}` hiện chỉ nhận `artifact`, loại khác: 404 `NOT_FOUND`.
+Triển lãm sẽ đi qua cùng quy trình với `{type}` = `exhibition` (FR27).
+
 | Phương thức | Đường dẫn | Ai gọi | FR |
 |---|---|---|---|
-| PUT | `/artifacts/{id}/public-description` | BTV | FR17 |
-| GET | `/contents/mine` | BTV | FR21 |
-| POST | `/contents/{type}/{id}/submit` | BTV | FR19, FR20 |
+| PUT | `/artifacts/{id}/public-description` | BTV | FR17, FR19, FR20 |
+| GET | `/contents/mine?status=` | BTV | FR21 |
+| POST | `/contents/{type}/{id}/submit` | BTV người viết | FR19 |
 | GET | `/contents/pending` | QL | FR22 |
 | POST | `/contents/{type}/{id}/approve` | QL | FR23 |
 | POST | `/contents/{type}/{id}/reject` | QL | FR23 |
 | POST | `/contents/{type}/{id}/unpublish` | QL | FR24 |
-| GET, POST | `/exhibitions` | BTV | FR25 |
-| PUT, DELETE | `/exhibitions/{id}` | BTV | FR25, FR26 |
+| GET, POST | `/exhibitions` | BTV | FR25 (giai đoạn 4) |
+| PUT, DELETE | `/exhibitions/{id}` | BTV | FR25, FR26 (giai đoạn 4) |
 
-`{type}` là `artifact` hoặc `exhibition`.
+Dữ liệu trả về:
+
+- `ContentItem`: `{ type, id, title, code, status, summary, rejectReason, editorName, submittedAt,
+  updatedAt }`; `title` là tên hiện vật; `rejectReason`, `editorName`, `submittedAt` là null nếu
+  không có. Danh sách trả `{ items, total }`, không phân trang.
+- `GET /artifacts/{id}` (mọi vai trò được xem) có thêm `summary, publicDescription, editorId,
+  editorName, rejectReason, submittedAt, publishedAt` (null nếu chưa có). `GET /artifacts` không đổi.
+
+Quy tắc:
+
+- Người viết của hiện vật là BTV đầu tiên lưu bài (`editor_id`); BTV khác lưu hoặc gửi duyệt: 403
+  `NOT_OWNER`. CV sửa hồ sơ không đổi người viết và bài.
+- Lưu bài: body `{ summary, publicDescription }`, cả hai là chuỗi (được rỗng khi Nháp). Tóm tắt
+  tối đa 200, bài tối đa 20000 ký tự Unicode: 400 `INVALID_INPUT`. Bài là Markdown (tiêu đề
+  `#`–`###`, đoạn văn, `**đậm**`, `*nghiêng*`, danh sách `- ` và `1. `, ảnh `![chú thích](media:ID)`);
+  mọi `media:ID` phải là ảnh Công khai của chính hiện vật, sai: 400 `INVALID_INPUT`. Nháp: lưu; Đã xuất
+  bản hoặc Đã gỡ: lưu và về Nháp (FR20); Chờ duyệt: 409 `CONTENT_LOCKED` (FR19). Trả chi tiết hiện
+  vật dạng BTV.
+- `status` của `/contents/mine` khác `DRAFT`, `PENDING`, `PUBLISHED`, `UNPUBLISHED`: 400. Sắp theo lần
+  sửa gần nhất. `/contents/pending` sắp theo lần gửi duyệt, cũ nhất trước.
+- Gửi duyệt: Nháp → Chờ duyệt, xóa lý do từ chối cũ. Thiếu tóm tắt hoặc bài: 400 `INCOMPLETE` (nêu
+  thiếu gì).
+- Duyệt: Chờ duyệt → Đã xuất bản. Từ chối: body `{ reason }` không rỗng (400), Chờ duyệt → Nháp và
+  lưu lý do. Gỡ: Đã xuất bản → Đã gỡ.
+- Sai trạng thái nguồn: 409 `INVALID_STATE`. Mỗi lần chuyển là một câu `UPDATE` có điều kiện trạng
+  thái nguồn nên hai người bấm cùng lúc chỉ một người thành công. Bốn thao tác chuyển trạng thái
+  trả `ContentItem` sau khi chuyển.
+- Xem trước (FR22) không có endpoint riêng: giao diện dựng từ `GET /artifacts/{id}`.
 
 ### E04 – Cổng công khai (không cần đăng nhập, chỉ trả nội dung Đã xuất bản)
 

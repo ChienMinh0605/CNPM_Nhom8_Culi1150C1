@@ -12,6 +12,7 @@ option(BUILD_TESTS "Build unit test (GoogleTest)" OFF)
 add_library(dcsv_core
   src/utils/AccountRules.cc
   src/utils/ArtifactCode.cc
+  src/utils/ContentRules.cc
   src/utils/DateTime.cc
   src/utils/Jwt.cc
   src/utils/MediaRules.cc

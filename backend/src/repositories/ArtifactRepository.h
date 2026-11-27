@@ -4,6 +4,7 @@
 #include <drogon/utils/coroutine.h>
 
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -47,6 +48,18 @@ class ArtifactRepository {
       drogon::orm::DbClientPtr db, long id);
 
   static drogon::Task<bool> exists(drogon::orm::DbClientPtr db, long id);
+
+  // Lưu tóm tắt và bài giới thiệu (FR17): BTV đầu tiên lưu thành người viết;
+  // Đã xuất bản hoặc Đã gỡ thì về Nháp (FR20). Trả false nếu không có hồ sơ,
+  // đang Chờ duyệt (FR19) hoặc do BTV khác viết.
+  static drogon::Task<bool> savePublicDescription(drogon::orm::DbClientPtr db,
+                                                  long id, long editorId,
+                                                  std::string summary,
+                                                  std::string publicDescription);
+
+  // Mọi id trong mediaIds là ảnh Công khai của hiện vật id.
+  static drogon::Task<bool> allPublicImages(drogon::orm::DbClientPtr db,
+                                            long id, std::set<long> mediaIds);
 };
 
 }  // namespace dcsv

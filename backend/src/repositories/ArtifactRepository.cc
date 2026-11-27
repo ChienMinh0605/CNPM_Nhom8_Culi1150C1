@@ -1,14 +1,15 @@
 #include "repositories/ArtifactRepository.h"
 
+#include "repositories/VnTime.h"
+
 namespace dcsv {
 
 namespace {
 
-// Giờ Việt Nam dạng 2026-11-21T09:05:00+07:00.
-std::string vnTime(const std::string &column) {
-  return "to_char(" + column +
-         " AT TIME ZONE 'Asia/Ho_Chi_Minh', "
-         "'YYYY-MM-DD\"T\"HH24:MI:SS\"+07:00\"')";
+// Chuỗi tùy chọn từ cột có thể NULL.
+std::optional<std::string> nullableText(const drogon::orm::Field &field) {
+  if (field.isNull()) return std::nullopt;
+  return field.as<std::string>();
 }
 
 // Cột của dòng danh sách; internalParam là tham số SQL kiểu boolean.
@@ -87,7 +88,13 @@ drogon::Task<std::optional<Artifact>> ArtifactRepository::findById(
       "SELECT " + summaryColumns("$2") +
           ", a.dimensions, a.discovery_place, a.conservation_status, "
           "a.storage_location, a.expert_description, " +
-          vnTime("a.created_at") + " AS created_at" + FROM + "WHERE a.id = $1",
+          vnTime("a.created_at") +
+          " AS created_at, a.summary, a.public_description, a.editor_id, "
+          "(SELECT e.full_name FROM accounts e WHERE e.id = a.editor_id) "
+          "AS editor_name, a.reject_reason, " +
+          vnTime("a.submitted_at") + " AS submitted_at, " +
+          vnTime("a.published_at") + " AS published_at" + FROM +
+          "WHERE a.id = $1",
       id, internal);
   if (rows.empty()) co_return std::nullopt;
   const auto &row = rows[0];
@@ -100,6 +107,13 @@ drogon::Task<std::optional<Artifact>> ArtifactRepository::findById(
   }
   artifact.expertDescription = row["expert_description"].as<std::string>();
   artifact.createdAt = row["created_at"].as<std::string>();
+  artifact.summary = row["summary"].as<std::string>();
+  artifact.publicDescription = row["public_description"].as<std::string>();
+  if (!row["editor_id"].isNull()) artifact.editorId = row["editor_id"].as<long>();
+  artifact.editorName = nullableText(row["editor_name"]);
+  artifact.rejectReason = nullableText(row["reject_reason"]);
+  artifact.submittedAt = nullableText(row["submitted_at"]);
+  artifact.publishedAt = nullableText(row["published_at"]);
   co_return artifact;
 }
 
@@ -163,6 +177,36 @@ drogon::Task<bool> ArtifactRepository::exists(drogon::orm::DbClientPtr db,
   const auto rows = co_await db->execSqlCoro(
       "SELECT 1 FROM artifacts WHERE id = $1", id);
   co_return !rows.empty();
+}
+
+drogon::Task<bool> ArtifactRepository::savePublicDescription(
+    drogon::orm::DbClientPtr db, long id, long editorId, std::string summary,
+    std::string publicDescription) {
+  // Một câu UPDATE: hai BTV lưu cùng lúc thì chỉ người đầu nhận hiện vật.
+  const auto result = co_await db->execSqlCoro(
+      std::string("UPDATE artifacts SET summary = $1, public_description = $2, "
+                  "editor_id = COALESCE(editor_id, $3), ") +
+          EDITED +
+          " WHERE id = $4 AND status <> 'PENDING' "
+          "AND (editor_id IS NULL OR editor_id = $3)",
+      summary, publicDescription, editorId, id);
+  co_return result.affectedRows() > 0;
+}
+
+drogon::Task<bool> ArtifactRepository::allPublicImages(
+    drogon::orm::DbClientPtr db, long id, std::set<long> mediaIds) {
+  // Drogon không truyền được mảng, nên gửi dạng chữ {1,2,3} rồi ép kiểu.
+  std::string array = "{";
+  for (const long mediaId : mediaIds) {
+    if (array.size() > 1) array += ",";
+    array += std::to_string(mediaId);
+  }
+  array += "}";
+  const auto rows = co_await db->execSqlCoro(
+      "SELECT count(*) AS found FROM media_assets WHERE id = ANY($1::bigint[]) "
+      "AND artifact_id = $2 AND type = 'IMAGE' AND visibility = 'PUBLIC'",
+      array, id);
+  co_return rows[0]["found"].as<long>() == static_cast<long>(mediaIds.size());
 }
 
 }  // namespace dcsv

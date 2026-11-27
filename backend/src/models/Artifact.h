@@ -35,12 +35,22 @@ struct Artifact {
   std::string createdAt;  // giờ Việt Nam, dạng 2026-11-21T09:05:00+07:00
   std::string updatedAt;
   std::vector<MediaAsset> media;  // chỉ có ở chi tiết
+  // Phần công chúng và quy trình duyệt (E03, FR17–FR24), chỉ có ở chi tiết.
+  std::string summary;
+  std::string publicDescription;  // Markdown
+  std::optional<long> editorId;   // Biên tập viên phụ trách
+  std::optional<std::string> editorName;
+  std::optional<std::string> rejectReason;
+  std::optional<std::string> submittedAt;
+  std::optional<std::string> publishedAt;
 
   // Dòng danh sách: { id, code, zoneId, zoneName, name, dating, material,
   // status, coverMediaId, updatedAt }.
   Json::Value toJson() const;
   // Chi tiết: toJson() thêm dimensions, discoveryPlace, conservationStatus,
-  // storageLocation, expertDescription, createdAt, media.
+  // storageLocation, expertDescription, createdAt, media, và summary,
+  // publicDescription, editorId, editorName, rejectReason, submittedAt,
+  // publishedAt (null nếu chưa có).
   Json::Value toDetailJson() const;
 };
 

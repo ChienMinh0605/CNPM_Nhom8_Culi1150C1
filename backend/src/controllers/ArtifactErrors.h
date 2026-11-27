@@ -13,12 +13,14 @@ namespace dcsv {
 
 // Đổi ArtifactError thành mã HTTP theo docs/thiet-ke/api.md.
 inline drogon::HttpResponsePtr artifactErrorResponse(const ArtifactError &e) {
-  const auto status = e.code == "NOT_FOUND"   ? drogon::k404NotFound
-                      : e.code == "FORBIDDEN" ? drogon::k403Forbidden
-                      : e.code == "ZONE_FULL" || e.code == "ARTIFACT_NOT_DRAFT" ||
-                              e.code == "ZONE_HAS_ARTIFACTS"
-                          ? drogon::k409Conflict
-                          : drogon::k400BadRequest;
+  const auto status =
+      e.code == "NOT_FOUND"                              ? drogon::k404NotFound
+      : e.code == "FORBIDDEN" || e.code == "NOT_OWNER" ? drogon::k403Forbidden
+      : e.code == "ZONE_FULL" || e.code == "ARTIFACT_NOT_DRAFT" ||
+              e.code == "ZONE_HAS_ARTIFACTS" || e.code == "CONTENT_LOCKED" ||
+              e.code == "INVALID_STATE"
+          ? drogon::k409Conflict
+          : drogon::k400BadRequest;
   return makeError(status, e.code, e.what());
 }
 

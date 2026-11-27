@@ -55,6 +55,12 @@ class CuratorOnly : public drogon::HttpCoroFilter<CuratorOnly> {
       const drogon::HttpRequestPtr &req) override;
 };
 
+class EditorOnly : public drogon::HttpCoroFilter<EditorOnly> {
+ public:
+  drogon::Task<drogon::HttpResponsePtr> doFilter(
+      const drogon::HttpRequestPtr &req) override;
+};
+
 // Quản lý, Chuyên viên sưu tập, Biên tập viên: những vai trò làm nội dung
 // (xem hiện vật, khu trưng bày).
 class ContentStaff : public drogon::HttpCoroFilter<ContentStaff> {

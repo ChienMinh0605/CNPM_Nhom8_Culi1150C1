@@ -2,6 +2,7 @@
 
 #include <json/json.h>
 
+#include <optional>
 #include <string>
 
 #include "utils/AccountRules.h"
@@ -21,6 +22,11 @@ inline bool readText(const Json::Value &body, const char *name, bool required,
   if (!value.isString()) return false;
   *out = trim(value.asString());
   return !required || !out->empty();
+}
+
+// Chuỗi tùy chọn ra JSON: null nếu không có.
+inline Json::Value optionalText(const std::optional<std::string> &value) {
+  return value ? Json::Value(*value) : Json::Value();
 }
 
 }  // namespace dcsv

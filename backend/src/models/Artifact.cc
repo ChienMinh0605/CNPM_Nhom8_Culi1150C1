@@ -56,6 +56,14 @@ Json::Value Artifact::toDetailJson() const {
   json["createdAt"] = createdAt;
   json["media"] = Json::Value(Json::arrayValue);
   for (const auto &item : media) json["media"].append(item.toJson());
+  json["summary"] = summary;
+  json["publicDescription"] = publicDescription;
+  json["editorId"] =
+      editorId ? Json::Value(static_cast<Json::Int64>(*editorId)) : Json::Value();
+  json["editorName"] = optionalText(editorName);
+  json["rejectReason"] = optionalText(rejectReason);
+  json["submittedAt"] = optionalText(submittedAt);
+  json["publishedAt"] = optionalText(publishedAt);
   return json;
 }
 
