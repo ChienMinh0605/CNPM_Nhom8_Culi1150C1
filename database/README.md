@@ -7,6 +7,9 @@
     người viết, lý do từ chối, thời điểm gửi duyệt và xuất bản), `media_assets`; phần E05: `ticket_types`, `time_slots`, `closed_days`, `ticket_orders`, `order_items`.
   - `03_seed.sql`: dữ liệu mẫu. Hiện có 5 khu trưng bày, 4 loại vé và 6 tài khoản thử (mỗi vai trò một tài
     khoản), chỉ dùng khi phát triển.
+  - `04_seed_hien_vat.sql`: 36 hiện vật có thật của 5 khu, đã xuất bản, kèm giới thiệu từng khu. File
+    sinh tự động; nguồn, ảnh và giấy phép xem `docs/du-lieu/nguon-hien-vat.md`. Cần sẵn một tài khoản
+    Chuyên viên sưu tập và một Biên tập viên.
 
 Các file trong `init/` chỉ chạy khi volume dữ liệu còn trống. Muốn chạy lại thì dừng các
 container và xóa volume `db_data` (lệnh `docker compose down` kèm tùy chọn `-v`); thao tác này
