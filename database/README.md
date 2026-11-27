@@ -10,6 +10,9 @@
   - `04_seed_hien_vat.sql`: 36 hiện vật có thật của 5 khu, đã xuất bản, kèm giới thiệu từng khu. File
     sinh tự động; nguồn, ảnh và giấy phép xem `docs/du-lieu/nguon-hien-vat.md`. Cần sẵn một tài khoản
     Chuyên viên sưu tập và một Biên tập viên.
+  - `anh-hien-vat/`: 57 ảnh và danh sách 24 video YouTube của bộ hiện vật trên. Ảnh không nằm trong
+    file SQL: sau khi backend chạy, nạp bằng `python3 database/nap_anh_video.py http://localhost:8080`
+    (cần mật khẩu tài khoản thử; chạy lại nhiều lần vẫn an toàn).
 
 Các file trong `init/` chỉ chạy khi volume dữ liệu còn trống. Muốn chạy lại thì dừng các
 container và xóa volume `db_data` (lệnh `docker compose down` kèm tùy chọn `-v`); thao tác này
