@@ -1,4 +1,5 @@
 #include "services/TicketOrderService.h"
+#include "utils/DbCommit.h"
 
 #include <drogon/drogon.h>
 
@@ -40,7 +41,7 @@ drogon::Task<CreatedOrder> TicketOrderService::createOrder(
 
   // Mọi lỗi nghiệp vụ bên dưới ném ra trước khi ghi gì vào CSDL, nên giao
   // dịch kết thúc mà không để lại dữ liệu.
-  const auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
+  auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
   const DayStatus day = co_await checkDay(tx, date);
   if (day.closed) {
     throw OrderError("CLOSED_DAY", "Bảo tàng đóng cửa ngày này");
@@ -69,6 +70,7 @@ drogon::Task<CreatedOrder> TicketOrderService::createOrder(
       tx, request.memberId, date, slotId, total, request.lines, HOLD_MINUTES);
   order.paymentUrl = VnpayGateway::createPaymentUrl(order.code, total, clientIp,
                                                     HOLD_MINUTES);
+  co_await commit(std::move(tx));
   co_return order;
 }
 

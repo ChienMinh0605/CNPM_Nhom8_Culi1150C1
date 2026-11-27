@@ -1,4 +1,5 @@
 #include "services/ArtifactService.h"
+#include "utils/DbCommit.h"
 
 #include <drogon/drogon.h>
 
@@ -42,7 +43,7 @@ drogon::Task<Artifact> ArtifactService::create(ArtifactRequest request,
                                                long createdBy) {
   // Cấp số và lưu hồ sơ trong một giao dịch: dòng khu bị khóa nên hai
   // người tạo cùng lúc không nhận trùng mã.
-  const auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
+  auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
   const auto sequence = co_await ZoneRepository::takeSequence(tx, request.zoneId);
   if (!sequence) throw ArtifactError("ZONE_NOT_FOUND", ZONE_NOT_FOUND);
   if (sequence->second > 9999) {
@@ -52,7 +53,9 @@ drogon::Task<Artifact> ArtifactService::create(ArtifactRequest request,
   const std::string code = formatArtifactCode(sequence->first, sequence->second);
   const long id =
       co_await ArtifactRepository::insert(tx, code, request, createdBy);
-  co_return co_await loadDetail(tx, id, true);
+  Artifact created = co_await loadDetail(tx, id, true);
+  co_await commit(std::move(tx));
+  co_return created;
 }
 
 drogon::Task<Artifact> ArtifactService::update(long id,

@@ -8,6 +8,7 @@
 #include "repositories/ArtifactRepository.h"
 #include "repositories/MediaAssetRepository.h"
 #include "services/ArtifactService.h"
+#include "utils/DbCommit.h"
 #include "utils/MediaRules.h"
 
 namespace dcsv {
@@ -46,7 +47,7 @@ drogon::Task<std::vector<MediaAsset>> MediaService::uploadImages(
   std::vector<std::string> types;
   for (const auto &file : files) types.push_back(checkImage(file));
 
-  const auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
+  auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
   co_await markEditedOrThrow(tx, artifactId);
   std::vector<std::string> keys;
   std::vector<MediaAsset> created;
@@ -62,20 +63,23 @@ drogon::Task<std::vector<MediaAsset>> MediaService::uploadImages(
     tx->rollback();
     throw;
   }
+  co_await commit(std::move(tx));
   co_return created;
 }
 
 drogon::Task<MediaAsset> MediaService::addVideo(long artifactId,
                                                 VideoRequest request) {
-  const auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
+  auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
   co_await markEditedOrThrow(tx, artifactId);
-  co_return co_await MediaAssetRepository::insertVideo(
+  MediaAsset video = co_await MediaAssetRepository::insertVideo(
       tx, artifactId, request.youtubeId, request.title);
+  co_await commit(std::move(tx));
+  co_return video;
 }
 
 drogon::Task<std::vector<MediaAsset>> MediaService::reorder(
     long artifactId, MediaOrderRequest request) {
-  const auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
+  auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
   co_await markEditedOrThrow(tx, artifactId);
   const std::vector<MediaAsset> current =
       co_await MediaAssetRepository::findByArtifact(tx, artifactId, true);
@@ -99,29 +103,30 @@ drogon::Task<std::vector<MediaAsset>> MediaService::reorder(
   }
   co_await MediaAssetRepository::reorder(tx, artifactId, request.ids,
                                          request.coverId);
-  co_return co_await MediaAssetRepository::findByArtifact(tx, artifactId, true);
+  std::vector<MediaAsset> ordered =
+      co_await MediaAssetRepository::findByArtifact(tx, artifactId, true);
+  co_await commit(std::move(tx));
+  co_return ordered;
 }
 
 drogon::Task<MediaAsset> MediaService::update(long id,
                                               MediaUpdateRequest request) {
-  const auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
+  auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
   const MediaAsset media = co_await findOrThrow(tx, id);
   co_await markEditedOrThrow(tx, media.artifactId);
-  co_return co_await MediaAssetRepository::update(tx, id, request);
+  MediaAsset updated = co_await MediaAssetRepository::update(tx, id, request);
+  co_await commit(std::move(tx));
+  co_return updated;
 }
 
 drogon::Task<> MediaService::remove(long id) {
-  const auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
+  auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
   const MediaAsset media = co_await findOrThrow(tx, id);
   co_await markEditedOrThrow(tx, media.artifactId);
   co_await MediaAssetRepository::remove(tx, media);
-  // Giao dịch tự commit khi tx bị hủy, không chờ được; chỉ xóa file khi
-  // commit thành công để không mất ảnh của dòng còn trong CSDL.
-  if (!media.fileKey.empty()) {
-    tx->setCommitCallback([key = media.fileKey](bool committed) {
-      if (committed) MediaStorage::remove(key);
-    });
-  }
+  // Chỉ xóa file sau khi commit xong, để không mất ảnh của dòng còn trong CSDL.
+  co_await commit(std::move(tx));
+  if (!media.fileKey.empty()) MediaStorage::remove(media.fileKey);
 }
 
 drogon::Task<MediaAsset> MediaService::imageForViewer(long id, Role viewer) {
