@@ -4,12 +4,14 @@
   - `01_extensions.sql`: bật `unaccent`.
   - `02_schema.sql`: lược đồ bảng, mỗi mảng một phần. Hiện có phần E01: `accounts`;
     phần E02: `zones`, `artifacts` (kèm các cột E03: tóm tắt, bài giới thiệu,
-    người viết, lý do từ chối, thời điểm gửi duyệt và xuất bản), `media_assets`; phần E05: `ticket_types`, `time_slots`, `closed_days`, `ticket_orders`, `order_items`.
+    người viết, lý do từ chối, thời điểm gửi duyệt và xuất bản), `media_assets`; phần E03: `exhibitions`, `exhibition_items`; phần E05: `ticket_types`, `time_slots`, `closed_days`, `ticket_orders`, `order_items`.
   - `03_seed.sql`: dữ liệu mẫu. Hiện có 5 khu trưng bày, 4 loại vé và 6 tài khoản thử (mỗi vai trò một tài
     khoản), chỉ dùng khi phát triển.
   - `04_seed_hien_vat.sql`: 36 hiện vật có thật của 5 khu, đã xuất bản, kèm giới thiệu từng khu. File
     sinh tự động; nguồn, ảnh và giấy phép xem `docs/du-lieu/nguon-hien-vat.md`. Cần sẵn một tài khoản
     Chuyên viên sưu tập và một Biên tập viên.
+  - `05_seed_trien_lam.sql`: 4 triển lãm mẫu đã xuất bản (2 đang diễn ra, 1 sắp diễn ra, 1 đã kết
+    thúc, ngày tính theo ngày tạo CSDL), chưa có ảnh bìa.
   - `anh-hien-vat/`: 57 ảnh và danh sách 24 video YouTube của bộ hiện vật trên. Ảnh không nằm trong
     file SQL: sau khi backend chạy, nạp bằng `python3 database/nap_anh_video.py http://localhost:8080`
     (cần mật khẩu tài khoản thử; chạy lại nhiều lần vẫn an toàn).

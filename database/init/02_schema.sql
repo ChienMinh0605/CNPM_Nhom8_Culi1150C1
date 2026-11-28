@@ -92,6 +92,45 @@ CREATE INDEX media_assets_artifact ON media_assets (artifact_id, sort_order);
 -- Mỗi hiện vật tối đa một ảnh đại diện.
 CREATE UNIQUE INDEX media_assets_one_cover ON media_assets (artifact_id) WHERE is_cover;
 
+-- ===== E03 – Triển lãm =====
+
+-- Trang triển lãm (FR25–FR27) do Biên tập viên tạo, đi qua cùng quy trình
+-- duyệt với bài hiện vật nên dùng cùng tên cột status, editor_id, summary,
+-- public_description, reject_reason, submitted_at, published_at.
+CREATE TABLE exhibitions (
+  id                 BIGSERIAL PRIMARY KEY,
+  title              TEXT   NOT NULL CHECK (title <> ''),
+  summary            TEXT   NOT NULL DEFAULT '',  -- giới thiệu ngắn, tối đa 200 ký tự
+  public_description TEXT   NOT NULL DEFAULT '',  -- bài giới thiệu, Markdown
+  start_date         DATE   NOT NULL,
+  end_date           DATE   NOT NULL,
+  cover_file         TEXT,                        -- khóa file trong kho ảnh
+  cover_content_type TEXT,
+  status             TEXT   NOT NULL DEFAULT 'DRAFT'
+                     CHECK (status IN ('DRAFT', 'PENDING', 'PUBLISHED', 'UNPUBLISHED')),
+  editor_id          BIGINT NOT NULL REFERENCES accounts (id),  -- BTV tạo
+  reject_reason      TEXT,
+  submitted_at       TIMESTAMPTZ,
+  published_at       TIMESTAMPTZ,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (end_date > start_date)                   -- FR25
+);
+CREATE INDEX exhibitions_status ON exhibitions (status, start_date);
+CREATE INDEX exhibitions_editor ON exhibitions (editor_id);
+
+-- Hiện vật trong triển lãm theo thứ tự, kèm lời dẫn (FR26). Chỉ chọn được
+-- hiện vật Đã xuất bản (service kiểm); hiện vật bị gỡ sau đó thì cổng công
+-- khai tự ẩn.
+CREATE TABLE exhibition_items (
+  exhibition_id BIGINT  NOT NULL REFERENCES exhibitions (id) ON DELETE CASCADE,
+  artifact_id   BIGINT  NOT NULL REFERENCES artifacts (id) ON DELETE CASCADE,
+  sort_order    INTEGER NOT NULL,
+  caption       TEXT    NOT NULL DEFAULT '',
+  PRIMARY KEY (exhibition_id, artifact_id)
+);
+CREATE INDEX exhibition_items_artifact ON exhibition_items (artifact_id);
+
 -- ===== E05 – Bán vé và soát vé =====
 
 -- Loại vé (FR34). Loại vé bị tắt không hiện ở trang mua vé (FR35).
