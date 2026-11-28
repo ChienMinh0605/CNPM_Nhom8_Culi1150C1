@@ -1,0 +1,100 @@
+#pragma once
+
+#include <json/json.h>
+
+#include <map>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace dcsv {
+
+// Giai đoạn của triển lãm theo ngày giờ Việt Nam (FR33): CURRENT (đang diễn
+// ra, kể cả ngày kết thúc), UPCOMING (sắp diễn ra), PAST (đã kết thúc).
+bool isExhibitionPhase(const std::string &phase);
+
+// Một hiện vật trong triển lãm, theo thứ tự trưng bày, kèm lời dẫn (FR26).
+struct ExhibitionItem {
+  long artifactId = 0;
+  std::string caption;  // lời dẫn
+  std::string code;
+  std::string name;
+  std::string zoneName;
+  std::string dating;
+  std::string status;                // trạng thái hiện vật, chỉ cho nhân viên
+  std::optional<long> coverMediaId;  // ảnh đại diện mà người xem được thấy
+
+  // { artifactId, caption, code, name, zoneName, dating, status, coverMediaId }
+  Json::Value toJson() const;
+  // Như toJson, bỏ status.
+  Json::Value toPublicJson() const;
+};
+
+// Trang triển lãm (FR25–FR27). Dùng chung cho nhân viên và cổng công khai;
+// toPublic* bỏ các trường nội bộ của quy trình duyệt.
+struct Exhibition {
+  long id = 0;
+  std::string title;
+  std::string summary;      // giới thiệu ngắn, hiện ở thẻ
+  std::string description;  // bài giới thiệu, Markdown
+  std::string startDate;    // YYYY-MM-DD
+  std::string endDate;
+  std::string phase;  // CURRENT, UPCOMING, PAST
+  std::string status = "DRAFT";
+  bool hasCover = false;
+  long artifactCount = 0;
+  long editorId = 0;
+  std::optional<std::string> editorName;
+  std::optional<std::string> rejectReason;
+  std::optional<std::string> submittedAt;
+  std::optional<std::string> publishedAt;
+  std::string createdAt;
+  std::string updatedAt;
+  std::vector<ExhibitionItem> items;  // chỉ có ở chi tiết
+
+  // Dòng danh sách của nhân viên: { id, title, summary, startDate, endDate,
+  // phase, status, hasCover, artifactCount, editorName, updatedAt }.
+  Json::Value toJson() const;
+  // Chi tiết cho nhân viên: thêm description, editorId, rejectReason,
+  // submittedAt, publishedAt, createdAt, items (bỏ artifactCount).
+  Json::Value toDetailJson() const;
+  // Thẻ công khai: { id, title, summary, startDate, endDate, phase, hasCover,
+  // artifactCount }.
+  Json::Value toPublicJson() const;
+  // Chi tiết công khai: thẻ thêm description, publishedAt, items.
+  Json::Value toPublicDetailJson() const;
+};
+
+// Tạo hoặc sửa triển lãm (FR25, FR26): { title, summary, description,
+// startDate, endDate, items: [{ artifactId, caption }] }. Việc hiện vật có Đã
+// xuất bản không do service kiểm.
+struct ExhibitionRequest {
+  static constexpr std::size_t MAX_TITLE_CHARS = 200;
+  static constexpr std::size_t MAX_CAPTION_CHARS = 2000;
+  static constexpr std::size_t MAX_ITEMS = 100;
+
+  struct Item {
+    long artifactId = 0;
+    std::string caption;
+  };
+
+  std::string title;
+  std::string summary;
+  std::string description;
+  std::string startDate;
+  std::string endDate;
+  std::vector<Item> items;
+
+  static std::optional<ExhibitionRequest> fromJson(const Json::Value &body,
+                                                   std::string *error);
+};
+
+// ?phase= của danh sách triển lãm công khai; "" là mọi giai đoạn.
+struct ExhibitionPhaseQuery {
+  std::string phase;
+
+  static std::optional<ExhibitionPhaseQuery> fromParams(
+      const std::map<std::string, std::string> &params, std::string *error);
+};
+
+}  // namespace dcsv

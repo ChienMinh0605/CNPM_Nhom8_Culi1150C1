@@ -15,9 +15,10 @@ Json::Value parse(const std::string &text) {
 
 }  // namespace
 
-TEST(ContentModel, OnlyArtifactTypeForNow) {
+TEST(ContentModel, ArtifactAndExhibitionTypes) {
   EXPECT_TRUE(isContentType("artifact"));
-  EXPECT_FALSE(isContentType("exhibition"));
+  EXPECT_TRUE(isContentType("exhibition"));
+  EXPECT_FALSE(isContentType("artifacts"));
   EXPECT_FALSE(isContentType(""));
 }
 

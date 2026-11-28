@@ -52,6 +52,13 @@ struct Artifact {
   // publicDescription, editorId, editorName, rejectReason, submittedAt,
   // publishedAt (null nếu chưa có).
   Json::Value toDetailJson() const;
+  // Thẻ trên cổng công khai (E04): { id, code, zoneId, zoneName, name,
+  // dating, material, summary, coverMediaId }.
+  Json::Value toPublicJson() const;
+  // Chi tiết công khai (FR32): thẻ thêm dimensions, discoveryPlace,
+  // publicDescription, publishedAt, media. Không có thông tin nội bộ và
+  // người viết; media phải là ảnh/video Công khai (repository lọc).
+  Json::Value toPublicDetailJson() const;
 };
 
 // Một trang kết quả tra cứu: { items, total } với total là tổng số khớp.
@@ -60,6 +67,8 @@ struct ArtifactPage {
   long total = 0;
 
   Json::Value toJson() const;
+  // Như toJson với items dạng Artifact::toPublicJson.
+  Json::Value toPublicJson() const;
 };
 
 // Điều kiện tra cứu (FR12) từ tham số ?q=&zoneId=&status=&page=&pageSize=.

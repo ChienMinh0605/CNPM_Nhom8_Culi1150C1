@@ -6,7 +6,9 @@
 
 namespace dcsv {
 
-bool isContentType(const std::string &type) { return type == "artifact"; }
+bool isContentType(const std::string &type) {
+  return type == "artifact" || type == "exhibition";
+}
 
 Json::Value ContentItem::toJson() const {
   Json::Value json;

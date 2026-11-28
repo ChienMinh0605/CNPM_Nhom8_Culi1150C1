@@ -19,24 +19,15 @@ ArtifactError invalidState(const char *message) {
 }
 
 const char *NOT_PENDING = "Nội dung không ở trạng thái Chờ duyệt";
+const char *ARTIFACT_NOT_FOUND = "Không tìm thấy hồ sơ hiện vật";
 
 ArtifactError notOwner() {
   return ArtifactError("NOT_OWNER",
-                       "Hiện vật này do Biên tập viên khác phụ trách");
+                       "Nội dung này do Biên tập viên khác phụ trách");
 }
 
 bool ownedByOther(const ContentState &state, long editorId) {
   return state.editorId && *state.editorId != editorId;
-}
-
-// BTV không sửa được bài: không có (404), BTV khác viết (403), đang Chờ duyệt
-// (409, FR19).
-void throwIfCannotEdit(const std::optional<ContentState> &state, long editorId) {
-  if (!state) throw ArtifactError("NOT_FOUND", "Không tìm thấy hồ sơ hiện vật");
-  if (ownedByOther(*state, editorId)) throw notOwner();
-  if (state->status == "PENDING") {
-    throw ArtifactError("CONTENT_LOCKED", "Nội dung đang chờ duyệt, chưa sửa được");
-  }
 }
 
 // Chuyển trạng thái của QL không thực hiện được: không có (404) hay sai
@@ -58,13 +49,22 @@ drogon::Task<ContentItem> loadItem(drogon::orm::DbClientPtr db,
 
 }  // namespace
 
+void ContentService::ensureEditable(const std::optional<ContentState> &state,
+                                    long editorId, const char *notFoundMessage) {
+  if (!state) throw ArtifactError("NOT_FOUND", notFoundMessage);
+  if (ownedByOther(*state, editorId)) throw notOwner();
+  if (state->status == "PENDING") {
+    throw ArtifactError("CONTENT_LOCKED", "Nội dung đang chờ duyệt, chưa sửa được");
+  }
+}
+
 drogon::Task<Artifact> ContentService::saveArtifactDescription(
     long id, PublicDescriptionRequest request, long editorId) {
   const auto db = drogon::app().getDbClient();
   // Báo lỗi quyền, trạng thái trước lỗi ảnh. Câu UPDATE tự kiểm lại các điều
   // kiện này nên hai người lưu cùng lúc không làm sai.
   const auto state = co_await ContentRepository::findState(db, "artifact", id);
-  throwIfCannotEdit(state, editorId);
+  ensureEditable(state, editorId, ARTIFACT_NOT_FOUND);
   if (!request.mediaIds.empty()) {
     const bool allowed =
         co_await ArtifactRepository::allPublicImages(db, id, request.mediaIds);
@@ -77,7 +77,7 @@ drogon::Task<Artifact> ContentService::saveArtifactDescription(
       db, id, editorId, request.summary, request.publicDescription);
   if (!saved) {
     const auto now = co_await ContentRepository::findState(db, "artifact", id);
-    throwIfCannotEdit(now, editorId);
+    ensureEditable(now, editorId, ARTIFACT_NOT_FOUND);
     throw ArtifactError("INVALID_STATE", "Nội dung vừa thay đổi, hãy thử lại");
   }
   co_return co_await ArtifactService::detail(id, Role::Editor);
@@ -106,13 +106,18 @@ drogon::Task<ContentItem> ContentService::submit(std::string type, long id,
     throw invalidState("Chỉ gửi duyệt được nội dung ở trạng thái Nháp");
   }
   // FR19: nêu thiếu gì. Chưa ai viết (editor_id NULL) thì cả hai đều trống.
+  std::vector<std::string> parts;
+  if (!state->hasSummary || !state->editorId) parts.push_back("tóm tắt");
+  if (!state->hasPublicDescription || !state->editorId) parts.push_back("bài giới thiệu");
+  if (!state->hasCover) parts.push_back("ảnh bìa");
+  if (!state->hasItems) parts.push_back("ít nhất một hiện vật");
+  if (parts.empty()) throw invalidState("Nội dung vừa thay đổi, hãy thử lại");
   std::string missing;
-  if (!state->hasSummary) missing = "tóm tắt";
-  if (!state->hasPublicDescription) {
-    missing += missing.empty() ? "bài giới thiệu" : " và bài giới thiệu";
+  for (std::size_t i = 0; i < parts.size(); ++i) {
+    if (i > 0) missing += i + 1 == parts.size() ? " và " : ", ";
+    missing += parts[i];
   }
-  if (missing.empty()) missing = "tóm tắt và bài giới thiệu";
-  throw ArtifactError("INCOMPLETE", "Cần viết " + missing + " trước khi gửi duyệt");
+  throw ArtifactError("INCOMPLETE", "Cần có " + missing + " trước khi gửi duyệt");
 }
 
 drogon::Task<ContentItem> ContentService::approve(std::string type, long id) {

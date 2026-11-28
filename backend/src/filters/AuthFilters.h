@@ -69,6 +69,13 @@ class ContentStaff : public drogon::HttpCoroFilter<ContentStaff> {
       const drogon::HttpRequestPtr &req) override;
 };
 
+// Quản lý và Biên tập viên: xem trước triển lãm (FR22).
+class ReviewStaff : public drogon::HttpCoroFilter<ReviewStaff> {
+ public:
+  drogon::Task<drogon::HttpResponsePtr> doFilter(
+      const drogon::HttpRequestPtr &req) override;
+};
+
 class TicketStaffOnly : public drogon::HttpCoroFilter<TicketStaffOnly> {
  public:
   drogon::Task<drogon::HttpResponsePtr> doFilter(

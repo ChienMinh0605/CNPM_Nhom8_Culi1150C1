@@ -59,6 +59,11 @@ drogon::Task<drogon::HttpResponsePtr> ContentStaff::doFilter(
   return requireRoles(req, {Role::Manager, Role::Curator, Role::Editor});
 }
 
+drogon::Task<drogon::HttpResponsePtr> ReviewStaff::doFilter(
+    const drogon::HttpRequestPtr &req) {
+  return requireRoles(req, {Role::Manager, Role::Editor});
+}
+
 drogon::Task<drogon::HttpResponsePtr> TicketStaffOnly::doFilter(
     const drogon::HttpRequestPtr &req) {
   return requireRoles(req, {Role::TicketStaff});

@@ -26,3 +26,11 @@ Quy ước cho mỗi lớp:
 Đã có (E03 – Biên tập và duyệt): `Content` (cùng `ContentItem`, `ContentState`, `ContentQuery`,
 `PublicDescriptionRequest`, `RejectRequest`); `Artifact` có thêm tóm tắt, bài giới thiệu và các
 trường duyệt. Quy tắc đếm ký tự và tìm ảnh chèn trong Markdown ở `utils/ContentRules`.
+
+Đã có (E03 – Triển lãm): `Exhibition` (cùng `ExhibitionItem`, `ExhibitionRequest`,
+`ExhibitionPhaseQuery`). Triển lãm dùng chung `ContentItem`, `ContentState`, `ContentQuery` của
+quy trình duyệt.
+
+Đã có (E04 – Cổng công khai): `Portal` (`PublicHome`, `PublicExhibitionList`, `VisitInfo`);
+`Artifact::toPublicJson`, `toPublicDetailJson` và `ArtifactPage::toPublicJson` chỉ có trường được
+công khai (FR32, NFR04).

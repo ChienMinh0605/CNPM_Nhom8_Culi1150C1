@@ -9,16 +9,16 @@
 
 namespace dcsv {
 
-// Loại nội dung đi qua quy trình duyệt (FR27). Giai đoạn này chỉ có
-// "artifact"; triển lãm sẽ thêm "exhibition".
+// Loại nội dung đi qua quy trình duyệt (FR27): "artifact" (bài giới thiệu
+// hiện vật) và "exhibition" (triển lãm).
 bool isContentType(const std::string &type);
 
 // Một dòng ở "Nội dung của tôi" (FR21) và danh sách chờ duyệt (FR22).
 struct ContentItem {
   std::string type = "artifact";
   long id = 0;
-  std::string title;  // tên hiện vật
-  std::string code;
+  std::string title;  // tên hiện vật hoặc tên triển lãm
+  std::string code;   // triển lãm: ""
   std::string status = "DRAFT";
   std::string summary;
   std::optional<std::string> rejectReason;
@@ -38,6 +38,9 @@ struct ContentState {
   std::optional<long> editorId;
   bool hasSummary = false;
   bool hasPublicDescription = false;
+  // Chỉ triển lãm cần ảnh bìa và ít nhất một hiện vật mới gửi duyệt được.
+  bool hasCover = true;
+  bool hasItems = true;
 };
 
 // ?status= của "Nội dung của tôi"; "" là không lọc.

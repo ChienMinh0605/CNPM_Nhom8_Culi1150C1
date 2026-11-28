@@ -12,8 +12,8 @@
 namespace dcsv {
 
 // Quy trình duyệt nội dung (FR19–FR24) trên các cột status, editor_id,
-// reject_reason, submitted_at, published_at. type đã qua isContentType; giai
-// đoạn 4 thêm bảng triển lãm vào tableOf và UNION vào các câu danh sách.
+// reject_reason, submitted_at, published_at của bảng artifacts và exhibitions.
+// type đã qua isContentType.
 // Mỗi lần chuyển là một câu UPDATE có điều kiện trạng thái nguồn, trả false
 // nếu không có dòng nào đổi (không có, hoặc sai trạng thái).
 class ContentRepository {
@@ -32,7 +32,8 @@ class ContentRepository {
   static drogon::Task<std::optional<ContentState>> findState(
       drogon::orm::DbClientPtr db, std::string type, long id);
 
-  // Nháp → Chờ duyệt, chỉ khi editorId là người viết và đã có tóm tắt, bài.
+  // Nháp → Chờ duyệt, chỉ khi editorId là người viết và đã có tóm tắt, bài
+  // (triển lãm: thêm ảnh bìa và ít nhất một hiện vật).
   static drogon::Task<bool> submit(drogon::orm::DbClientPtr db,
                                    std::string type, long id, long editorId);
   // Chờ duyệt → Đã xuất bản.

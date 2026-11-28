@@ -103,8 +103,7 @@ Quy tắc:
 
 ### E03 – Biên tập và duyệt
 
-Giai đoạn này chỉ có hiện vật; `{type}` hiện chỉ nhận `artifact`, loại khác: 404 `NOT_FOUND`.
-Triển lãm sẽ đi qua cùng quy trình với `{type}` = `exhibition` (FR27).
+`{type}` nhận `artifact` (hiện vật) và `exhibition` (triển lãm, FR27); loại khác: 404 `NOT_FOUND`.
 
 | Phương thức | Đường dẫn | Ai gọi | FR |
 |---|---|---|---|
@@ -115,13 +114,17 @@ Triển lãm sẽ đi qua cùng quy trình với `{type}` = `exhibition` (FR27).
 | POST | `/contents/{type}/{id}/approve` | QL | FR23 |
 | POST | `/contents/{type}/{id}/reject` | QL | FR23 |
 | POST | `/contents/{type}/{id}/unpublish` | QL | FR24 |
-| GET, POST | `/exhibitions` | BTV | FR25 (giai đoạn 4) |
-| PUT, DELETE | `/exhibitions/{id}` | BTV | FR25, FR26 (giai đoạn 4) |
+| GET | `/exhibitions?status=` | QL (mọi triển lãm), BTV (của mình) | FR21, FR24 |
+| POST | `/exhibitions` | BTV | FR25, FR26 |
+| GET | `/exhibitions/{id}` | QL, BTV người tạo | FR22 |
+| PUT, DELETE | `/exhibitions/{id}` | BTV người tạo | FR25, FR26 |
+| PUT | `/exhibitions/{id}/cover` | BTV người tạo | FR25 |
+| GET | `/exhibitions/{id}/cover` | QL, BTV người tạo | FR22 |
 
 Dữ liệu trả về:
 
 - `ContentItem`: `{ type, id, title, code, status, summary, rejectReason, editorName, submittedAt,
-  updatedAt }`; `title` là tên hiện vật; `rejectReason`, `editorName`, `submittedAt` là null nếu
+  updatedAt }`; `title` là tên hiện vật hoặc tên triển lãm, `code` của triển lãm là `""`; `rejectReason`, `editorName`, `submittedAt` là null nếu
   không có. Danh sách trả `{ items, total }`, không phân trang.
 - `GET /artifacts/{id}` (mọi vai trò được xem) có thêm `summary, publicDescription, editorId,
   editorName, rejectReason, submittedAt, publishedAt` (null nếu chưa có). `GET /artifacts` không đổi.
@@ -145,7 +148,34 @@ Quy tắc:
 - Sai trạng thái nguồn: 409 `INVALID_STATE`. Mỗi lần chuyển là một câu `UPDATE` có điều kiện trạng
   thái nguồn nên hai người bấm cùng lúc chỉ một người thành công. Bốn thao tác chuyển trạng thái
   trả `ContentItem` sau khi chuyển.
-- Xem trước (FR22) không có endpoint riêng: giao diện dựng từ `GET /artifacts/{id}`.
+- Xem trước (FR22) không có endpoint riêng: giao diện dựng từ `GET /artifacts/{id}` hoặc
+  `GET /exhibitions/{id}`.
+
+Triển lãm (US11, FR25–FR27):
+
+- Body tạo và sửa: `{ title, summary, description, startDate, endDate, items: [{ artifactId, caption }] }`.
+  `title` không rỗng, tối đa 200 ký tự; `summary` (giới thiệu ngắn hiện ở thẻ) tối đa 200,
+  `description` (bài giới thiệu, cùng tập con Markdown với hiện vật) tối đa 20000, cả hai được rỗng
+  khi Nháp; `startDate`, `endDate` dạng `YYYY-MM-DD`, `endDate` phải sau `startDate`; `items` theo
+  thứ tự trưng bày, tối đa 100, không trùng hiện vật, `caption` (lời dẫn) tối đa 2000 ký tự. Sai:
+  400 `INVALID_INPUT`. Hiện vật không ở trạng thái Đã xuất bản: 400 `INVALID_INPUT` (FR26).
+  Tạo trả 201, người tạo là người viết (`editorId`).
+- Sửa và đổi ảnh bìa theo cùng quy tắc với bài hiện vật: BTV khác 403 `NOT_OWNER`, Chờ duyệt 409
+  `CONTENT_LOCKED`, Đã xuất bản hoặc Đã gỡ thì về Nháp (FR20). Ảnh bìa: `multipart/form-data`,
+  đúng một file ở trường `file`, cùng quy tắc ảnh. Xóa: chỉ khi Nháp, không thì 409 `NOT_DRAFT`;
+  trả 204.
+- Gửi duyệt cần đủ tóm tắt, bài giới thiệu, ảnh bìa và ít nhất một hiện vật: thiếu thì 400
+  `INCOMPLETE` nêu thiếu gì.
+- `GET /exhibitions/{id}` của BTV khác: 403 `NOT_OWNER`. CV, NV, QTV: 403.
+- Triển lãm (chi tiết): `{ id, title, summary, description, startDate, endDate, phase, status,
+  hasCover, editorId, editorName, rejectReason, submittedAt, publishedAt, createdAt, updatedAt,
+  items: [{ artifactId, caption, code, name, zoneName, dating, status, coverMediaId }] }`. `phase`
+  là `CURRENT` (đang diễn ra), `UPCOMING` (sắp diễn ra) hoặc `PAST` (đã kết thúc), tính theo ngày
+  giờ Việt Nam, ngày kết thúc vẫn tính là đang diễn ra. `coverMediaId` của hiện vật theo quyền người
+  xem như `GET /artifacts`.
+- `GET /exhibitions` trả `{ items: [Triển lãm (tóm tắt)], total }`, sắp theo lần sửa gần nhất;
+  tóm tắt là `{ id, title, summary, startDate, endDate, phase, status, hasCover, artifactCount,
+  editorName, updatedAt }`.
 
 ### E04 – Cổng công khai (không cần đăng nhập, chỉ trả nội dung Đã xuất bản)
 
@@ -154,9 +184,39 @@ Quy tắc:
 | GET | `/public/home` | FR28 |
 | GET | `/public/visit-info` | FR29 |
 | GET | `/public/zones` | FR30 |
-| GET | `/public/artifacts?zone=&q=&page=` | FR30, FR31 |
+| GET | `/public/zones/{id}/cover` | FR16, FR30 |
+| GET | `/public/artifacts?q=&zoneId=&page=&pageSize=` | FR30, FR31 |
 | GET | `/public/artifacts/{code}` | FR32 |
-| GET | `/public/exhibitions`, `/public/exhibitions/{id}` | FR33 |
+| GET | `/public/media/{id}/file` | FR32, NFR04 |
+| GET | `/public/exhibitions?phase=` | FR33 |
+| GET | `/public/exhibitions/{id}` | FR33 |
+| GET | `/public/exhibitions/{id}/cover` | FR33 |
+
+Mọi đường ở đây chỉ trả nội dung Đã xuất bản; hiện vật, triển lãm, ảnh chưa xuất bản hoặc Nội bộ
+trả 404 `NOT_FOUND`, kể cả khi biết đường dẫn (NFR04). Không bao giờ có `conservationStatus`,
+`storageLocation`, người viết, lý do từ chối.
+
+- Hiện vật (thẻ): `{ id, code, zoneId, zoneName, name, dating, material, summary, coverMediaId }`;
+  `coverMediaId` chỉ là ảnh đại diện Công khai, null nếu không có.
+- Hiện vật (chi tiết, FR32): thẻ thêm `dimensions, discoveryPlace, publicDescription, publishedAt,
+  media: [...]`; `media` chỉ gồm ảnh và video Công khai, cùng dạng Media của E02. Ảnh xem qua
+  `/public/media/{id}/file` (`Cache-Control: public, max-age=60`).
+- Khu: như E02, `artifactCount` chỉ đếm hiện vật Đã xuất bản; sắp theo thứ tự thời gian.
+- `GET /public/artifacts`: `q` tìm trong tên và tóm tắt (FR31), không phân biệt hoa thường và dấu;
+  `zoneId` 0 hoặc bỏ trống là mọi khu. `pageSize` mặc định 20, tối đa 100. Sắp theo khu rồi theo
+  mã. Trả `{ items: [Hiện vật (thẻ)], total }`.
+- Triển lãm (thẻ): `{ id, title, summary, startDate, endDate, phase, hasCover, artifactCount }`;
+  `phase` như ở E03. `?phase=` là `CURRENT`, `UPCOMING`, `PAST` hoặc bỏ trống (mọi triển lãm),
+  khác: 400. Sắp theo ngày bắt đầu. Trả `{ items, total }`.
+- Triển lãm (chi tiết): thẻ thêm `description, publishedAt, items: [{ artifactId, caption, code,
+  name, zoneName, dating, coverMediaId }]`; `items` theo thứ tự trưng bày và chỉ gồm hiện vật Đã
+  xuất bản.
+- `GET /public/home`: `{ zones: [Khu], currentExhibitions: [Triển lãm (thẻ)], featuredArtifacts:
+  [Hiện vật (thẻ)] }`. Hiện vật nổi bật là 8 hiện vật có ảnh đại diện Công khai, mới xuất bản nhất.
+- `GET /public/visit-info` (FR29): `{ address, ticketTypes: [{ id, name, audience, price, active }],
+  timeSlots: [{ id, startTime, endTime, capacity }], closedDays: [{ date, reason }] }`; chỉ loại vé
+  đang bán; `closedDays` là tối đa 10 ngày đóng cửa từ hôm nay trở đi. Giờ mở cửa giao diện tự tính
+  từ khung giờ đầu và cuối.
 
 ### E05 – Bán vé và soát vé
 

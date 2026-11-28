@@ -67,6 +67,41 @@ Json::Value Artifact::toDetailJson() const {
   return json;
 }
 
+Json::Value Artifact::toPublicJson() const {
+  Json::Value json;
+  json["id"] = static_cast<Json::Int64>(id);
+  json["code"] = code;
+  json["zoneId"] = static_cast<Json::Int64>(zoneId);
+  json["zoneName"] = zoneName;
+  json["name"] = name;
+  json["dating"] = dating;
+  json["material"] = material;
+  json["summary"] = summary;
+  json["coverMediaId"] = coverMediaId
+                             ? Json::Value(static_cast<Json::Int64>(*coverMediaId))
+                             : Json::Value();
+  return json;
+}
+
+Json::Value Artifact::toPublicDetailJson() const {
+  Json::Value json = toPublicJson();
+  json["dimensions"] = dimensions;
+  json["discoveryPlace"] = discoveryPlace;
+  json["publicDescription"] = publicDescription;
+  json["publishedAt"] = optionalText(publishedAt);
+  json["media"] = Json::Value(Json::arrayValue);
+  for (const auto &item : media) json["media"].append(item.toJson());
+  return json;
+}
+
+Json::Value ArtifactPage::toPublicJson() const {
+  Json::Value json;
+  json["items"] = Json::Value(Json::arrayValue);
+  for (const auto &item : items) json["items"].append(item.toPublicJson());
+  json["total"] = static_cast<Json::Int64>(total);
+  return json;
+}
+
 Json::Value ArtifactPage::toJson() const {
   Json::Value json;
   json["items"] = Json::Value(Json::arrayValue);

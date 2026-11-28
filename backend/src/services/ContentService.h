@@ -2,6 +2,7 @@
 
 #include <drogon/utils/coroutine.h>
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -15,6 +16,12 @@ namespace dcsv {
 // INVALID_INPUT. type không thuộc isContentType: NOT_FOUND.
 class ContentService {
  public:
+  // BTV editorId sửa được nội dung có trạng thái state không: không có
+  // (NOT_FOUND với notFoundMessage), BTV khác viết (NOT_OWNER), Chờ duyệt
+  // (CONTENT_LOCKED, FR19). Dùng chung cho bài hiện vật và triển lãm.
+  static void ensureEditable(const std::optional<ContentState> &state,
+                             long editorId, const char *notFoundMessage);
+
   // FR17, FR19, FR20 – BTV lưu tóm tắt và bài giới thiệu; trả chi tiết hiện
   // vật dạng BTV.
   static drogon::Task<Artifact> saveArtifactDescription(

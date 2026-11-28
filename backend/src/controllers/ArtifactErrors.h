@@ -18,7 +18,7 @@ inline drogon::HttpResponsePtr artifactErrorResponse(const ArtifactError &e) {
       : e.code == "FORBIDDEN" || e.code == "NOT_OWNER" ? drogon::k403Forbidden
       : e.code == "ZONE_FULL" || e.code == "ARTIFACT_NOT_DRAFT" ||
               e.code == "ZONE_HAS_ARTIFACTS" || e.code == "CONTENT_LOCKED" ||
-              e.code == "INVALID_STATE"
+              e.code == "INVALID_STATE" || e.code == "NOT_DRAFT"
           ? drogon::k409Conflict
           : drogon::k400BadRequest;
   return makeError(status, e.code, e.what());
