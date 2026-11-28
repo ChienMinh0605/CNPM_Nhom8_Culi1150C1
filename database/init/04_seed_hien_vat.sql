@@ -1183,7 +1183,7 @@ Bản gốc thuộc **Bảo tàng Lịch sử quốc gia** (Hà Nội), trưng b
 UPDATE zones SET next_seq = 7 WHERE code = 'RB';
 
 -- ===== VN – Vững nền =====
-UPDATE zones SET description = 'Khu Vững nền kể chặng đường gần bốn thế kỷ, từ khi Đại Việt giành lại độc lập năm 1428 đến khi vương triều Tây Sơn kết thúc năm 1802. Sau mười năm kháng chiến (1418–1428) bắt đầu từ vùng núi Lam Sơn (Thanh Hóa), nghĩa quân của Lê Lợi đánh bại quân Minh. Lê Lợi lên ngôi, tức vua Lê Thái Tổ, mở ra triều Lê. Mùa xuân năm 1428, Nguyễn Trãi thay lời nhà vua viết Bình Ngô đại cáo, tuyên bố chấm dứt chiến tranh và khẳng định nền độc lập dựa trên tư tưởng nhân nghĩa, yên dân.
+UPDATE zones SET description = 'Khu Vững nền kể chặng đường gần bốn thế kỷ, từ khi nhà Hồ thất bại trước quân Minh năm 1407 đến khi vương triều Tây Sơn kết thúc năm 1802. Trong hai mươi năm thuộc Minh, nhiều cuộc khởi nghĩa đã nổ ra, trong đó có các cuộc khởi nghĩa của nhà Hậu Trần. Sau mười năm kháng chiến (1418–1428) bắt đầu từ vùng núi Lam Sơn (Thanh Hóa), nghĩa quân của Lê Lợi đánh bại quân Minh. Lê Lợi lên ngôi, tức vua Lê Thái Tổ, mở ra triều Lê. Mùa xuân năm 1428, Nguyễn Trãi thay lời nhà vua viết Bình Ngô đại cáo, tuyên bố chấm dứt chiến tranh và khẳng định nền độc lập dựa trên tư tưởng nhân nghĩa, yên dân.
 
 Thời Lê sơ, nhất là dưới triều Lê Thánh Tông, nhà nước quân chủ được tổ chức chặt chẽ. Khoa cử Nho học phát triển mạnh; năm 1484 nhà vua cho dựng những tấm bia tiến sĩ đầu tiên ở Văn Miếu. Bộ Quốc triều hình luật, quen gọi là luật Hồng Đức, được biên soạn và hoàn chỉnh dưới triều ông, có nhiều điều khoản tiến bộ bảo vệ phụ nữ, trẻ em và người yếu thế. Gốm hoa lam Chu Đậu theo thuyền buôn tới nhiều nước.
 

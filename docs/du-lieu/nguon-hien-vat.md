@@ -413,7 +413,7 @@ Nguồn:
 
 ## RB – Rồng bay (938 – 1407)
 
-> Cần xem lại: Khoảng trống 1407–1427 (thuộc Minh và khởi nghĩa Lam Sơn) đang nằm giữa khu RB (đến 1407) và khu VN (từ 1428). Đề xuất: không đổi period_range của RB; thay vào đó để khu VN mở đầu bằng một 'phòng dẫn' về 1407–1427 (ách đô hộ nhà Minh, các cuộc khởi nghĩa của nhà Hậu Trần, khởi nghĩa Lam Sơn 1418–1427) và đổi period_range của VN thành '1407 – 1802' hoặc ghi chú 'kể cả giai đoạn 1407–1427'. Lý do: khởi nghĩa Lam Sơn là tiền đề trực tiếp của nhà Lê sơ, các hiện vật liên quan (bia Vĩnh Lăng, Lam Kinh) đã thuộc khu VN, còn khu RB kết thúc tự nhiên ở thất bại của nhà Hồ. Phương án khác: kéo RB tới 1427 để cả cuộc kháng chiến chống Minh nằm trong khu 'chống ngoại xâm', nhưng khi đó RB sẽ thiếu hiện vật cho giai đoạn này. Chưa sửa period_range, chờ nhóm quyết. Ngoài ra, các nguồn lệch nhau về năm quân Minh sang: bài Bảo tàng Lịch sử quốc gia về Lê Thái Tổ ghi 1405, kết quả tìm kiếm từ các nguồn khác ghi 1406; phần mô tả chỉ dùng mốc 1407 (nhà Hồ thất bại) vì các nguồn thống nhất. Về năm Đinh Bộ Lĩnh thống nhất đất nước, có nguồn địa phương ghi cuối năm 967, bài của Bảo tàng Lịch sử quốc gia ghi 968; mô tả chỉ dùng mốc 968 (lên ngôi).
+> Cần xem lại: Khoảng trống 1407–1427 (thuộc Minh và khởi nghĩa Lam Sơn) đang nằm giữa khu RB (đến 1407) và khu VN (từ 1428). Đề xuất: không đổi period_range của RB; thay vào đó để khu VN mở đầu bằng một 'phòng dẫn' về 1407–1427 (ách đô hộ nhà Minh, các cuộc khởi nghĩa của nhà Hậu Trần, khởi nghĩa Lam Sơn 1418–1427) và đổi period_range của VN thành '1407 – 1802' hoặc ghi chú 'kể cả giai đoạn 1407–1427'. Lý do: khởi nghĩa Lam Sơn là tiền đề trực tiếp của nhà Lê sơ, các hiện vật liên quan (bia Vĩnh Lăng, Lam Kinh) đã thuộc khu VN, còn khu RB kết thúc tự nhiên ở thất bại của nhà Hồ. Phương án khác: kéo RB tới 1427 để cả cuộc kháng chiến chống Minh nằm trong khu 'chống ngoại xâm', nhưng khi đó RB sẽ thiếu hiện vật cho giai đoạn này. Nhóm đã chọn ngày 28/11/2026: giữ RB đến 1407, đổi period_range của VN thành 1407 – 1802. Ngoài ra, các nguồn lệch nhau về năm quân Minh sang: bài Bảo tàng Lịch sử quốc gia về Lê Thái Tổ ghi 1405, kết quả tìm kiếm từ các nguồn khác ghi 1406; phần mô tả chỉ dùng mốc 1407 (nhà Hồ thất bại) vì các nguồn thống nhất. Về năm Đinh Bộ Lĩnh thống nhất đất nước, có nguồn địa phương ghi cuối năm 967, bài của Bảo tàng Lịch sử quốc gia ghi 968; mô tả chỉ dùng mốc 968 (lên ngôi).
 
 Nguồn phần giới thiệu khu:
 
@@ -613,9 +613,9 @@ Nguồn lệch nhau: Danh mục dsvh.gov.vn ghi ngày Quyết định 1426/QĐ-T
 | `DCSV-RB-0007-1.jpg` | [Gary Todd, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tran_Dynasty_Bronze_Official_Seal,_1377.jpg) | CC0 |
 | `DCSV-RB-0007-2.jpg` | The imperial government of the Trần Dynasty., Wikimedia Commons (https://commons.wikimedia.org/wiki/File:M%C3%B4n_H%E1%BA%A1_S%E1%BA%A3nh_%E1%BA%A5n_(%E9%96%80%E4%B8%8B%E7%9C%81%E5%8D%B0)_print_-_B%E1%BA%A3o_t%C3%A0ng_l%E1%BB%8Bch_s%E1%BB%AD_Qu%E1%BB%91c_gia.jpg) | Public domain |
 
-## VN – Vững nền (1428 – 1802)
+## VN – Vững nền (1407 – 1802)
 
-> Cần xem lại: Giữ nguyên khung 1428 – 1802. Quân số nhà Thanh năm 1789 các nguồn ghi khác nhau (VietnamPlus ghi 29 vạn, một bài khác ghi 20 vạn) nên không nêu con số. Năm kết thúc nhà Mạc ở Thăng Long: Bảo tàng Lịch sử Quốc gia ghi nhà Mạc 1527–1593; chưa đối chiếu thêm nên bài chỉ ghi chung là không lâu. Mốc sông Gianh làm giới tuyến: Nhân Dân vừa nói sông Gianh là giới tuyến thêm cả thế kỷ sau 1672, vừa nói hơn 150 năm chia cắt (nếu tính từ 1627); bài chỉ ghi hơn một thế kỷ.
+> Cần xem lại: Khung đổi thành 1407 – 1802 (nhóm chọn ngày 28/11/2026) để giai đoạn thuộc Minh và khởi nghĩa Lam Sơn không bị bỏ trống giữa khu RB và VN. Quân số nhà Thanh năm 1789 các nguồn ghi khác nhau (VietnamPlus ghi 29 vạn, một bài khác ghi 20 vạn) nên không nêu con số. Năm kết thúc nhà Mạc ở Thăng Long: Bảo tàng Lịch sử Quốc gia ghi nhà Mạc 1527–1593; chưa đối chiếu thêm nên bài chỉ ghi chung là không lâu. Mốc sông Gianh làm giới tuyến: Nhân Dân vừa nói sông Gianh là giới tuyến thêm cả thế kỷ sau 1672, vừa nói hơn 150 năm chia cắt (nếu tính từ 1627); bài chỉ ghi hơn một thế kỷ.
 
 Nguồn phần giới thiệu khu:
 

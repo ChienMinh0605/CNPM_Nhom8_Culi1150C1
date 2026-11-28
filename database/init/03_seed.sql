@@ -25,7 +25,7 @@ INSERT INTO zones (code, name, period_range, description, sort_order) VALUES
    'Hơn một nghìn năm Bắc thuộc: văn hóa bản địa vẫn giữ được bản sắc khi tiếp thu kỹ thuật và tư tưởng mới, cùng các cuộc khởi nghĩa giành độc lập.', 2),
   ('RB', 'Rồng bay',    'Ngô – Đinh – Tiền Lê – Lý – Trần – Hồ (938 – 1407)',
    'Từ chiến thắng Bạch Đằng tới các triều đại độc lập đầu tiên, thời dời đô về Thăng Long và ba lần đánh thắng quân Nguyên Mông.', 3),
-  ('VN', 'Vững nền',    'Lê sơ – Mạc – Lê trung hưng – Tây Sơn (1428 – 1802)',
+  ('VN', 'Vững nền',    'Thuộc Minh – Lê sơ – Mạc – Lê trung hưng – Tây Sơn (1407 – 1802)',
    'Nhà nước phong kiến hoàn thiện với luật Hồng Đức, gốm sứ và nghệ thuật phát triển, rồi phong trào Tây Sơn thống nhất đất nước.', 4),
   ('HT', 'Hoàng triều', 'Nhà Nguyễn (1802 – 1945)',
    'Triều đại phong kiến cuối cùng: kinh đô Huế, cổ vật cung đình và những đổi thay của đất nước trong thời cận đại.', 5);
