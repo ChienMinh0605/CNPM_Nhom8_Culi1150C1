@@ -15,14 +15,21 @@ add_library(dcsv_core
   src/utils/ContentRules.cc
   src/utils/DateTime.cc
   src/utils/Jwt.cc
+  src/utils/Mail.cc
   src/utils/MediaRules.cc
   src/utils/Password.cc
+  src/utils/QrPng.cc
   src/utils/VnpaySignature.cc
 )
 target_include_directories(dcsv_core PUBLIC src)
 # OpenSSL: HMAC ký VNPay và JWT. crypt (libxcrypt của hệ điều hành): bcrypt.
 find_package(OpenSSL REQUIRED)
-target_link_libraries(dcsv_core PRIVATE OpenSSL::Crypto crypt)
+# libqrencode + zlib: ảnh PNG mã QR gửi trong email vé (FR40).
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(QRENCODE REQUIRED IMPORTED_TARGET libqrencode)
+find_package(ZLIB REQUIRED)
+target_link_libraries(dcsv_core PRIVATE OpenSSL::Crypto crypt PkgConfig::QRENCODE
+  ZLIB::ZLIB)
 
 # ---- dcsv_models: lớp Model (thực thể theo Hình 10 và DTO), chỉ cần jsoncpp ----
 # Drogon tự tìm jsoncpp; tìm thêm lần nữa thì jsoncpp báo trùng target, nên
@@ -49,7 +56,9 @@ if(BUILD_SERVER)
     src/jobs/*.cc
   )
   add_executable(dcsv_server ${SERVER_SOURCES})
-  target_link_libraries(dcsv_server PRIVATE dcsv_models Drogon::Drogon)
+  # libcurl: gửi email qua SMTP (integrations/Mailer).
+  find_package(CURL REQUIRED)
+  target_link_libraries(dcsv_server PRIVATE dcsv_models Drogon::Drogon CURL::libcurl)
 endif()
 
 # ---- Unit test ----

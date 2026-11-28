@@ -70,10 +70,10 @@ làm theo cùng mẫu.
 | E03 Biên tập, duyệt | `ContentController`, `ExhibitionController` | `ContentService`, `ExhibitionService` | `ExhibitionRepository` |
 | E04 Cổng công khai | `PortalController` | dùng lại service của E02, E03 | – |
 | E05 Bán vé, soát vé | `TicketTypeController`, `TimeSlotController`, `TicketOrderController`, `CheckInController` | `TicketOrderService`, `CheckInService` | `TicketOrderRepository`, `TimeSlotRepository`, `TicketTypeRepository` |
-| E06 Báo cáo | `ReportController` | `ReportService` | dùng `TicketOrderRepository` |
+| E06 Báo cáo | `ReportController` | (gọi thẳng repository) | `ReportRepository` |
 
-Ngoài ra: `integrations/PaymentGateway` → `VnpayGateway`, `integrations/EmailSender` → `BrevoEmailSender`,
-`jobs/ExpiredOrderJob` (FR41), `utils/QrCodeGenerator`.
+Ngoài ra: `integrations/PaymentGateway` → `VnpayGateway`, `integrations/Mailer` (SMTP: Mailpit khi phát triển, Brevo khi triển khai),
+`jobs/ExpiredOrderJob` (FR41), `utils/QrPng` (ảnh QR trong email vé).
 
 Tên lớp ở trên là dự kiến, có thể đổi khi thiết kế chi tiết; khi đổi nhớ cập nhật Hình 11.
 

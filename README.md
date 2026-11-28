@@ -79,7 +79,7 @@ cd CNPM_Nhom8_Culi1150C1
 cp .env.example .env
 ```
 
-Mở `.env` và đổi `POSTGRES_PASSWORD`, `JWT_SECRET`. Các khóa VNPay, Cloudinary, Brevo để trống cho tới khi làm tới phần đó.
+Mở `.env` và đổi `POSTGRES_PASSWORD`, `JWT_SECRET`. Các khóa VNPay, Cloudinary, SMTP để trống cho tới khi làm tới phần đó.
 
 ### 2. Chạy CSDL và backend
 
@@ -98,6 +98,8 @@ curl http://localhost:8080/api/health/db
 ```
 
 Kết quả mong đợi lần lượt là `{"service":"dcsv-backend","status":"ok"}` và `{"database":"ok"}`.
+
+Email backend gửi (quên mật khẩu, email vé) không ra ngoài mà vào Mailpit, xem ở http://localhost:8025.
 
 ### 3. Chạy frontend
 
