@@ -13,12 +13,13 @@ import 'settings_section.dart';
 const maxSummaryChars = 200;
 const maxDescriptionChars = 20000;
 
-/// Đoạn đường dẫn trang quản trị của từng loại nội dung. Giai đoạn 4 thêm
-/// triển lãm vào đây.
-const _routeSegments = {'artifact': 'hien-vat'};
+/// Đoạn đường dẫn trang quản trị của từng loại nội dung.
+const _routeSegments = {'artifact': 'hien-vat', 'exhibition': 'trien-lam'};
 
-String editorPath(Item item) =>
-    '/quan-tri/${_routeSegments[item['type']]}/${item['id']}/bien-tap';
+/// Bài hiện vật soạn ở trang con của hồ sơ; triển lãm có trang riêng.
+String editorPath(Item item) => item['type'] == 'exhibition'
+    ? '/quan-tri/trien-lam/${item['id']}'
+    : '/quan-tri/hien-vat/${item['id']}/bien-tap';
 
 String reviewPath(Item item) =>
     '/quan-tri/duyet/${_routeSegments[item['type']]}/${item['id']}';

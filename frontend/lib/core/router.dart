@@ -7,6 +7,8 @@ import '../features/admin/artifact_page.dart';
 import '../features/admin/artifacts_page.dart';
 import '../features/admin/content_editor_page.dart';
 import '../features/admin/content_pages.dart';
+import '../features/admin/exhibition_editor_page.dart';
+import '../features/admin/exhibitions_page.dart';
 import '../features/admin/ticket_settings_page.dart';
 import '../features/admin/zones_page.dart';
 import '../features/auth/login_page.dart';
@@ -31,6 +33,11 @@ const pageRoles = <String, Set<String>>{
   '/quan-tri/noi-dung': {'EDITOR'},
   '/quan-tri/duyet': {'MANAGER'},
   '/quan-tri/duyet/hien-vat/:id': {'MANAGER'},
+  '/quan-tri/trien-lam': {'MANAGER', 'EDITOR'},
+  '/quan-tri/trien-lam/moi': {'EDITOR'},
+  // Quản lý xem triển lãm qua trang duyệt bên dưới, không vào trang soạn.
+  '/quan-tri/trien-lam/:id': {'EDITOR'},
+  '/quan-tri/duyet/trien-lam/:id': {'MANAGER'},
   '/quan-tri/khu-trung-bay': {'CURATOR'},
   '/quan-tri/ve': {'MANAGER'},
   '/quan-tri/tai-khoan': {'ADMIN'},
@@ -149,6 +156,31 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/quan-tri/duyet/hien-vat/:id',
       builder: (context, state) => ReviewPage(
+        key: ValueKey(state.uri.path),
+        id: int.tryParse(state.pathParameters['id']!) ?? 0,
+      ),
+    ),
+    GoRoute(
+      path: '/quan-tri/duyet/trien-lam/:id',
+      builder: (context, state) => ReviewPage(
+        key: ValueKey(state.uri.path),
+        type: 'exhibition',
+        id: int.tryParse(state.pathParameters['id']!) ?? 0,
+      ),
+    ),
+    GoRoute(
+      path: '/quan-tri/trien-lam',
+      builder: (context, state) => const ExhibitionsPage(),
+    ),
+    // Phải đứng trước '/quan-tri/trien-lam/:id' để "moi" không bị coi là id.
+    GoRoute(
+      path: '/quan-tri/trien-lam/moi',
+      builder: (context, state) =>
+          ExhibitionEditorPage(key: ValueKey(state.uri.path)),
+    ),
+    GoRoute(
+      path: '/quan-tri/trien-lam/:id',
+      builder: (context, state) => ExhibitionEditorPage(
         key: ValueKey(state.uri.path),
         id: int.tryParse(state.pathParameters['id']!) ?? 0,
       ),

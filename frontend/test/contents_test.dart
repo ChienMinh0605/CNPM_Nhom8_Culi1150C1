@@ -490,7 +490,7 @@ void main() {
     expect(sent.last.url.toString(), '/api/v1/contents/mine');
     expect(find.text('KN-0001 · Trống đồng'), findsOneWidget);
     expect(find.text('Bị từ chối: Thiếu nguồn ảnh'), findsOneWidget);
-    expect(find.text('Cập nhật 05/03/2026'), findsOneWidget);
+    expect(find.text('Hiện vật · Cập nhật 05/03/2026'), findsOneWidget);
     expect(find.text('Chọn hiện vật để viết'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Chờ duyệt'));
@@ -579,7 +579,7 @@ void main() {
         ),
       );
       expect(find.text('KN-0001 · Trống đồng'), findsOneWidget);
-      expect(find.text('Lan · Gửi ngày 06/03/2026'), findsOneWidget);
+      expect(find.text('Hiện vật · Lan · Gửi ngày 06/03/2026'), findsOneWidget);
     });
   });
 
