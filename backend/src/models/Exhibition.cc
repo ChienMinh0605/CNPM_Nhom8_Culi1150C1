@@ -48,6 +48,7 @@ Json::Value Exhibition::toPublicJson() const {
   json["phase"] = phase;
   json["hasCover"] = hasCover;
   json["artifactCount"] = static_cast<Json::Int64>(artifactCount);
+  json["artifactCoverMediaId"] = optionalId(artifactCoverMediaId);
   return json;
 }
 

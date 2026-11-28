@@ -205,8 +205,9 @@ trả 404 `NOT_FOUND`, kể cả khi biết đường dẫn (NFR04). Không bao 
 - `GET /public/artifacts`: `q` tìm trong tên và tóm tắt (FR31), không phân biệt hoa thường và dấu;
   `zoneId` 0 hoặc bỏ trống là mọi khu. `pageSize` mặc định 20, tối đa 100. Sắp theo khu rồi theo
   mã. Trả `{ items: [Hiện vật (thẻ)], total }`.
-- Triển lãm (thẻ): `{ id, title, summary, startDate, endDate, phase, hasCover, artifactCount }`;
-  `phase` như ở E03. `?phase=` là `CURRENT`, `UPCOMING`, `PAST` hoặc bỏ trống (mọi triển lãm),
+- Triển lãm (thẻ): `{ id, title, summary, startDate, endDate, phase, hasCover, artifactCount,
+  artifactCoverMediaId }`; `phase` như ở E03; `artifactCoverMediaId` là ảnh đại diện Công khai của
+  hiện vật đầu tiên (null nếu không có), giao diện dùng khi chưa có ảnh bìa. `?phase=` là `CURRENT`, `UPCOMING`, `PAST` hoặc bỏ trống (mọi triển lãm),
   khác: 400. Sắp theo ngày bắt đầu. Trả `{ items, total }`.
 - Triển lãm (chi tiết): thẻ thêm `description, publishedAt, items: [{ artifactId, caption, code,
   name, zoneName, dating, coverMediaId }]`; `items` theo thứ tự trưng bày và chỉ gồm hiện vật Đã

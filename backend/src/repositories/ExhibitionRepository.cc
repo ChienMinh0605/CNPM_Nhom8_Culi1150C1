@@ -25,7 +25,11 @@ std::string columns(bool publicView) {
          "(SELECT count(*) FROM exhibition_items i JOIN artifacts a "
          "ON a.id = i.artifact_id WHERE i.exhibition_id = x.id" +
          (publicView ? PUBLISHED_ONLY : "") +
-         ") AS artifact_count, x.editor_id, e.full_name AS editor_name, " +
+         ") AS artifact_count, (SELECT m.id FROM exhibition_items i "
+         "JOIN artifacts a ON a.id = i.artifact_id JOIN media_assets m "
+         "ON m.artifact_id = a.id AND m.is_cover AND m.visibility = 'PUBLIC' "
+         "WHERE i.exhibition_id = x.id AND a.status = 'PUBLISHED' "
+         "ORDER BY i.sort_order LIMIT 1) AS artifact_cover_id, x.editor_id, e.full_name AS editor_name, " +
          vnTime("x.updated_at") + " AS updated_at";
 }
 
@@ -48,6 +52,9 @@ Exhibition summaryFrom(const drogon::orm::Row &row) {
   exhibition.status = row["status"].as<std::string>();
   exhibition.hasCover = row["has_cover"].as<bool>();
   exhibition.artifactCount = row["artifact_count"].as<long>();
+  if (!row["artifact_cover_id"].isNull()) {
+    exhibition.artifactCoverMediaId = row["artifact_cover_id"].as<long>();
+  }
   exhibition.editorId = row["editor_id"].as<long>();
   exhibition.editorName = row["editor_name"].as<std::string>();
   exhibition.updatedAt = row["updated_at"].as<std::string>();

@@ -43,6 +43,9 @@ struct Exhibition {
   std::string status = "DRAFT";
   bool hasCover = false;
   long artifactCount = 0;
+  // Ảnh đại diện Công khai của hiện vật Đã xuất bản đầu tiên, để giao diện
+  // dùng khi triển lãm chưa có ảnh bìa.
+  std::optional<long> artifactCoverMediaId;
   long editorId = 0;
   std::optional<std::string> editorName;
   std::optional<std::string> rejectReason;
@@ -59,7 +62,7 @@ struct Exhibition {
   // submittedAt, publishedAt, createdAt, items (bỏ artifactCount).
   Json::Value toDetailJson() const;
   // Thẻ công khai: { id, title, summary, startDate, endDate, phase, hasCover,
-  // artifactCount }.
+  // artifactCount, artifactCoverMediaId }.
   Json::Value toPublicJson() const;
   // Chi tiết công khai: thẻ thêm description, publishedAt, items.
   Json::Value toPublicDetailJson() const;

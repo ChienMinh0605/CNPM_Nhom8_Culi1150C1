@@ -134,6 +134,7 @@ TEST(ExhibitionModel, PublicJsonHidesReviewFields) {  // NFR04
                           "submittedAt", "updatedAt", "createdAt"}) {
     EXPECT_FALSE(detail.isMember(key)) << key;
   }
+  EXPECT_TRUE(detail["artifactCoverMediaId"].isNull());
   EXPECT_EQ(detail["items"][0]["caption"].asString(), "Lời dẫn");
   EXPECT_EQ(detail["items"][0]["coverMediaId"].asInt64(), 9);
   EXPECT_FALSE(detail["items"][0].isMember("status"));
