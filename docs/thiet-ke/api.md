@@ -43,6 +43,18 @@ NV = Nhân viên quầy vé, TV = Thành viên.
 | PUT | `/accounts/{id}` | QTV | FR06 |
 | POST | `/accounts/{id}/lock`, `/accounts/{id}/unlock` | QTV | FR06 |
 
+Quên mật khẩu (US02, FR04):
+
+- `POST /auth/forgot-password` body `{ email }`: luôn trả 200 `{ message }` dù email có tài khoản hay
+  không, để không lộ email nào đã đăng ký. Email đúng dạng của tài khoản chưa bị khóa thì gửi thư có
+  liên kết `{FRONTEND_URL}/#/dat-lai-mat-khau?token=...`, hết hạn sau 30 phút, dùng một lần. Email sai
+  dạng: 400 `INVALID_INPUT`.
+- `POST /auth/reset-password` body `{ token, password }`: mật khẩu theo NFR02 (sai: 400
+  `INVALID_INPUT`); token không có, đã dùng hoặc hết hạn: 400 `INVALID_TOKEN`. Đặt mật khẩu mới, mọi
+  phiên đăng nhập cũ hết hiệu lực và mọi liên kết đặt lại khác của tài khoản bị hủy. Trả 200
+  `{ message }`.
+- Thư gửi qua SMTP (`SMTP_URL`); khi phát triển là Mailpit, xem thư ở `http://localhost:8025`.
+
 ### E02 – Hiện vật và tài nguyên số
 
 Nhân viên ở đây là QL, CV, BTV (bộ lọc `ContentStaff`); vai trò khác nhận 403. BTV không thấy
@@ -236,8 +248,23 @@ trả 404 `NOT_FOUND`, kể cả khi biết đường dẫn (NFR04). Không bao 
 | GET | `/payment/ipn` | máy chủ VNPay | FR40, NFR06 |
 | POST | `/check-in` | NV | FR43–FR45 |
 
+- `GET /orders/mine` (FR42): đơn của Thành viên đang đăng nhập, ngày tham quan mới nhất trước:
+  `{ items: [{ code, status, visitDate, startTime, endTime, totalAmount, checkedInAt, createdAt,
+  expiresAt, items: [{ name, quantity, unitPrice }] }], total }`. `code` cũng là nội dung mã QR;
+  giao diện chỉ hiện QR khi `status` là `PAID` hoặc `USED`. `expiresAt` (hạn giữ chỗ) chỉ có ý nghĩa
+  khi `PENDING`. Thời điểm theo giờ Việt Nam dạng `2026-11-21T09:05:00+07:00`.
+- Thanh toán thành công (IPN chuyển đơn sang `PAID`) thì gửi email vé cho Thành viên, kèm ảnh mã QR
+  (FR40). Gửi ở nền; gửi lỗi chỉ ghi log, không đổi kết quả IPN.
+
 ### E06 – Báo cáo
 
 | Phương thức | Đường dẫn | Ai gọi | FR |
 |---|---|---|---|
 | GET | `/reports/revenue?from=&to=` | QL | FR46 |
+
+- `from`, `to` dạng `YYYY-MM-DD`, `from` ≤ `to`, tối đa 366 ngày; sai: 400 `INVALID_INPUT`.
+- Trả `{ from, to, revenue, ticketsSold, visitors, byTicketType: [{ name, revenue, ticketsSold,
+  visitors }], byDay: [{ date, revenue, ticketsSold, visitors }] }`. Doanh thu và vé bán tính theo
+  ngày thanh toán của đơn `PAID` hoặc `USED`, theo giá lúc mua (NFR08); khách vào cổng tính theo
+  ngày soát của đơn `USED`, cộng số lượng các dòng vé. Ngày theo giờ Việt Nam. `byDay` có đủ mọi
+  ngày trong khoảng (ngày không có số liệu là 0). Không có thông tin cá nhân hay mã đơn.
