@@ -355,7 +355,7 @@ class _ExhibitionEditorPageState extends State<ExhibitionEditorPage> {
                   Text(errorText(snapshot.error!)),
                   const SizedBox(height: 16),
                   OutlinedButton(
-                    onPressed: () => setState(() => _loading = _load()),
+                    onPressed: () => setState(() { _loading = _load(); }),
                     child: const Text('Thử lại'),
                   ),
                 ],
@@ -866,7 +866,7 @@ class _ArtifactPickerState extends State<_ArtifactPicker> {
     ).toString(),
   );
 
-  void _search() => setState(() => _result = _load());
+  void _search() => setState(() { _result = _load(); });
 
   @override
   void dispose() {

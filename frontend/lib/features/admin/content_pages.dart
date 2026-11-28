@@ -295,7 +295,7 @@ class _ReviewPageState extends State<ReviewPage> {
                   const SizedBox(height: 16),
                   OutlinedButton(
                     onPressed: () =>
-                        setState(() => _content = _api.getJson(_path)),
+                        setState(() { _content = _api.getJson(_path); }),
                     child: const Text('Thử lại'),
                   ),
                 ],

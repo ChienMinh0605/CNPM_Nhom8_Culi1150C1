@@ -31,7 +31,7 @@ class _ArtifactDetailPageState extends State<ArtifactDetailPage> {
     return PortalShell(
       body: Loaded(
         future: _artifact,
-        onRetry: () => setState(() => _artifact = _load()),
+        onRetry: () => setState(() { _artifact = _load(); }),
         notFound: const NotFoundMessage(
           'Không tìm thấy hiện vật hoặc hiện vật chưa được công bố',
         ),

@@ -303,7 +303,7 @@ class _ArtifactPageState extends State<ArtifactPage> {
                   Text(errorText(snapshot.error!)),
                   const SizedBox(height: 16),
                   OutlinedButton(
-                    onPressed: () => setState(() => _loading = _load()),
+                    onPressed: () => setState(() { _loading = _load(); }),
                     child: const Text('Thử lại'),
                   ),
                 ],

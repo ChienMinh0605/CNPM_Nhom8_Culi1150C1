@@ -28,7 +28,7 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
     return PortalShell(
       body: Loaded(
         future: _info,
-        onRetry: () => setState(() => _info = _load()),
+        onRetry: () => setState(() { _info = _load(); }),
         builder: (info) => _content(context, info),
       ),
     );

@@ -41,7 +41,7 @@ class _PublicZonesPageState extends State<PublicZonesPage> {
           sectionTitle(context, 'Khu trưng bày'),
           Loaded(
             future: _zones,
-            onRetry: () => setState(() => _zones = _load()),
+            onRetry: () => setState(() { _zones = _load(); }),
             builder: (json) => CardGrid(
               minWidth: 260,
               children: [
@@ -80,7 +80,7 @@ class _PublicZonePageState extends State<PublicZonePage> {
     return PortalShell(
       body: Loaded(
         future: _zones,
-        onRetry: () => setState(() => _zones = _load()),
+        onRetry: () => setState(() { _zones = _load(); }),
         builder: (json) {
           final zone = (json['items'] as List)
               .cast<Map<String, dynamic>>()

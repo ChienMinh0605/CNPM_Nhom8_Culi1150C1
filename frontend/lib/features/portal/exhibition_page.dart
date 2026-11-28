@@ -29,7 +29,7 @@ class _ExhibitionPageState extends State<ExhibitionPage> {
     return PortalShell(
       body: Loaded(
         future: _exhibition,
-        onRetry: () => setState(() => _exhibition = _load()),
+        onRetry: () => setState(() { _exhibition = _load(); }),
         notFound: const NotFoundMessage(
           'Không tìm thấy triển lãm hoặc triển lãm chưa được công bố',
         ),

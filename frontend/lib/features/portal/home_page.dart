@@ -30,7 +30,7 @@ class _HomePageState extends State<HomePage> {
     return PortalShell(
       body: Loaded(
         future: _home,
-        onRetry: () => setState(() => _home = _load()),
+        onRetry: () => setState(() { _home = _load(); }),
         builder: (home) {
           List<Map<String, dynamic>> list(String key) =>
               (home[key] as List? ?? const []).cast();

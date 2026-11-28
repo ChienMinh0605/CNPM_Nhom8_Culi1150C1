@@ -45,7 +45,7 @@ class _ExhibitionsPageState extends State<ExhibitionsPage> {
     return PortalShell(
       body: Loaded(
         future: _exhibitions,
-        onRetry: () => setState(() => _exhibitions = _load()),
+        onRetry: () => setState(() { _exhibitions = _load(); }),
         builder: (json) {
           final all = (json['items'] as List).cast<Map<String, dynamic>>();
           return Column(
