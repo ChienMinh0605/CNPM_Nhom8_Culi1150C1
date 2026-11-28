@@ -95,7 +95,18 @@ class _PaymentResultPageState extends State<PaymentResultPage> {
           color: const Color(0xFF1B6E3C),
           title: 'Thanh toán thành công',
           message: 'Xuất trình mã QR này ở cổng vào. Một mã dùng cho cả đoàn.',
-          action: _homeButton(context),
+          action: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              FilledButton(
+                onPressed: () => context.go('/ve-cua-toi'),
+                child: const Text('Xem vé của tôi'),
+              ),
+              _homeButton(context),
+            ],
+          ),
           children: [
             Center(
               child: QrImageView(
@@ -111,7 +122,7 @@ class _PaymentResultPageState extends State<PaymentResultPage> {
               ),
             ),
             const Divider(height: 32),
-            _OrderDetails(order: order),
+            OrderDetails(order: order),
           ],
         );
       case 'PENDING' when order['responseCode'] == '00':
@@ -126,7 +137,7 @@ class _PaymentResultPageState extends State<PaymentResultPage> {
             onPressed: _reload,
             child: const Text('Kiểm tra lại'),
           ),
-          children: [_OrderDetails(order: order)],
+          children: [OrderDetails(order: order)],
         );
       case 'PENDING':
         return _Outcome(
@@ -202,8 +213,8 @@ class _Outcome extends StatelessWidget {
 }
 
 /// Ngày, khung giờ, các dòng vé và tổng tiền của đơn.
-class _OrderDetails extends StatelessWidget {
-  const _OrderDetails({required this.order});
+class OrderDetails extends StatelessWidget {
+  const OrderDetails({super.key, required this.order});
 
   final Map<String, dynamic> order;
 
@@ -234,7 +245,8 @@ class _OrderDetails extends StatelessWidget {
         for (final item
             in (order['items'] as List).cast<Map<String, dynamic>>())
           line(
-            '${item['quantity']} × ${item['name']}',
+            '${item['quantity']} × ${item['name']} '
+            '(${formatVnd(item['unitPrice'] as int)})',
             formatVnd((item['quantity'] as int) * (item['unitPrice'] as int)),
           ),
         line(

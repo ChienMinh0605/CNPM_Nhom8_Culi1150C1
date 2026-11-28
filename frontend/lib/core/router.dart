@@ -9,12 +9,16 @@ import '../features/admin/content_editor_page.dart';
 import '../features/admin/content_pages.dart';
 import '../features/admin/exhibition_editor_page.dart';
 import '../features/admin/exhibitions_page.dart';
+import '../features/admin/reports_page.dart';
 import '../features/admin/ticket_settings_page.dart';
 import '../features/admin/zones_page.dart';
+import '../features/auth/forgot_password_page.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/register_page.dart';
+import '../features/auth/reset_password_page.dart';
 import '../features/checkin/check_in_page.dart';
 import '../features/portal/home_page.dart';
+import '../features/portal/my_tickets_page.dart';
 import '../features/portal/payment_result_page.dart';
 import '../features/portal/portal_routes.dart';
 import '../features/portal/ticket_purchase_page.dart';
@@ -41,7 +45,9 @@ const pageRoles = <String, Set<String>>{
   '/quan-tri/khu-trung-bay': {'CURATOR'},
   '/quan-tri/ve': {'MANAGER'},
   '/quan-tri/tai-khoan': {'ADMIN'},
+  '/quan-tri/bao-cao': {'MANAGER'},
   '/soat-ve': {'TICKET_STAFF'},
+  '/ve-cua-toi': {'MEMBER'},
 };
 
 /// Trang phải chuyển tới khi người có vai trò [role] (null: chưa đăng nhập)
@@ -116,6 +122,21 @@ final GoRouter appRouter = GoRouter(
       path: '/dang-ky',
       builder: (context, state) =>
           RegisterPage(next: state.uri.queryParameters['tiep']),
+    ),
+    // Quên và đặt lại mật khẩu mở cho cả người đang đăng nhập: liên kết trong
+    // email có thể được mở ở máy đang đăng nhập tài khoản khác.
+    GoRoute(
+      path: '/quen-mat-khau',
+      builder: (context, state) => const ForgotPasswordPage(),
+    ),
+    GoRoute(
+      path: '/dat-lai-mat-khau',
+      builder: (context, state) =>
+          ResetPasswordPage(token: state.uri.queryParameters['token']),
+    ),
+    GoRoute(
+      path: '/ve-cua-toi',
+      builder: (context, state) => const MyTicketsPage(),
     ),
     GoRoute(
       path: '/quan-tri',
@@ -192,6 +213,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/quan-tri/ve',
       builder: (context, state) => const TicketSettingsPage(),
+    ),
+    GoRoute(
+      path: '/quan-tri/bao-cao',
+      builder: (context, state) => const ReportsPage(),
     ),
     GoRoute(
       path: '/quan-tri/tai-khoan',

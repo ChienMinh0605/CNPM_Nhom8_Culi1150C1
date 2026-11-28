@@ -81,9 +81,8 @@ class _LoginPageState extends State<LoginPage> {
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
-              // shortcut: chưa có US02 (quên mật khẩu), làm ở Sprint 2.
-              onPressed: null,
-              child: const Text('Quên mật khẩu? (sắp có)'),
+              onPressed: () => context.go('/quen-mat-khau'),
+              child: const Text('Quên mật khẩu?'),
             ),
           ),
           if (_error != null) ...[

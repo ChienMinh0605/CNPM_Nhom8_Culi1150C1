@@ -10,10 +10,13 @@ import 'session.dart';
 typedef PickedFile = ({String name, Uint8List bytes});
 
 class ApiException implements Exception {
-  ApiException(this.statusCode, this.message);
+  ApiException(this.statusCode, this.message, [this.code]);
 
   final int statusCode;
   final String message;
+
+  /// Mã lỗi máy chủ trả (ví dụ INVALID_TOKEN), null nếu không có.
+  final String? code;
 
   @override
   String toString() => 'ApiException($statusCode): $message';
@@ -103,7 +106,11 @@ class ApiClient {
       final message = error is Map<String, dynamic>
           ? (error['message'] as String? ?? 'Lỗi không xác định')
           : 'Lỗi không xác định';
-      throw ApiException(response.statusCode, message);
+      throw ApiException(
+        response.statusCode,
+        message,
+        error is Map<String, dynamic> ? error['code'] as String? : null,
+      );
     }
     return body;
   }

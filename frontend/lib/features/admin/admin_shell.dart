@@ -47,7 +47,12 @@ final _navItems = <(IconData, String, String?, Set<String>)>[
     '/quan-tri/ve',
     pageRoles['/quan-tri/ve']!,
   ),
-  (Icons.bar_chart_outlined, 'Báo cáo', null, {'MANAGER'}),
+  (
+    Icons.bar_chart_outlined,
+    'Báo cáo',
+    '/quan-tri/bao-cao',
+    pageRoles['/quan-tri/bao-cao']!,
+  ),
   (
     Icons.group_outlined,
     'Tài khoản',

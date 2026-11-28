@@ -112,6 +112,8 @@ class _AccountActions extends StatelessWidget {
       onSelected: (value) {
         if (value == 'logout') {
           logout();
+        } else if (value == 'tickets') {
+          context.go('/ve-cua-toi');
         } else {
           context.go(homeFor(defaultSession.role));
         }
@@ -121,6 +123,8 @@ class _AccountActions extends StatelessWidget {
           enabled: false,
           child: Text('Xin chào, ${account['fullName']}'),
         ),
+        if (defaultSession.role == 'MEMBER')
+          const PopupMenuItem(value: 'tickets', child: Text('Vé của tôi')),
         if (defaultSession.isStaff)
           PopupMenuItem(value: 'work', child: Text(_workLabel())),
         const PopupMenuItem(value: 'logout', child: Text('Đăng xuất')),
@@ -183,6 +187,12 @@ class _MenuDrawer extends StatelessWidget {
                 ),
               ] else ...[
                 ListTile(title: Text('Xin chào, ${account['fullName']}')),
+                if (defaultSession.role == 'MEMBER')
+                  ListTile(
+                    leading: const Icon(Icons.qr_code_2),
+                    title: const Text('Vé của tôi'),
+                    onTap: () => open('/ve-cua-toi'),
+                  ),
                 if (defaultSession.isStaff)
                   ListTile(
                     leading: const Icon(Icons.dashboard_outlined),
