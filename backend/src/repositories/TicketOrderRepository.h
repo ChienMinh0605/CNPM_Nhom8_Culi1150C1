@@ -5,6 +5,7 @@
 
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "models/TicketOrder.h"
@@ -51,6 +52,14 @@ class TicketOrderRepository {
   // nullopt nếu không có đơn này.
   static drogon::Task<std::optional<TicketOrder>> findByCode(
       drogon::orm::DbClientPtr db, std::string code);
+
+  // Đơn của Thành viên memberId, ngày tham quan mới nhất trước (FR42).
+  static drogon::Task<std::vector<TicketOrder>> findByMember(
+      drogon::orm::DbClientPtr db, long memberId);
+
+  // { email, họ tên } của Thành viên đặt đơn code, để gửi email vé (FR40).
+  static drogon::Task<std::optional<std::pair<std::string, std::string>>>
+  findMemberContact(drogon::orm::DbClientPtr db, std::string code);
 
   // Chuyển đơn sang Đã thanh toán nếu còn Chờ thanh toán và chưa hết giữ chỗ.
   // Trả false nếu không đổi được.

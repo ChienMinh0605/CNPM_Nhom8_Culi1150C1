@@ -7,6 +7,54 @@ namespace {
 // Giờ Việt Nam hiện tại, dùng để biết "hôm nay" và khung giờ nào đã qua.
 const char *VN_NOW = "(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')";
 
+// Thời điểm theo giờ Việt Nam dạng 2026-11-21T09:05:00+07:00.
+std::string vnTimestamp(const std::string &column) {
+  return "to_char(" + column +
+         " AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD\"T\"HH24:MI:SS\"+07:00\"')";
+}
+
+const std::string ORDER_SELECT =
+    "SELECT o.id, o.code, o.status, to_char(o.visit_date, 'YYYY-MM-DD') "
+    "AS visit_date, to_char(s.start_time, 'HH24:MI') AS start_time, "
+    "to_char(s.end_time, 'HH24:MI') AS end_time, o.total_amount, " +
+    vnTimestamp("o.checked_in_at") + " AS checked_in_at, " +
+    vnTimestamp("o.created_at") + " AS created_at, " +
+    vnTimestamp("o.expires_at") +
+    " AS expires_at FROM ticket_orders o "
+    "JOIN time_slots s ON s.id = o.time_slot_id ";
+
+// Đổi các dòng ORDER_SELECT thành đơn, kèm các dòng vé của từng đơn.
+drogon::Task<std::vector<TicketOrder>> ordersFrom(drogon::orm::DbClientPtr db,
+                                                  drogon::orm::Result rows) {
+  std::vector<TicketOrder> orders;
+  for (const auto &row : rows) {
+    TicketOrder order;
+    order.code = row["code"].as<std::string>();
+    order.status = orderStatusFrom(row["status"].as<std::string>());
+    order.visitDate = row["visit_date"].as<std::string>();
+    order.startTime = row["start_time"].as<std::string>();
+    order.endTime = row["end_time"].as<std::string>();
+    order.totalAmount = row["total_amount"].as<int>();
+    if (!row["checked_in_at"].isNull()) {
+      order.checkedInAt = row["checked_in_at"].as<std::string>();
+    }
+    order.createdAt = row["created_at"].as<std::string>();
+    order.expiresAt = row["expires_at"].as<std::string>();
+    const auto items = co_await db->execSqlCoro(
+        "SELECT t.name, i.quantity, i.unit_price FROM order_items i "
+        "JOIN ticket_types t ON t.id = i.ticket_type_id "
+        "WHERE i.order_id = $1 ORDER BY t.id",
+        row["id"].as<long>());
+    for (const auto &itemRow : items) {
+      order.items.push_back({itemRow["name"].as<std::string>(),
+                             itemRow["quantity"].as<int>(),
+                             itemRow["unit_price"].as<int>()});
+    }
+    orders.push_back(std::move(order));
+  }
+  co_return orders;
+}
+
 // Số chỗ đang giữ của khung giờ s trong ngày $1.
 const char *HELD_SEATS =
     "COALESCE((SELECT SUM(i.quantity) FROM ticket_orders o "
@@ -123,38 +171,33 @@ drogon::Task<CreatedOrder> TicketOrderRepository::insert(
 
 drogon::Task<std::optional<TicketOrder>> TicketOrderRepository::findByCode(
     drogon::orm::DbClientPtr db, std::string code) {
+  const auto rows =
+      co_await db->execSqlCoro(ORDER_SELECT + "WHERE o.code = $1", code);
+  auto orders = co_await ordersFrom(db, rows);
+  if (orders.empty()) co_return std::nullopt;
+  co_return orders.front();
+}
+
+drogon::Task<std::vector<TicketOrder>> TicketOrderRepository::findByMember(
+    drogon::orm::DbClientPtr db, long memberId) {
   const auto rows = co_await db->execSqlCoro(
-      "SELECT o.id, o.code, o.status, to_char(o.visit_date, 'YYYY-MM-DD') "
-      "AS visit_date, to_char(s.start_time, 'HH24:MI') AS start_time, "
-      "to_char(s.end_time, 'HH24:MI') AS end_time, o.total_amount, "
-      "to_char(o.checked_in_at AT TIME ZONE 'Asia/Ho_Chi_Minh', "
-      "'YYYY-MM-DD\"T\"HH24:MI:SS\"+07:00\"') AS checked_in_at "
-      "FROM ticket_orders o JOIN time_slots s ON s.id = o.time_slot_id "
-      "WHERE o.code = $1",
+      ORDER_SELECT +
+          "WHERE o.member_id = $1 "
+          "ORDER BY o.visit_date DESC, s.start_time DESC, o.id DESC",
+      memberId);
+  co_return co_await ordersFrom(db, rows);
+}
+
+drogon::Task<std::optional<std::pair<std::string, std::string>>>
+TicketOrderRepository::findMemberContact(drogon::orm::DbClientPtr db,
+                                         std::string code) {
+  const auto rows = co_await db->execSqlCoro(
+      "SELECT a.email, a.full_name FROM ticket_orders o "
+      "JOIN accounts a ON a.id = o.member_id WHERE o.code = $1",
       code);
   if (rows.empty()) co_return std::nullopt;
-  const auto &row = rows[0];
-  TicketOrder order;
-  order.code = row["code"].as<std::string>();
-  order.status = orderStatusFrom(row["status"].as<std::string>());
-  order.visitDate = row["visit_date"].as<std::string>();
-  order.startTime = row["start_time"].as<std::string>();
-  order.endTime = row["end_time"].as<std::string>();
-  order.totalAmount = row["total_amount"].as<int>();
-  if (!row["checked_in_at"].isNull()) {
-    order.checkedInAt = row["checked_in_at"].as<std::string>();
-  }
-  const auto items = co_await db->execSqlCoro(
-      "SELECT t.name, i.quantity, i.unit_price FROM order_items i "
-      "JOIN ticket_types t ON t.id = i.ticket_type_id "
-      "WHERE i.order_id = $1 ORDER BY t.id",
-      row["id"].as<long>());
-  for (const auto &itemRow : items) {
-    order.items.push_back({itemRow["name"].as<std::string>(),
-                           itemRow["quantity"].as<int>(),
-                           itemRow["unit_price"].as<int>()});
-  }
-  co_return order;
+  co_return std::make_pair(rows[0]["email"].as<std::string>(),
+                           rows[0]["full_name"].as<std::string>());
 }
 
 drogon::Task<bool> TicketOrderRepository::markPaid(drogon::orm::DbClientPtr db,

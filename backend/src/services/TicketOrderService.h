@@ -42,6 +42,9 @@ class TicketOrderService {
   // responseCode của VNPay. Không đổi trạng thái đơn, việc đó chỉ IPN làm.
   static drogon::Task<PaymentResult> paymentResult(VnpayParams params);
 
+  // FR42 – Vé của tôi: chỉ đơn của Thành viên memberId.
+  static drogon::Task<MyOrders> myOrders(long memberId);
+
   // Chạy định kỳ: hủy đơn quá 15 phút chưa thanh toán (FR41).
   static drogon::Task<int> cancelExpiredOrders();
 };

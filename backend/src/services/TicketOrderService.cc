@@ -3,8 +3,10 @@
 
 #include <drogon/drogon.h>
 
+#include "integrations/Mailer.h"
 #include "integrations/VnpayGateway.h"
 #include "repositories/TicketOrderRepository.h"
+#include "utils/Env.h"
 
 namespace dcsv {
 
@@ -74,6 +76,20 @@ drogon::Task<CreatedOrder> TicketOrderService::createOrder(
   co_return order;
 }
 
+namespace {
+
+// FR40: email vé kèm ảnh mã QR cho Thành viên đặt đơn.
+drogon::Task<> sendTicketMail(drogon::orm::DbClientPtr db, std::string code) {
+  const auto order = co_await TicketOrderRepository::findByCode(db, code);
+  const auto contact = co_await TicketOrderRepository::findMemberContact(db, code);
+  if (!order || !contact) co_return;
+  Mailer::sendInBackground(
+      ticketMail(*order, contact->first, contact->second,
+                 env("FRONTEND_URL", "http://localhost:5180") + "/#/ve-cua-toi"));
+}
+
+}  // namespace
+
 drogon::Task<IpnReply> TicketOrderService::confirmPayment(VnpayParams params) {
   if (!VnpayGateway::verify(params)) {
     co_return IpnReply{"97", "Invalid signature"};
@@ -107,7 +123,21 @@ drogon::Task<IpnReply> TicketOrderService::confirmPayment(VnpayParams params) {
               << params["vnp_TransactionNo"] << ") nhưng đã hết giữ chỗ";
     co_return IpnReply{"02", "Order already confirmed"};
   }
+  // Chỉ lần IPN chuyển đơn sang Đã thanh toán mới gửi thư, nên VNPay gửi lại
+  // IPN cũng không gửi trùng. Lỗi gửi thư không làm hỏng xác nhận thanh toán.
+  try {
+    co_await sendTicketMail(db, code);
+  } catch (const std::exception &e) {
+    LOG_ERROR << "Không gửi được email vé của đơn " << code << ": " << e.what();
+  }
   co_return IpnReply{"00", "Confirm Success"};
+}
+
+drogon::Task<MyOrders> TicketOrderService::myOrders(long memberId) {
+  MyOrders orders;
+  orders.items = co_await TicketOrderRepository::findByMember(
+      drogon::app().getDbClient(), memberId);
+  co_return orders;
 }
 
 drogon::Task<PaymentResult> TicketOrderService::paymentResult(

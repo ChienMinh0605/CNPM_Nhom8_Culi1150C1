@@ -58,6 +58,12 @@ Task<HttpResponsePtr> TicketOrderController::availability(HttpRequestPtr req) {
   co_return dcsv::modelResponse(result);
 }
 
+Task<HttpResponsePtr> TicketOrderController::mine(HttpRequestPtr req) {
+  const auto orders =
+      co_await TicketOrderService::myOrders(dcsv::currentAccount(req).id);
+  co_return HttpResponse::newHttpJsonResponse(orders.toJson());
+}
+
 Task<HttpResponsePtr> TicketOrderController::create(HttpRequestPtr req) {
   const auto body = req->getJsonObject();
   std::string error;

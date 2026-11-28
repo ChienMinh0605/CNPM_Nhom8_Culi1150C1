@@ -3,7 +3,7 @@
 #include <drogon/HttpController.h>
 #include <drogon/utils/coroutine.h>
 
-// US19 – Mua vé online (FR38–FR40).
+// US19 – Mua vé online (FR38–FR40), US20 – Vé của tôi (FR42).
 class TicketOrderController
     : public drogon::HttpController<TicketOrderController> {
  public:
@@ -16,6 +16,9 @@ class TicketOrderController
                 "/api/v1/public/availability", drogon::Get);
   ADD_METHOD_TO(TicketOrderController::create, "/api/v1/orders", drogon::Post,
                 "dcsv::MemberOnly");
+  // US20 – Vé của tôi (FR42).
+  ADD_METHOD_TO(TicketOrderController::mine, "/api/v1/orders/mine", drogon::Get,
+                "dcsv::MemberOnly");
   // Hai đường dẫn dưới tự kiểm chữ ký VNPay nên không cần đăng nhập.
   ADD_METHOD_TO(TicketOrderController::paymentReturn, "/api/v1/payment/return",
                 drogon::Get);
@@ -26,6 +29,7 @@ class TicketOrderController
   drogon::Task<drogon::HttpResponsePtr> ticketTypes(drogon::HttpRequestPtr req);
   drogon::Task<drogon::HttpResponsePtr> availability(drogon::HttpRequestPtr req);
   drogon::Task<drogon::HttpResponsePtr> create(drogon::HttpRequestPtr req);
+  drogon::Task<drogon::HttpResponsePtr> mine(drogon::HttpRequestPtr req);
   drogon::Task<drogon::HttpResponsePtr> paymentReturn(drogon::HttpRequestPtr req);
   drogon::Task<drogon::HttpResponsePtr> paymentIpn(drogon::HttpRequestPtr req);
 };
