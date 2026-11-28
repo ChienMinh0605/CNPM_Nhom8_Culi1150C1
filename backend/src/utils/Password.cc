@@ -1,5 +1,7 @@
 #include "utils/Password.h"
 
+#include <openssl/sha.h>
+
 #include <crypt.h>
 #include <openssl/crypto.h>
 
@@ -52,6 +54,18 @@ bool isValidPassword(const std::string &password) {
     if (std::isalpha(c) || c >= 0x80) letter = true;
   }
   return letter && digit;
+}
+
+std::string sha256Hex(const std::string &text) {
+  unsigned char digest[SHA256_DIGEST_LENGTH];
+  SHA256(reinterpret_cast<const unsigned char *>(text.data()), text.size(), digest);
+  static const char *HEX = "0123456789abcdef";
+  std::string out;
+  for (const unsigned char byte : digest) {
+    out.push_back(HEX[byte >> 4]);
+    out.push_back(HEX[byte & 0x0F]);
+  }
+  return out;
 }
 
 }  // namespace dcsv

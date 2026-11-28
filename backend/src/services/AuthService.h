@@ -12,7 +12,7 @@ namespace dcsv {
 
 // Lỗi nghiệp vụ của tài khoản. code là mã lỗi trả cho giao diện:
 // INVALID_CREDENTIALS, ACCOUNT_LOCKED, EMAIL_TAKEN, NOT_FOUND,
-// CANNOT_CHANGE_SELF.
+// CANNOT_CHANGE_SELF, INVALID_TOKEN.
 struct AccountError : std::runtime_error {
   AccountError(std::string errorCode, const std::string &message)
       : std::runtime_error(message), code(std::move(errorCode)) {}

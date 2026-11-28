@@ -18,4 +18,8 @@ bool verifyPassword(const std::string &password, const std::string &hash);
 // chặn mật khẩu dài hơn để hai mật khẩu khác nhau không thành một.
 bool isValidPassword(const std::string &password);
 
+// SHA-256 dạng chữ số hệ 16. Lưu mã băm của token đặt lại mật khẩu (FR04)
+// thay cho token để ai đọc được CSDL cũng không dùng được liên kết.
+std::string sha256Hex(const std::string &text);
+
 }  // namespace dcsv
