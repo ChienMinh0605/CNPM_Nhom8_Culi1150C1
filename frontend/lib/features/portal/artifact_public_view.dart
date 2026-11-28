@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Dựng một ảnh từ bản ghi media. Quản trị dùng AuthImage (kèm token), cổng
 /// công khai dùng đường dẫn công khai.
@@ -17,6 +18,15 @@ List<Map<String, dynamic>> publicImages(Map<String, dynamic> artifact) => [
       media as Map<String, dynamic>,
 ];
 
+/// Video YouTube Công khai của hiện vật.
+List<Map<String, dynamic>> publicVideos(Map<String, dynamic> artifact) => [
+  for (final media in (artifact['media'] as List? ?? const []))
+    if (media['type'] == 'VIDEO' &&
+        media['visibility'] == 'PUBLIC' &&
+        '${media['youtubeId'] ?? ''}'.isNotEmpty)
+      media as Map<String, dynamic>,
+];
+
 String _credit(Map<String, dynamic> media) =>
     'Nguồn: ${media['source'] ?? ''} · Giấy phép: ${media['license'] ?? ''}';
 
@@ -27,16 +37,36 @@ class ArtifactPublicView extends StatelessWidget {
     super.key,
     required this.artifact,
     required this.imageBuilder,
+    this.fullImageBuilder,
   });
 
   final Map<String, dynamic> artifact;
   final MediaImageBuilder imageBuilder;
+
+  /// Ảnh khi bấm phóng to; mặc định dùng [imageBuilder].
+  final MediaImageBuilder? fullImageBuilder;
+
+  void _zoom(
+    BuildContext context,
+    List<Map<String, dynamic>> images,
+    int index,
+  ) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => _ImageViewer(
+        images: images,
+        initial: index,
+        imageBuilder: fullImageBuilder ?? imageBuilder,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final images = publicImages(artifact);
+    final videos = publicVideos(artifact);
     final summary = artifact['summary'] as String? ?? '';
     final description = artifact['publicDescription'] as String? ?? '';
     final facts = [
@@ -45,6 +75,7 @@ class ArtifactPublicView extends StatelessWidget {
       ('Niên đại', artifact['dating']),
       ('Chất liệu', artifact['material']),
       ('Kích thước', artifact['dimensions']),
+      ('Nơi phát hiện', artifact['discoveryPlace']),
     ].where((fact) => '${fact.$2 ?? ''}'.isNotEmpty);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,6 +116,8 @@ class ArtifactPublicView extends StatelessWidget {
             source: description,
             images: {for (final media in images) media['id'] as int: media},
             imageBuilder: imageBuilder,
+            onOpenImage: (media) =>
+                _zoom(context, images, images.indexOf(media)),
           ),
         if (images.isNotEmpty) ...[
           const SizedBox(height: 24),
@@ -94,15 +127,22 @@ class ArtifactPublicView extends StatelessWidget {
             spacing: 12,
             runSpacing: 12,
             children: [
-              for (final media in images)
+              for (final (index, media) in images.indexed)
                 SizedBox(
                   width: 200,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: imageBuilder(media, 200, 140),
+                      Tooltip(
+                        message: 'Phóng to',
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => _zoom(context, images, index),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: imageBuilder(media, 200, 140),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 4),
                       if ('${media['title'] ?? ''}'.isNotEmpty)
@@ -119,7 +159,172 @@ class ArtifactPublicView extends StatelessWidget {
             ],
           ),
         ],
+        if (videos.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          Text('Video', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [for (final video in videos) _VideoCard(video)],
+          ),
+        ],
       ],
+    );
+  }
+}
+
+/// Thẻ video YouTube: ảnh thu nhỏ của YouTube, bấm mở video ở tab mới.
+class _VideoCard extends StatelessWidget {
+  const _VideoCard(this.video);
+
+  final Map<String, dynamic> video;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final id = '${video['youtubeId']}';
+    final title = '${video['title'] ?? ''}';
+    final placeholder = Container(
+      width: 240,
+      height: 135,
+      color: theme.colorScheme.primary,
+    );
+    return SizedBox(
+      width: 240,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () =>
+            launchUrl(Uri.https('www.youtube.com', '/watch', {'v': id})),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Image.network(
+                    'https://img.youtube.com/vi/$id/hqdefault.jpg',
+                    width: 240,
+                    height: 135,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stack) => placeholder,
+                  ),
+                  const Icon(
+                    Icons.play_circle_fill,
+                    color: Colors.white,
+                    size: 48,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(title.isEmpty ? 'Video YouTube' : title),
+            Text(
+              _credit(video),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Xem ảnh toàn màn hình: kéo, thu phóng, chuyển ảnh trước/sau, kèm tiêu
+/// đề, nguồn và giấy phép (NFR13).
+class _ImageViewer extends StatefulWidget {
+  const _ImageViewer({
+    required this.images,
+    required this.initial,
+    required this.imageBuilder,
+  });
+
+  final List<Map<String, dynamic>> images;
+  final int initial;
+  final MediaImageBuilder imageBuilder;
+
+  @override
+  State<_ImageViewer> createState() => _ImageViewerState();
+}
+
+class _ImageViewerState extends State<_ImageViewer> {
+  late int _index = widget.initial;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = widget.images[_index];
+    final count = widget.images.length;
+    final title = '${media['title'] ?? ''}';
+    const light = TextStyle(color: Colors.white);
+    return Dialog.fullscreen(
+      backgroundColor: Colors.black,
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const SizedBox(width: 16),
+              Expanded(child: Text('${_index + 1}/$count', style: light)),
+              IconButton(
+                tooltip: 'Đóng',
+                color: Colors.white,
+                icon: const Icon(Icons.close),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ],
+          ),
+          Expanded(
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: 'Ảnh trước',
+                  color: Colors.white,
+                  icon: const Icon(Icons.chevron_left, size: 36),
+                  onPressed: _index > 0 ? () => setState(() => _index--) : null,
+                ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => InteractiveViewer(
+                      key: ValueKey(media['id']),
+                      maxScale: 5,
+                      child: widget.imageBuilder(
+                        media,
+                        constraints.maxWidth,
+                        constraints.maxHeight,
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Ảnh sau',
+                  color: Colors.white,
+                  icon: const Icon(Icons.chevron_right, size: 36),
+                  onPressed: _index < count - 1
+                      ? () => setState(() => _index++)
+                      : null,
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                if (title.isNotEmpty)
+                  Text(title, style: light, textAlign: TextAlign.center),
+                Text(
+                  _credit(media),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -139,6 +344,7 @@ class MarkdownView extends StatelessWidget {
     required this.source,
     required this.images,
     required this.imageBuilder,
+    this.onOpenImage,
   });
 
   final String source;
@@ -147,6 +353,9 @@ class MarkdownView extends StatelessWidget {
   /// hoặc chuyển về Nội bộ sau khi chèn).
   final Map<int, Map<String, dynamic>> images;
   final MediaImageBuilder imageBuilder;
+
+  /// Bấm vào ảnh trong bài; null thì ảnh không bấm được.
+  final void Function(Map<String, dynamic> media)? onOpenImage;
 
   @override
   Widget build(BuildContext context) {
@@ -244,9 +453,12 @@ class MarkdownView extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: imageBuilder(media, width, width * 0.6),
+            InkWell(
+              onTap: onOpenImage == null ? null : () => onOpenImage!(media),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: imageBuilder(media, width, width * 0.6),
+              ),
             ),
             const SizedBox(height: 4),
             if (title.isNotEmpty) Text(title),

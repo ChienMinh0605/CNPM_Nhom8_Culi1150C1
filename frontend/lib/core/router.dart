@@ -14,6 +14,7 @@ import '../features/auth/register_page.dart';
 import '../features/checkin/check_in_page.dart';
 import '../features/portal/home_page.dart';
 import '../features/portal/payment_result_page.dart';
+import '../features/portal/portal_routes.dart';
 import '../features/portal/ticket_purchase_page.dart';
 import 'session.dart';
 
@@ -85,6 +86,7 @@ final GoRouter appRouter = GoRouter(
   redirect: (context, state) => guard(state.uri, defaultSession.role),
   routes: [
     GoRoute(path: '/', builder: (context, state) => const HomePage()),
+    ...portalRoutes,
     GoRoute(
       path: '/mua-ve',
       builder: (context, state) => const TicketPurchasePage(),
