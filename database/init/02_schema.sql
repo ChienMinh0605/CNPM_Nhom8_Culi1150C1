@@ -20,6 +20,17 @@ CREATE TABLE accounts (
 );
 CREATE UNIQUE INDEX accounts_email ON accounts (lower(email));
 
+-- Liên kết đặt lại mật khẩu (FR04): chỉ lưu mã băm SHA-256 của token gửi qua
+-- email, hết hạn sau 30 phút, dùng một lần.
+CREATE TABLE password_resets (
+  token_hash TEXT PRIMARY KEY,
+  account_id BIGINT NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at TIMESTAMPTZ NOT NULL,
+  used_at    TIMESTAMPTZ
+);
+CREATE INDEX password_resets_account ON password_resets (account_id);
+
 -- ===== E02 – Hiện vật và tài nguyên số =====
 
 -- Khu trưng bày theo dòng thời gian (FR16). code là phần giữa của mã hiện vật

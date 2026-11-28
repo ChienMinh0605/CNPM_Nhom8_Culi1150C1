@@ -2,7 +2,7 @@
 
 - `init/`: các file `.sql` chạy **một lần** khi PostgreSQL tạo CSDL mới, theo thứ tự tên file.
   - `01_extensions.sql`: bật `unaccent`.
-  - `02_schema.sql`: lược đồ bảng, mỗi mảng một phần. Hiện có phần E01: `accounts`;
+  - `02_schema.sql`: lược đồ bảng, mỗi mảng một phần. Hiện có phần E01: `accounts`, `password_resets`;
     phần E02: `zones`, `artifacts` (kèm các cột E03: tóm tắt, bài giới thiệu,
     người viết, lý do từ chối, thời điểm gửi duyệt và xuất bản), `media_assets`; phần E03: `exhibitions`, `exhibition_items`; phần E05: `ticket_types`, `time_slots`, `closed_days`, `ticket_orders`, `order_items`.
   - `03_seed.sql`: dữ liệu mẫu. Hiện có 5 khu trưng bày, 4 loại vé và 6 tài khoản thử (mỗi vai trò một tài
