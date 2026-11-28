@@ -22,8 +22,9 @@ xóa toàn bộ dữ liệu trong CSDL phát triển.
 
 ## Tài khoản thử (chỉ máy phát triển)
 
-`qtv@dcsv.test` (Quản trị viên), `ql@dcsv.test` (Quản lý bảo tàng), `cv@dcsv.test` (Chuyên viên
-sưu tập), `btv@dcsv.test` (Biên tập viên), `nv@dcsv.test` (Nhân viên quầy vé),
-`thanhvien@dcsv.test` (Thành viên). Cùng mật khẩu: `UnU6734asOBf`.
+`quantri@gmail.com` (Quản trị viên), `quanli@gmail.com` (Quản lý bảo tàng), `chuyenvien@gmail.com` (Chuyên viên
+sưu tập), `bientap@gmail.com` (Biên tập viên), `nhanvien@gmail.com` (Nhân viên quầy vé),
+`thanhvien@gmail.com` (Thành viên). Cùng mật khẩu: `123456789` (cố ý đơn giản cho dễ thao tác, không đạt NFR02 nên chỉ tạo được bằng seed, không đặt được qua giao diện).
 
-Phải xóa các tài khoản này trong `03_seed.sql` trước khi triển khai thật.
+Phải xóa các tài khoản này trong `03_seed.sql` trước khi triển khai thật: địa chỉ `@gmail.com` có thể là
+hộp thư thật của người khác, hiện chỉ an toàn vì mọi thư đều vào Mailpit.

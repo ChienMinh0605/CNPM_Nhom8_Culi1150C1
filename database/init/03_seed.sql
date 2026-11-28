@@ -10,12 +10,12 @@ INSERT INTO ticket_types (name, audience, price) VALUES
 -- Tài khoản thử, mỗi vai trò một tài khoản, cùng một mật khẩu (mật khẩu thử
 -- ghi trong database/README.md). CHỈ dùng khi phát triển, xóa khi triển khai.
 INSERT INTO accounts (full_name, email, phone, password_hash, role) VALUES
-  ('Quản trị viên thử',   'qtv@dcsv.test',       NULL,         '$2b$12$5Nh8izaT3oNq5nZuij1hk.HER.kiBqUw7TZGoU0CEDHy/0Nr.sGUa', 'ADMIN'),
-  ('Quản lý thử',         'ql@dcsv.test',        NULL,         '$2b$12$5Nh8izaT3oNq5nZuij1hk.HER.kiBqUw7TZGoU0CEDHy/0Nr.sGUa', 'MANAGER'),
-  ('Chuyên viên thử',     'cv@dcsv.test',        NULL,         '$2b$12$5Nh8izaT3oNq5nZuij1hk.HER.kiBqUw7TZGoU0CEDHy/0Nr.sGUa', 'CURATOR'),
-  ('Biên tập viên thử',   'btv@dcsv.test',       NULL,         '$2b$12$5Nh8izaT3oNq5nZuij1hk.HER.kiBqUw7TZGoU0CEDHy/0Nr.sGUa', 'EDITOR'),
-  ('Nhân viên quầy thử',  'nv@dcsv.test',        NULL,         '$2b$12$5Nh8izaT3oNq5nZuij1hk.HER.kiBqUw7TZGoU0CEDHy/0Nr.sGUa', 'TICKET_STAFF'),
-  ('Thành viên thử',      'thanhvien@dcsv.test', '0912345678', '$2b$12$5Nh8izaT3oNq5nZuij1hk.HER.kiBqUw7TZGoU0CEDHy/0Nr.sGUa', 'MEMBER');
+  ('Quản trị viên thử',   'quantri@gmail.com',     NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'ADMIN'),
+  ('Quản lý thử',         'quanli@gmail.com',      NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'MANAGER'),
+  ('Chuyên viên thử',     'chuyenvien@gmail.com',  NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'CURATOR'),
+  ('Biên tập viên thử',   'bientap@gmail.com',     NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'EDITOR'),
+  ('Nhân viên quầy thử',  'nhanvien@gmail.com',    NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'TICKET_STAFF'),
+  ('Thành viên thử',      'thanhvien@gmail.com',   '0912345678', '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'MEMBER');
 
 -- 5 khu trưng bày theo dòng thời gian (FR16). Chưa có hiện vật mẫu.
 INSERT INTO zones (code, name, period_range, description, sort_order) VALUES

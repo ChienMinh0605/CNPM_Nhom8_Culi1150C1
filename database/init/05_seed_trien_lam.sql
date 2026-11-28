@@ -8,22 +8,22 @@ INSERT INTO exhibitions (title, summary, public_description, start_date, end_dat
    'Những chiếc trống, thạp và tượng đồng tiêu biểu của văn hóa Đông Sơn và tiếng trống đồng còn vang tới thời Tây Sơn.',
    E'## Về triển lãm\n\nTrống đồng là biểu tượng của văn hóa Đông Sơn và của người Việt cổ. Triển lãm đặt cạnh nhau những hiện vật đồng tiêu biểu nhất trong bộ sưu tập để khách so sánh hoa văn, kỹ thuật đúc và cách người xưa kể chuyện bằng hình khắc.\n\nCuối triển lãm là chiếc trống đồng thời Tây Sơn, cho thấy truyền thống đúc trống còn được tiếp nối gần hai nghìn năm sau.',
    CURRENT_DATE - 20, CURRENT_DATE + 70, 'PUBLISHED',
-   (SELECT id FROM accounts WHERE email = 'btv@dcsv.test'), now() - interval '25 days', now() - interval '21 days'),
+   (SELECT id FROM accounts WHERE email = 'bientap@gmail.com'), now() - interval '25 days', now() - interval '21 days'),
   ('Báu vật cung đình Nguyễn',
    'Cửu đỉnh, ấn vàng và ngai vua: dấu ấn quyền lực của triều đại phong kiến cuối cùng.',
    E'## Về triển lãm\n\nTriều Nguyễn (1802–1945) để lại nhiều cổ vật cung đình gắn với nghi lễ và quyền lực của nhà vua. Triển lãm giới thiệu những hiện vật đã được công nhận Bảo vật quốc gia trong bộ sưu tập của bảo tàng.',
    CURRENT_DATE - 5, CURRENT_DATE + 40, 'PUBLISHED',
-   (SELECT id FROM accounts WHERE email = 'btv@dcsv.test'), now() - interval '9 days', now() - interval '6 days'),
+   (SELECT id FROM accounts WHERE email = 'bientap@gmail.com'), now() - interval '9 days', now() - interval '6 days'),
   ('Ký ức trên đá – Văn bia qua các triều đại',
    'Từ bia thời thuộc Tùy tới bia Tiến sĩ Văn Miếu: lịch sử được khắc lên đá.',
    E'## Về triển lãm\n\nBia đá là nguồn tư liệu quý về lịch sử, tôn giáo và giáo dục. Triển lãm đi theo dòng thời gian, từ những tấm bia sớm nhất còn lại tới hệ thống bia Tiến sĩ ở Văn Miếu – Quốc Tử Giám.',
    CURRENT_DATE + 30, CURRENT_DATE + 120, 'PUBLISHED',
-   (SELECT id FROM accounts WHERE email = 'btv@dcsv.test'), now() - interval '3 days', now() - interval '2 days'),
+   (SELECT id FROM accounts WHERE email = 'bientap@gmail.com'), now() - interval '3 days', now() - interval '2 days'),
   ('Dấu ấn Phật giáo',
    'Tượng Phật và cột kinh qua nhiều thế kỷ, từ Óc Eo tới Lê trung hưng.',
    E'## Về triển lãm\n\nPhật giáo có mặt từ rất sớm trên đất Việt và để lại nhiều tác phẩm điêu khắc đặc sắc. Triển lãm giới thiệu các hiện vật từ thời Óc Eo, Chăm Pa tới thời Đinh, Lý và Lê trung hưng.',
    CURRENT_DATE - 150, CURRENT_DATE - 30, 'PUBLISHED',
-   (SELECT id FROM accounts WHERE email = 'btv@dcsv.test'), now() - interval '155 days', now() - interval '152 days');
+   (SELECT id FROM accounts WHERE email = 'bientap@gmail.com'), now() - interval '155 days', now() - interval '152 days');
 
 INSERT INTO exhibition_items (exhibition_id, artifact_id, sort_order, caption)
 SELECT x.id, a.id, i.sort_order, i.caption

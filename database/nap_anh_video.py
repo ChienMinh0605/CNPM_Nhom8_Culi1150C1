@@ -61,9 +61,9 @@ def main(base):
     codes = sorted({e["code"] for e in images} | {v["code"] for v in videos})
 
     password = os.environ.get("DCSV_PASSWORD") or getpass.getpass("Mật khẩu tài khoản: ")
-    cv = login(base, os.environ.get("CV_EMAIL", "cv@dcsv.test"), password)
-    btv = login(base, os.environ.get("BTV_EMAIL", "btv@dcsv.test"), password)
-    ql = login(base, os.environ.get("QL_EMAIL", "ql@dcsv.test"), password)
+    cv = login(base, os.environ.get("CV_EMAIL", "chuyenvien@gmail.com"), password)
+    btv = login(base, os.environ.get("BTV_EMAIL", "bientap@gmail.com"), password)
+    ql = login(base, os.environ.get("QL_EMAIL", "quanli@gmail.com"), password)
 
     done = skipped = 0
     for code in codes:
