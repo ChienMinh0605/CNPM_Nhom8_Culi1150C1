@@ -18,103 +18,174 @@ skinparam note {
   BorderColor #C9A227
 }
 
-' ---------- Tầng giao tiếp ----------
+' ---------- Tầng giao tiếp & Lập lịch ----------
+class TimeSlotController <<controller>> #EAF2FD {
+  + list(req: HttpRequestPtr): Task<HttpResponsePtr>
+  + create(req: HttpRequestPtr): Task<HttpResponsePtr>
+  + update(req: HttpRequestPtr, id: long): Task<HttpResponsePtr>
+  + remove(req: HttpRequestPtr, id: long): Task<HttpResponsePtr>
+  + listClosedDays(req: HttpRequestPtr): Task<HttpResponsePtr>
+  + saveClosedDay(req: HttpRequestPtr): Task<HttpResponsePtr>
+  + removeClosedDay(req, date: std::string): Task<HttpResponsePtr>
+}
+class TicketTypeController <<controller>> #EAF2FD {
+  + list(req: HttpRequestPtr): Task<HttpResponsePtr>
+  + create(req: HttpRequestPtr): Task<HttpResponsePtr>
+  + update(req: HttpRequestPtr, id: long): Task<HttpResponsePtr>
+  + remove(req: HttpRequestPtr, id: long): Task<HttpResponsePtr>
+}
 class CheckInController <<controller>> #EAF2FD {
   - checkInService: CheckInService
-  + checkIn(code: String): CheckInResult
+  + checkIn(req: HttpRequestPtr): drogon::Task<HttpResponsePtr>
 }
 class TicketOrderController <<controller>> #EAF2FD {
-  - orderService: TicketOrderService
-  + createOrder(req: CreateOrderRequest): PaymentRedirect
-  + getMyOrders(): List<OrderView>
-  + vnpayReturn(params: Map): ResultPage
-  + vnpayIpn(params: Map): IpnResponse
+  - orderService: const TicketOrderService&
+  + ticketTypes(req: HttpRequestPtr): Task<HttpResponsePtr>
+  + availability(req: HttpRequestPtr): Task<HttpResponsePtr>
+  + create(req: HttpRequestPtr): Task<HttpResponsePtr>
+  + mine(req: HttpRequestPtr): Task<HttpResponsePtr>
+  + paymentReturn(req: HttpRequestPtr): Task<HttpResponsePtr>
+  + paymentIpn(req: HttpRequestPtr): Task<HttpResponsePtr>
 }
 class ExpiredOrderJob <<scheduler>> #FDF4E3 {
-  + run(): void {mỗi 1 phút}
+  + startExpiredOrderJob(): void {mỗi 60s}
 }
 
 ' ---------- Tầng nghiệp vụ ----------
+class TimeSlotService <<service>> #E8EBF5 {
+  + listAll(): drogon::Task<std::vector<TimeSlot>>
+  + create(slot: TimeSlot): drogon::Task<TimeSlot>
+  + update(id: long, slot: TimeSlot): drogon::Task<TimeSlot>
+  + remove(id: long): drogon::Task<>
+  + listClosedDays(): drogon::Task<std::vector<ClosedDay>>
+  + saveClosedDay(day: ClosedDay): drogon::Task<ClosedDay>
+  + removeClosedDay(date: std::string): drogon::Task<>
+}
+class TicketTypeService <<service>> #E8EBF5 {
+  + listAll(): drogon::Task<std::vector<TicketType>>
+  + listActive(): drogon::Task<std::vector<TicketType>>
+  + create(type: TicketType): drogon::Task<TicketType>
+  + update(id: long, type: TicketType): drogon::Task<TicketType>
+  + remove(id: long): drogon::Task<>
+}
 class CheckInService <<service>> #E8EBF5 {
   - orderRepo: TicketOrderRepository
-  + checkIn(code: String, staffId: Long): CheckInResult
-  - validate(order: TicketOrder, today: Date): String
+  + checkIn(code: std::string): drogon::Task<CheckInResult>
+  - invalidReason(order: std::optional<TicketOrder>): std::string
 }
 class TicketOrderService <<service>> #E8EBF5 {
-  - HOLD_MINUTES: int = 15
-  - orderRepo: TicketOrderRepository
-  - slotRepo: TimeSlotRepository
-  - typeRepo: TicketTypeRepository
-  - paymentGateway: PaymentGateway
-  - emailSender: EmailSender
-  - qrGenerator: QrCodeGenerator
-  + createOrder(memberId, visitDate, slotId, items): TicketOrder
-  + remainingSeats(slotId: Long, date: Date): int
-  + confirmPayment(result: PaymentResult): void
-  + cancelExpiredOrders(now: DateTime): int
-  + getOrdersOf(memberId: Long): List<TicketOrder>
+  + HOLD_MINUTES: int = 15
+  - paymentGateway_: const PaymentGateway&
+  - emailSender_: const EmailSender&
+  + TicketOrderService(paymentGateway: const PaymentGateway&, emailSender: const EmailSender&)
+  + defaultInstance(): const TicketOrderService&
+  + availabilityCoro(date: std::string): drogon::Task<DayAvailability>
+  + createOrderCoro(req: CreateOrderRequest, ip: std::string): drogon::Task<CreatedOrder>
+  + confirmPaymentCoro(params: VnpayParams): drogon::Task<IpnReply>
+  + paymentResultCoro(params: VnpayParams): drogon::Task<PaymentResult>
+  + myOrdersCoro(memberId: long): drogon::Task<MyOrders>
+  + cancelExpiredOrdersCoro(): drogon::Task<int>
 }
 class CheckInResult <<dto>> #F3F4F6 {
-  + valid: boolean
-  + reason: String
-  + guestCounts: Map<String, Integer>
+  + valid: bool
+  + reason: std::string
+  + order: std::optional<TicketOrder>
+  + toJson(): Json::Value
 }
-class QrCodeGenerator <<component>> #F3F4F6 {
-  + generate(orderCode: String): byte[]
+class QrPng <<component>> #F3F4F6 {
+  + qrPng(text: std::string, scale: int, border: int): std::string
+  + ticketMail(order: TicketOrder, toAddress: std::string, toName: std::string, url: std::string): MailContent
+}
+class OrderPaymentNotifier <<component>> #F3F4F6 {
+  - paymentGateway_: const PaymentGateway&
+  - emailSender_: const EmailSender&
+  + OrderPaymentNotifier(paymentGateway: const PaymentGateway&, emailSender: const EmailSender&)
+  + buildPaymentUrl(order: TicketOrder, clientIp: std::string, holdMinutes: int): std::string
+  + verifyAndNotifyTicket(params: VnpayParams, order: TicketOrder&, toAddress: std::string, toName: std::string, url: std::string): bool
 }
 
 ' ---------- Tầng truy cập dữ liệu ----------
-class TicketOrderRepository <<repository>> #E6F4F1 {
-  + findByCode(code: String): TicketOrder
-  + findByMember(memberId: Long): List<TicketOrder>
-  + findExpired(now: DateTime): List<TicketOrder>
-  + save(order: TicketOrder): TicketOrder
-}
 class TimeSlotRepository <<repository>> #E6F4F1 {
-  + findById(id: Long): TimeSlot
-  + countSoldSeats(slotId: Long, date: Date): int
-  + isClosedDay(date: Date): boolean
+  + findAll(): drogon::Task<std::vector<TimeSlot>>
+  + insert(slot: TimeSlot): drogon::Task<TimeSlot>
+  + update(id: long, slot: TimeSlot): drogon::Task<std::optional<TimeSlot>>
+  + remove(id: long): drogon::Task<bool>
+  + findClosedDays(): drogon::Task<std::vector<ClosedDay>>
+  + saveClosedDay(day: ClosedDay): drogon::Task<ClosedDay>
+  + removeClosedDay(date: std::string): drogon::Task<bool>
 }
 class TicketTypeRepository <<repository>> #E6F4F1 {
-  + findActiveByIds(ids: List<Long>): List<TicketType>
+  + findAll(): drogon::Task<std::vector<TicketType>>
+  + findActive(): drogon::Task<std::vector<TicketType>>
+  + insert(type: TicketType): drogon::Task<TicketType>
+  + update(id: long, type: TicketType): drogon::Task<std::optional<TicketType>>
+  + remove(id: long): drogon::Task<bool>
+}
+class TicketOrderRepository <<repository>> #E6F4F1 {
+  + dayStatus(db: DbClientPtr, date: std::string): drogon::Task<DayStatus>
+  + findSlots(db: DbClientPtr, date: std::string): drogon::Task<std::vector<SlotAvailability>>
+  + lockSlotAndCountRemaining(db: DbClientPtr, slotId: long, date: std::string): drogon::Task<int>
+  + priceLines(db: DbClientPtr, lines: std::vector<OrderLine>): drogon::Task<std::vector<OrderLine>>
+  + insert(db: DbClientPtr, memberId: long, date: std::string, slotId: long, total: int, ...): drogon::Task<CreatedOrder>
+  + findByCode(db: DbClientPtr, code: std::string): drogon::Task<std::optional<TicketOrder>>
+  + findByMember(db: DbClientPtr, memberId: long): drogon::Task<std::vector<TicketOrder>>
+  + markPaid(db: DbClientPtr, code: std::string): drogon::Task<bool>
+  + markUsed(db: DbClientPtr, code: std::string): drogon::Task<bool>
+  + cancelExpired(db: DbClientPtr): drogon::Task<int>
 }
 
 ' ---------- Tích hợp bên ngoài ----------
 interface PaymentGateway #F1EAF8 {
-  + createPaymentUrl(order: TicketOrder): String
-  + verify(params: Map): PaymentResult
+  + createUrl(orderCode: std::string, amount: int, clientIp: std::string, holdMinutes: int): std::string
+  + verifySignature(params: VnpayParams): bool
 }
 class VnpayGateway #F1EAF8 {
-  - tmnCode: String
-  - hashSecret: String
-  + createPaymentUrl(order: TicketOrder): String
-  + verify(params: Map): PaymentResult
+  + defaultInstance(): const VnpayGateway&
+  + createUrl(orderCode: std::string, amount: int, clientIp: std::string, holdMinutes: int): std::string
+  + verifySignature(params: VnpayParams): bool
+  + createPaymentUrl(...): std::string
+  + verify(params: VnpayParams): bool
 }
 interface EmailSender #F1EAF8 {
-  + sendTicket(order: TicketOrder, qr: byte[]): void
+  + send(mail: MailContent): void
 }
-class SmtpEmailSender #F1EAF8 {
-  + sendTicket(order: TicketOrder, qr: byte[]): void
+class Mailer <<SmtpEmailSender>> #F1EAF8 {
+  + defaultInstance(): const Mailer&
+  + send(mail: MailContent): void
+  + sendInBackground(mail: MailContent): void
 }
 
-' ---------- Quan hệ ----------
-CheckInController --> CheckInService
+' ---------- Quan hệ chuẩn MVC: Controller -> Service -> Repository ----------
+TimeSlotController ..> TimeSlotService
+TicketTypeController ..> TicketTypeService
+CheckInController o-- CheckInService
+TicketOrderController o-- TicketOrderService
+TicketOrderController ..> TicketTypeService
+ExpiredOrderJob ..> TicketOrderService
+
+TimeSlotService o-- TimeSlotRepository
+TicketTypeService o-- TicketTypeRepository
+CheckInService o-- TicketOrderRepository
 CheckInService ..> CheckInResult : <<create>>
-CheckInService --> TicketOrderRepository
-TicketOrderController --> TicketOrderService
-ExpiredOrderJob --> TicketOrderService
-TicketOrderService --> TicketOrderRepository
-TicketOrderService --> TimeSlotRepository
-TicketOrderService --> TicketTypeRepository
-TicketOrderService --> PaymentGateway
-TicketOrderService --> EmailSender
-TicketOrderService --> QrCodeGenerator
-PaymentGateway <|.. VnpayGateway
-EmailSender <|.. SmtpEmailSender
 
-note right of ExpiredOrderJob
-  Đơn quá HOLD_MINUTES chưa thanh toán
-  bị hủy và trả chỗ (FR41).
-end note
-note "Lớp thực thể TicketOrder, OrderItem, TicketType,\nTimeSlot, Payment: xem Hình 10.\nTên lớp có thể đổi theo framework được chọn." as N1
+TicketOrderService o-- TicketOrderRepository
+TicketOrderService o-- TimeSlotRepository
+TicketOrderService o-- TicketTypeRepository
+TicketOrderService o-- PaymentGateway
+TicketOrderService o-- EmailSender
+TicketOrderService ..> QrPng : <<use>>
+
+OrderPaymentNotifier o-- PaymentGateway
+OrderPaymentNotifier o-- EmailSender
+OrderPaymentNotifier ..> QrPng : <<use>>
+
+PaymentGateway <|.. VnpayGateway
+EmailSender <|.. Mailer
+
+note "Chuẩn MVC phân lớp: mọi Controller chỉ gọi Service,\nKHÔNG gọi thẳng Repository.\nĐơn quá HOLD_MINUTES chưa thanh toán bị hủy và trả chỗ (FR41)." as N_MVC
+note "Lớp thực thể TicketOrder, OrderItem, TicketType,\nTimeSlot, ClosedDay: xem Hình 10.\nKiểu dữ liệu bám sát mã nguồn C++20 + Drogon." as N1
+
+legend bottom left
+  **Chú thích:**  ◇── Tập hợp / Tiêm phụ thuộc (aggregation)   |   - - -> Phụ thuộc   |   - - ▷ Hiện thực interface
+endlegend
 @enduml

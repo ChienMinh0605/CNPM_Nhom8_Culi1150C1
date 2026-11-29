@@ -1,0 +1,216 @@
+<mxfile host="Electron" type="device">
+  <diagram id="erd-dcsv" name="ERD – DCSV Digital CMS (PostgreSQL 17)">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2480" pageHeight="1560" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="t_main" value="&lt;b&gt;Sơ đồ Thực thể – Liên kết Vật lý (Physical ERD · PostgreSQL 17) – DCSV Digital CMS&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Noto Sans;fontSize=20;fontStyle=1;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="40" y="12" width="2400" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_sub" value="Bám sát 100% lược đồ database/init/02_schema.sql (12 bảng vật lý · Ánh xạ từ CD01 &amp; CD02 · Ràng buộc toàn vẹn &amp; chỉ mục đặc thù)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontStyle=2;fontColor=#4B5563;" vertex="1" parent="1">
+          <mxGeometry x="40" y="44" width="2400" height="22" as="geometry"/>
+        </mxCell>
+
+        <!-- E01: password_resets -->
+        <mxCell id="tbl_pr" value='&lt;b&gt;password_resets&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style="font-size:10px" color="#4B5563"&gt;E01 · Đặt lại mật khẩu&lt;/font&gt;&lt;/i&gt;' style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#E8EBF5;strokeColor=#4F5D95;strokeWidth=1.8;swimlaneFillColor=#FFFFFF;fontFamily=Noto Sans;fontSize=13;fontColor=#2E3A6E;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="145" width="365" height="168" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_pr_c" value="[PK] token_hash : TEXT NOT NULL&lt;br&gt;[FK] account_id : BIGINT (ON DELETE CASCADE)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;created_at : TIMESTAMPTZ DEFAULT now()&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;expires_at : TIMESTAMPTZ NOT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;used_at    : TIMESTAMPTZ NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=DejaVu Sans Mono;fontSize=11;fontColor=#1F2937;" vertex="1" parent="tbl_pr">
+          <mxGeometry x="0" y="44" width="365" height="124" as="geometry"/>
+        </mxCell>
+
+        <!-- E01: accounts -->
+        <mxCell id="tbl_acc" value='&lt;b&gt;accounts&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style="font-size:10px" color="#4B5563"&gt;E01 · Tài khoản (6 vai trò)&lt;/font&gt;&lt;/i&gt;' style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#E8EBF5;strokeColor=#4F5D95;strokeWidth=1.8;swimlaneFillColor=#FFFFFF;fontFamily=Noto Sans;fontSize=13;fontColor=#2E3A6E;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="495" y="135" width="400" height="256" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_acc_c" value="[PK] id              : BIGSERIAL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;full_name       : TEXT NOT NULL&lt;br&gt;[UQ] email           : TEXT (UNIQUE lower(email))&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;phone           : TEXT CHECK (^0[0-9]{9}$)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;password_hash   : TEXT NOT NULL (bcrypt)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;role            : TEXT (ADMIN|MANAGER|CURATOR|EDITOR|TICKET_STAFF|MEMBER)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;locked          : BOOLEAN DEFAULT FALSE&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;session_version : INTEGER DEFAULT 0&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;created_at      : TIMESTAMPTZ DEFAULT now()" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=DejaVu Sans Mono;fontSize=10.5;fontColor=#1F2937;" vertex="1" parent="tbl_acc">
+          <mxGeometry x="0" y="44" width="400" height="212" as="geometry"/>
+        </mxCell>
+
+        <!-- E02: zones -->
+        <mxCell id="tbl_zones" value='&lt;b&gt;zones&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style="font-size:10px" color="#4B5563"&gt;E02 · Khu trưng bày theo dòng thời gian&lt;/font&gt;&lt;/i&gt;' style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#E6F4F1;strokeColor=#1F7A6B;strokeWidth=1.8;swimlaneFillColor=#FFFFFF;fontFamily=Noto Sans;fontSize=13;fontColor=#155E52;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="135" width="420" height="256" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_zones_c" value="[PK] id                 : BIGSERIAL&lt;br&gt;[UQ] code               : TEXT NOT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;name               : TEXT CHECK (name &lt;&gt; '')&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;period_range       : TEXT CHECK (period_range &lt;&gt; '')&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;description        : TEXT DEFAULT ''&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;sort_order         : INTEGER NOT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;cover_file         : TEXT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;cover_content_type : TEXT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;next_seq           : INTEGER DEFAULT 0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=DejaVu Sans Mono;fontSize=11;fontColor=#1F2937;" vertex="1" parent="tbl_zones">
+          <mxGeometry x="0" y="44" width="420" height="212" as="geometry"/>
+        </mxCell>
+
+        <!-- E02: artifacts -->
+        <mxCell id="tbl_art" value='&lt;b&gt;artifacts&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style="font-size:10px" color="#4B5563"&gt;E02 &amp;amp; E03 · Hồ sơ hiện vật &amp;amp; bài giới thiệu&lt;/font&gt;&lt;/i&gt;' style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#E6F4F1;strokeColor=#1F7A6B;strokeWidth=1.8;swimlaneFillColor=#FFFFFF;fontFamily=Noto Sans;fontSize=13;fontColor=#155E52;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="465" width="420" height="500" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_art_c" value="[PK] id                  : BIGSERIAL&lt;br&gt;[UQ] code                : TEXT (DCSV-XX-0001)&lt;br&gt;[FK] zone_id             : BIGINT (ON DELETE RESTRICT)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;name                : TEXT CHECK (name &lt;&gt; '')&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;dating              : TEXT NOT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;material            : TEXT CHECK (material &lt;&gt; '')&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;dimensions          : TEXT DEFAULT ''&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;discovery_place     : TEXT DEFAULT ''&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;conservation_status : TEXT (nội bộ)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;storage_location    : TEXT (nội bộ)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;expert_description  : TEXT DEFAULT ''&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;status              : TEXT (DRAFT|PENDING|PUBLISHED|UNPUBLISHED)&lt;br&gt;[FK] created_by          : BIGINT -&gt; accounts (id)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;created_at          : TIMESTAMPTZ DEFAULT now()&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;updated_at          : TIMESTAMPTZ DEFAULT now()&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;summary             : TEXT DEFAULT ''&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;public_description  : TEXT DEFAULT ''&lt;br&gt;[FK] editor_id           : BIGINT NULL -&gt; accounts (id)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;reject_reason       : TEXT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;submitted_at        : TIMESTAMPTZ NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;published_at        : TIMESTAMPTZ NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=DejaVu Sans Mono;fontSize=10.5;fontColor=#1F2937;" vertex="1" parent="tbl_art">
+          <mxGeometry x="0" y="44" width="420" height="456" as="geometry"/>
+        </mxCell>
+
+        <!-- E02: media_assets -->
+        <mxCell id="tbl_media" value='&lt;b&gt;media_assets&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style="font-size:10px" color="#4B5563"&gt;E02 · Ảnh &amp;amp; Video YouTube hiện vật&lt;/font&gt;&lt;/i&gt;' style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#E6F4F1;strokeColor=#1F7A6B;strokeWidth=1.8;swimlaneFillColor=#FFFFFF;fontFamily=Noto Sans;fontSize=13;fontColor=#155E52;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="1045" width="420" height="315" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_media_c" value="[PK] id           : BIGSERIAL&lt;br&gt;[FK] artifact_id  : BIGINT (ON DELETE CASCADE)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;type         : TEXT CHECK (IMAGE|VIDEO)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;file_key     : TEXT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;content_type : TEXT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;youtube_id   : TEXT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;title        : TEXT DEFAULT ''&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;source       : TEXT (bắt buộc nếu PUBLIC)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;license      : TEXT (bắt buộc nếu PUBLIC)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;visibility   : TEXT CHECK (PUBLIC|INTERNAL)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;sort_order   : INTEGER DEFAULT 0&lt;br&gt;[UQ] is_cover     : BOOLEAN (UNIQUE WHERE is_cover)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=DejaVu Sans Mono;fontSize=10.5;fontColor=#1F2937;" vertex="1" parent="tbl_media">
+          <mxGeometry x="0" y="44" width="420" height="271" as="geometry"/>
+        </mxCell>
+
+        <!-- E03: exhibitions -->
+        <mxCell id="tbl_exh" value='&lt;b&gt;exhibitions&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style="font-size:10px" color="#4B5563"&gt;E03 · Trang triển lãm chuyên đề&lt;/font&gt;&lt;/i&gt;' style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#FDF4E3;strokeColor=#B7791F;strokeWidth=1.8;swimlaneFillColor=#FFFFFF;fontFamily=Noto Sans;fontSize=13;fontColor=#7A4B0E;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="1590" y="135" width="400" height="373" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_exh_c" value="[PK] id                 : BIGSERIAL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;title              : TEXT CHECK (title &lt;&gt; '')&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;summary            : TEXT DEFAULT ''&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;public_description : TEXT DEFAULT ''&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;start_date         : DATE NOT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;end_date           : DATE CHECK (end_date &gt; start_date)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;cover_file         : TEXT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;cover_content_type : TEXT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;status             : TEXT (DRAFT|PENDING|PUBLISHED|UNPUBLISHED)&lt;br&gt;[FK] editor_id          : BIGINT -&gt; accounts (id)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;reject_reason      : TEXT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;submitted_at       : TIMESTAMPTZ NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;published_at       : TIMESTAMPTZ NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;created_at         : TIMESTAMPTZ DEFAULT now()&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;updated_at         : TIMESTAMPTZ DEFAULT now()" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=DejaVu Sans Mono;fontSize=10.5;fontColor=#1F2937;" vertex="1" parent="tbl_exh">
+          <mxGeometry x="0" y="44" width="400" height="329" as="geometry"/>
+        </mxCell>
+
+        <!-- E03: exhibition_items -->
+        <mxCell id="tbl_exh_items" value='&lt;b&gt;exhibition_items&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style="font-size:10px" color="#4B5563"&gt;E03 · Hiện vật trong triển lãm&lt;/font&gt;&lt;/i&gt;' style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#FDF4E3;strokeColor=#B7791F;strokeWidth=1.8;swimlaneFillColor=#FFFFFF;fontFamily=Noto Sans;fontSize=13;fontColor=#7A4B0E;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="1590" y="600" width="400" height="148" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_exh_items_c" value="[PK,FK] exhibition_id : BIGINT (ON DELETE CASCADE)&lt;br&gt;[PK,FK] artifact_id   : BIGINT (ON DELETE CASCADE)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;sort_order    : INTEGER NOT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;caption       : TEXT DEFAULT ''" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=DejaVu Sans Mono;fontSize=10.5;fontColor=#1F2937;" vertex="1" parent="tbl_exh_items">
+          <mxGeometry x="0" y="44" width="400" height="104" as="geometry"/>
+        </mxCell>
+
+        <!-- E05: time_slots -->
+        <mxCell id="tbl_slots" value='&lt;b&gt;time_slots&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style="font-size:10px" color="#4B5563"&gt;E05 · Khung giờ tham quan&lt;/font&gt;&lt;/i&gt;' style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#FBECEC;strokeColor=#B23A3A;strokeWidth=1.8;swimlaneFillColor=#FFFFFF;fontFamily=Noto Sans;fontSize=13;fontColor=#7F1D1D;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="565" width="365" height="174" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_slots_c" value="[PK] id         : BIGSERIAL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;start_time : TIME NOT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;end_time   : TIME CHECK (start_time &lt; end_time)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;capacity   : INTEGER CHECK (capacity &gt; 0)&lt;br&gt;[CONSTRAINT] time_slots_no_overlap (EXCLUDE gist)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=DejaVu Sans Mono;fontSize=10.5;fontColor=#1F2937;" vertex="1" parent="tbl_slots">
+          <mxGeometry x="0" y="44" width="365" height="130" as="geometry"/>
+        </mxCell>
+
+        <!-- E05: ticket_orders -->
+        <mxCell id="tbl_orders" value='&lt;b&gt;ticket_orders&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style="font-size:10px" color="#4B5563"&gt;E05 · Đơn vé &amp;amp; vé QR&lt;/font&gt;&lt;/i&gt;' style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#FBECEC;strokeColor=#B23A3A;strokeWidth=1.8;swimlaneFillColor=#FFFFFF;fontFamily=Noto Sans;fontSize=13;fontColor=#7F1D1D;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="495" y="530" width="400" height="290" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_orders_c" value="[PK] id            : BIGSERIAL&lt;br&gt;[UQ] code          : TEXT (12 hex UUID)&lt;br&gt;[FK] member_id     : BIGINT -&gt; accounts (id)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;visit_date    : DATE NOT NULL&lt;br&gt;[FK] time_slot_id  : BIGINT -&gt; time_slots (id)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;status        : TEXT (PENDING|PAID|USED|CANCELLED)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;total_amount  : INTEGER CHECK (total_amount &gt;= 0)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;created_at    : TIMESTAMPTZ DEFAULT now()&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;expires_at    : TIMESTAMPTZ NOT NULL (+15p)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;paid_at       : TIMESTAMPTZ NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;checked_in_at : TIMESTAMPTZ NULL" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=DejaVu Sans Mono;fontSize=10.5;fontColor=#1F2937;" vertex="1" parent="tbl_orders">
+          <mxGeometry x="0" y="44" width="400" height="246" as="geometry"/>
+        </mxCell>
+
+        <!-- E05: ticket_types -->
+        <mxCell id="tbl_types" value='&lt;b&gt;ticket_types&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style="font-size:10px" color="#4B5563"&gt;E05 · Loại vé &amp;amp; giá vé&lt;/font&gt;&lt;/i&gt;' style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#FBECEC;strokeColor=#B23A3A;strokeWidth=1.8;swimlaneFillColor=#FFFFFF;fontFamily=Noto Sans;fontSize=13;fontColor=#7F1D1D;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="985" width="365" height="168" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_types_c" value="[PK] id       : BIGSERIAL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;name     : TEXT NOT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;audience : TEXT NOT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;price    : INTEGER CHECK (price &gt;= 0)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;active   : BOOLEAN DEFAULT TRUE" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=DejaVu Sans Mono;fontSize=10.5;fontColor=#1F2937;" vertex="1" parent="tbl_types">
+          <mxGeometry x="0" y="44" width="365" height="124" as="geometry"/>
+        </mxCell>
+
+        <!-- E05: order_items -->
+        <mxCell id="tbl_order_items" value='&lt;b&gt;order_items&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style="font-size:10px" color="#4B5563"&gt;E05 · Dòng vé (lưu snapshot giá NFR08)&lt;/font&gt;&lt;/i&gt;' style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#FBECEC;strokeColor=#B23A3A;strokeWidth=1.8;swimlaneFillColor=#FFFFFF;fontFamily=Noto Sans;fontSize=13;fontColor=#7F1D1D;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="495" y="985" width="400" height="148" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_order_items_c" value="[PK,FK] order_id       : BIGINT (ON DELETE CASCADE)&lt;br&gt;[PK,FK] ticket_type_id : BIGINT -&gt; ticket_types (id)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;quantity       : INTEGER CHECK (quantity &gt; 0)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;unit_price     : INTEGER CHECK (unit_price &gt;= 0)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=DejaVu Sans Mono;fontSize=10.5;fontColor=#1F2937;" vertex="1" parent="tbl_order_items">
+          <mxGeometry x="0" y="44" width="400" height="104" as="geometry"/>
+        </mxCell>
+
+        <!-- E05: closed_days -->
+        <mxCell id="tbl_closed" value='&lt;b&gt;closed_days&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style="font-size:10px" color="#4B5563"&gt;E05 · Ngày đóng cửa (bảng độc lập)&lt;/font&gt;&lt;/i&gt;' style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=44;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#FBECEC;strokeColor=#B23A3A;strokeWidth=1.8;swimlaneFillColor=#FFFFFF;fontFamily=Noto Sans;fontSize=13;fontColor=#7F1D1D;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1225" width="365" height="106" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_closed_c" value="[PK] day    : DATE NOT NULL&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;reason : TEXT DEFAULT ''" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=DejaVu Sans Mono;fontSize=10.5;fontColor=#1F2937;" vertex="1" parent="tbl_closed">
+          <mxGeometry x="0" y="44" width="365" height="62" as="geometry"/>
+        </mxCell>
+
+        <!-- RELATIONSHIPS -->
+        <mxCell id="e_acc_pr" value="CASCADE" style="html=1;rounded=0;strokeColor=#047857;strokeWidth=2.4;edgeStyle=orthogonalEdgeStyle;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;startArrow=diamondThin;startFill=1;startSize=16;endArrow=ERzeroToMany;endSize=14;exitX=0;exitY=0.35;exitDx=0;exitDy=0;entryX=1;entryY=0.48;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_acc" target="tbl_pr">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_acc_pr_1" value="1" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_acc_pr"><mxGeometry x="-0.75" relative="1" as="geometry"><mxPoint y="14" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e_acc_pr_n" value="0..*" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_acc_pr"><mxGeometry x="0.75" relative="1" as="geometry"><mxPoint y="14" as="offset"/></mxGeometry></mxCell>
+
+        <mxCell id="e_acc_exh" value="editor_id · RESTRICT" style="html=1;rounded=0;strokeColor=#D97706;strokeWidth=1.8;dashed=1;dashPattern=6 4;edgeStyle=orthogonalEdgeStyle;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=ERzeroToMany;endSize=14;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_acc" target="tbl_exh">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="695" y="95"/><mxPoint x="1790" y="95"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e_acc_exh_1" value="1" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_acc_exh"><mxGeometry x="-0.92" relative="1" as="geometry"><mxPoint x="14" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e_acc_exh_n" value="0..*" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_acc_exh"><mxGeometry x="0.92" relative="1" as="geometry"><mxPoint x="18" as="offset"/></mxGeometry></mxCell>
+
+        <mxCell id="e_acc_art" value="created_by /&lt;br&gt;editor_id · RESTRICT" style="html=1;rounded=0;strokeColor=#D97706;strokeWidth=1.8;dashed=1;dashPattern=6 4;edgeStyle=orthogonalEdgeStyle;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=ERzeroToMany;endSize=14;exitX=1;exitY=0.72;exitDx=0;exitDy=0;entryX=0;entryY=0.42;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_acc" target="tbl_art">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="965" y="320"/><mxPoint x="965" y="675"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e_acc_art_1" value="1" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_acc_art"><mxGeometry x="-0.9" relative="1" as="geometry"><mxPoint y="-14" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e_acc_art_n" value="0..*" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_acc_art"><mxGeometry x="0.9" relative="1" as="geometry"><mxPoint y="-14" as="offset"/></mxGeometry></mxCell>
+
+        <mxCell id="e_zon_art" value="ON DELETE RESTRICT" style="html=1;rounded=0;strokeColor=#D97706;strokeWidth=2.0;dashed=1;dashPattern=6 4;edgeStyle=orthogonalEdgeStyle;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;startArrow=diamondThin;startFill=0;startSize=16;endArrow=ERzeroToMany;endSize=14;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_zones" target="tbl_art">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_zon_art_1" value="1" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_zon_art"><mxGeometry x="-0.65" relative="1" as="geometry"><mxPoint x="16" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e_zon_art_n" value="0..*" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_zon_art"><mxGeometry x="0.65" relative="1" as="geometry"><mxPoint x="18" as="offset"/></mxGeometry></mxCell>
+
+        <mxCell id="e_art_med" value="ON DELETE CASCADE" style="html=1;rounded=0;strokeColor=#047857;strokeWidth=2.4;edgeStyle=orthogonalEdgeStyle;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;startArrow=diamondThin;startFill=1;startSize=16;endArrow=ERzeroToMany;endSize=14;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_art" target="tbl_media">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_art_med_1" value="1" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_art_med"><mxGeometry x="-0.65" relative="1" as="geometry"><mxPoint x="16" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e_art_med_n" value="0..*" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_art_med"><mxGeometry x="0.65" relative="1" as="geometry"><mxPoint x="18" as="offset"/></mxGeometry></mxCell>
+
+        <mxCell id="e_exh_item" value="ON DELETE CASCADE" style="html=1;rounded=0;strokeColor=#047857;strokeWidth=2.4;edgeStyle=orthogonalEdgeStyle;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;startArrow=diamondThin;startFill=1;startSize=16;endArrow=ERoneToMany;endSize=14;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_exh" target="tbl_exh_items">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_exh_item_1" value="1" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_exh_item"><mxGeometry x="-0.65" relative="1" as="geometry"><mxPoint x="16" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e_exh_item_n" value="1..*" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_exh_item"><mxGeometry x="0.65" relative="1" as="geometry"><mxPoint x="18" as="offset"/></mxGeometry></mxCell>
+
+        <mxCell id="e_art_item" value="CASCADE" style="html=1;rounded=0;strokeColor=#047857;strokeWidth=2.4;edgeStyle=orthogonalEdgeStyle;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=ERzeroToMany;endSize=14;exitX=1;exitY=0.42;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_art" target="tbl_exh_items">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_art_item_1" value="1" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_art_item"><mxGeometry x="-0.7" relative="1" as="geometry"><mxPoint y="14" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e_art_item_n" value="0..*" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_art_item"><mxGeometry x="0.7" relative="1" as="geometry"><mxPoint y="14" as="offset"/></mxGeometry></mxCell>
+
+        <mxCell id="e_acc_ord" value="member_id · RESTRICT" style="html=1;rounded=0;strokeColor=#D97706;strokeWidth=1.8;dashed=1;dashPattern=6 4;edgeStyle=orthogonalEdgeStyle;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=ERzeroToMany;endSize=14;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_acc" target="tbl_orders">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_acc_ord_1" value="1" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_acc_ord"><mxGeometry x="-0.7" relative="1" as="geometry"><mxPoint x="16" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e_acc_ord_n" value="0..*" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_acc_ord"><mxGeometry x="0.7" relative="1" as="geometry"><mxPoint x="18" as="offset"/></mxGeometry></mxCell>
+
+        <mxCell id="e_slot_ord" value="RESTRICT" style="html=1;rounded=0;strokeColor=#D97706;strokeWidth=1.8;dashed=1;dashPattern=6 4;edgeStyle=orthogonalEdgeStyle;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=ERzeroToMany;endSize=14;exitX=1;exitY=0.49;exitDx=0;exitDy=0;entryX=0;entryY=0.41;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_slots" target="tbl_orders">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_slot_ord_1" value="1" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_slot_ord"><mxGeometry x="-0.7" relative="1" as="geometry"><mxPoint y="14" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e_slot_ord_n" value="0..*" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_slot_ord"><mxGeometry x="0.7" relative="1" as="geometry"><mxPoint y="14" as="offset"/></mxGeometry></mxCell>
+
+        <mxCell id="e_ord_item" value="ON DELETE CASCADE" style="html=1;rounded=0;strokeColor=#047857;strokeWidth=2.4;edgeStyle=orthogonalEdgeStyle;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;startArrow=diamondThin;startFill=1;startSize=16;endArrow=ERoneToMany;endSize=14;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_orders" target="tbl_order_items">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_ord_item_1" value="1" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_ord_item"><mxGeometry x="-0.7" relative="1" as="geometry"><mxPoint x="16" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e_ord_item_n" value="1..*" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#047857;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_ord_item"><mxGeometry x="0.7" relative="1" as="geometry"><mxPoint x="18" as="offset"/></mxGeometry></mxCell>
+
+        <mxCell id="e_type_item" value="RESTRICT" style="html=1;rounded=0;strokeColor=#D97706;strokeWidth=1.8;dashed=1;dashPattern=6 4;edgeStyle=orthogonalEdgeStyle;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=ERzeroToMany;endSize=14;exitX=1;exitY=0.45;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl_types" target="tbl_order_items">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_type_item_1" value="1" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_type_item"><mxGeometry x="-0.7" relative="1" as="geometry"><mxPoint y="14" as="offset"/></mxGeometry></mxCell>
+        <mxCell id="e_type_item_n" value="0..*" style="edgeLabel;resizable=0;html=1;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="e_type_item"><mxGeometry x="0.7" relative="1" as="geometry"><mxPoint y="14" as="offset"/></mxGeometry></mxCell>
+
+        <!-- Constraint Notes -->
+        <mxCell id="n1" value="&lt;b&gt;Ràng buộc 1 · accounts_email &amp;amp; Thành viên&lt;/b&gt;&lt;hr&gt;• UNIQUE INDEX accounts_email ON accounts (lower(email))&lt;br&gt;• CHECK (phone ~ '^0[0-9]{9}$')&lt;br&gt;• CHECK (role &lt;&gt; 'MEMBER' OR phone IS NOT NULL)&lt;br&gt;• Đăng xuất / khóa tăng session_version (FR03)" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFFBEA;strokeColor=#C9A227;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="135" width="400" height="128" as="geometry"/>
+        </mxCell>
+        <mxCell id="n2" value="&lt;b&gt;Ràng buộc 2 · Tìm kiếm unaccent (FR31)&lt;/b&gt;&lt;hr&gt;• Extension unaccent (01_extensions.sql)&lt;br&gt;• Tìm kiếm không phân biệt dấu và hoa thường&lt;br&gt;• Lọc nội bộ: artifacts(code, name); Công khai: (name, summary)" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFFBEA;strokeColor=#C9A227;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="283" width="400" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="n3" value="&lt;b&gt;Ràng buộc 3 · media_assets_one_cover (NFR13)&lt;/b&gt;&lt;hr&gt;• Partial UNIQUE INDEX (artifact_id) WHERE is_cover&lt;br&gt;• CHECK (NOT is_cover OR type = 'IMAGE')&lt;br&gt;• CHECK (visibility = 'INTERNAL' OR (source &lt;&gt; '' AND license &lt;&gt; ''))" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFFBEA;strokeColor=#C9A227;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="411" width="400" height="128" as="geometry"/>
+        </mxCell>
+        <mxCell id="n4" value="&lt;b&gt;Ràng buộc 4 · time_slots_no_overlap (FR36)&lt;/b&gt;&lt;hr&gt;• CREATE TYPE timerange AS RANGE (subtype = time)&lt;br&gt;• EXCLUDE USING gist (timerange(start_time, end_time) WITH &amp;amp;&amp;amp;)&lt;br&gt;• Chặn trùng khung giờ (409 TIME_SLOT_OVERLAP), cho phép liền kề" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFFBEA;strokeColor=#C9A227;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="559" width="400" height="128" as="geometry"/>
+        </mxCell>
+        <mxCell id="n5" value="&lt;b&gt;Ràng buộc 5 · order_items.unit_price (NFR08)&lt;/b&gt;&lt;hr&gt;• unit_price chụp giá vé tại thời điểm mua&lt;br&gt;• Giá ticket_types thay đổi không ảnh hưởng đơn cũ&lt;br&gt;• ticket_orders.code sinh 12 ký tự UUID (QR/VNPay)" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFFBEA;strokeColor=#C9A227;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="1590" y="795" width="410" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="n6" value="&lt;b&gt;Ghi chú · Bảng độc lập &amp;amp; Vòng đời&lt;/b&gt;&lt;hr&gt;• closed_days (PK day) không có FK; kiểm tra tại dayStatus (FR37)&lt;br&gt;• artifacts/exhibitions.status ∈ {DRAFT, PENDING, PUBLISHED, UNPUB}" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#FFFBEA;strokeColor=#C9A227;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="2020" y="795" width="410" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_map" value="&lt;b&gt;Ánh xạ Quan hệ OOP (CD01) → Toàn vẹn Tham chiếu CSDL Quan hệ (PostgreSQL 17)&lt;/b&gt;&lt;hr&gt;1. &lt;b&gt;Composition (Hợp thành ◆) → ON DELETE CASCADE (xanh đậm)&lt;/b&gt;: accounts → password_resets | artifacts → media_assets | exhibitions → exhibition_items | ticket_orders → order_items (+ artifacts → exhibition_items cascade dọn mục nháp).&lt;br&gt;2. &lt;b&gt;Aggregation (Tập hợp ◇) &amp;amp; Bảo toàn lịch sử → ON DELETE RESTRICT / NO ACTION (cam nét đứt)&lt;/b&gt;: zones → artifacts (RESTRICT, 409 ZONE_HAS_ARTIFACTS); ticket_types → order_items (409 TICKET_TYPE_IN_USE); time_slots → ticket_orders (409 TIME_SLOT_IN_USE); accounts → ticket_orders / artifacts / exhibitions.&lt;br&gt;3. &lt;b&gt;Kiểm soát đồng thời&lt;/b&gt;: takeSequence (UPDATE zones ... RETURNING next_seq) và lockSlotAndCountRemaining (SELECT ... FOR UPDATE trên time_slots) chống trùng mã và bán quá chỗ (NFR07)." style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Noto Sans;fontSize=11.5;fontColor=#1F2937;align=left;verticalAlign=top;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="1590" y="930" width="840" height="250" as="geometry"/>
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="leg_box" value="" style="rounded=1;arcSize=6;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.4;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1390" width="2380" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_txt" value="&lt;b&gt;Chú thích:&lt;/b&gt;  ■ E01 Người dùng (#E8EBF5)  |  ■ E02 Hiện vật &amp;amp; Media (#E6F4F1)  |  ■ E03 Triển lãm (#FDF4E3)  |  ■ E05 Bán vé &amp;amp; Soát vé (#FBECEC)  |  &lt;font color='#047857'&gt;&lt;b&gt;◆━━ ON DELETE CASCADE (Composition)&lt;/b&gt;&lt;/font&gt;  |  &lt;font color='#D97706'&gt;&lt;b&gt;◇- - ON DELETE RESTRICT / NO ACTION (Aggregation)&lt;/b&gt;&lt;/font&gt;  |  PK, FK, UQ, Crow's Foot (1, 0..*, 1..*)" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#1F2937;" vertex="1" parent="1">
+          <mxGeometry x="70" y="1414" width="2340" height="32" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="fig_cap" value="Hình 14. Sơ đồ Thực thể – Liên kết Vật lý (Physical ERD – PostgreSQL 17) – DCSV Digital CMS" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Noto Sans;fontSize=16;fontStyle=1;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1492" width="2400" height="34" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

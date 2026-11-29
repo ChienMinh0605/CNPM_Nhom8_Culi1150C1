@@ -1,175 +1,182 @@
 # DCSV Digital CMS
 
-**Phần mềm quản lý nội dung và tài nguyên số bảo tàng tích hợp (Museum Digital CMS)**, áp dụng cho
-**Bảo tàng Dòng chảy Sử Việt (DCSV)** – một bảo tàng lịch sử Việt Nam giả định, trưng bày theo 5 khu:
-Khởi nguồn, Giao thoa, Rồng bay, Vững nền, Hoàng triều.
+**Phần mềm quản lý nội dung và tài nguyên số bảo tàng tích hợp (Museum Digital CMS)**, áp dụng cho **Bảo tàng Dòng chảy Sử Việt (DCSV)** – một bảo tàng lịch sử Việt Nam giả định, trưng bày theo 5 khu: Khởi nguồn (`KN`), Giao thoa (`GT`), Rồng bay (`RB`), Vững nền (`VN`), Hoàng triều (`HT`).
 
-Đồ án môn Công nghệ phần mềm – Nhóm 8 (Culi1150C1).
+Đồ án môn Công nghệ phần mềm – Nhóm 8 (`Culi1150C1`).
 
-> **Trạng thái:** repo mới có khung dự án (backend trả `/api/health`, frontend có 4 trang giữ chỗ).
-> Chức năng nghiệp vụ sẽ làm theo sprint, xem [docs/quan-ly/backlog.md](docs/quan-ly/backlog.md).
+> **Trạng thái:** Đã hoàn thiện toàn bộ **6 Epics (`E01`–`E06`)**, **22 User Stories (`US01`–`US22`)**, **46 yêu cầu chức năng (`FR01`–`FR46`)** và **13 yêu cầu phi chức năng (`NFR01`–`NFR13`)**, kèm kiến trúc 4+1, ERD 12 bảng PostgreSQL 17, bộ dữ liệu mẫu thật và hệ thống kiểm thử V-Model 3 lớp.
+
+---
 
 ## Hệ thống làm gì
 
-Một luồng hoàn chỉnh: **nhập hiện vật → viết mô tả → duyệt → khách xem → mua vé online → soát vé QR**.
+Một luồng hoàn chỉnh khép kín: **nhập hiện vật & tải tài nguyên số → viết mô tả công chúng & lập triển lãm → duyệt nội dung 2 cấp → khách xem & tìm kiếm → mua vé online VNPay → soát vé QR & báo cáo doanh thu**.
 
-| Epic | Nội dung | User Story |
-|---|---|---|
-| E01 | Quản lý người dùng | US01–US04 |
-| E02 | Quản lý hiện vật và tài nguyên số | US05–US07 |
-| E03 | Biên tập và duyệt nội dung | US08–US11 |
-| E04 | Cổng thông tin công khai | US12–US16 |
-| E05 | Bán vé và soát vé | US17–US21 |
-| E06 | Thống kê và báo cáo | US22 |
+| Epic | Nội dung | User Story | Yêu cầu chức năng |
+|---|---|---|---|
+| **E01** | Quản lý người dùng & phân quyền (6 vai trò) | `US01`–`US04` | `FR01`–`FR08` |
+| **E02** | Quản lý hiện vật, tài nguyên số & khu trưng bày | `US05`–`US07` | `FR09`–`FR16` |
+| **E03** | Biên tập và duyệt nội dung (`DRAFT → PENDING → PUBLISHED → UNPUBLISHED`) | `US08`–`US11` | `FR17`–`FR27` |
+| **E04** | Cổng thông tin công khai (tìm kiếm không dấu `unaccent`, triển lãm) | `US12`–`US16` | `FR28`–`FR33` |
+| **E05** | Bán vé online (VNPay Sandbox, giữ chỗ 15 phút) & soát vé QR | `US17`–`US21` | `FR34`–`FR45` |
+| **E06** | Thống kê doanh thu và lượt khách vào cổng | `US22` | `FR46` |
 
-Tác nhân: Quản trị viên, Quản lý bảo tàng, Chuyên viên sưu tập, Biên tập viên, Nhân viên quầy vé (nội bộ);
-Khách tham quan, Thành viên (công chúng).
+Tác nhân: Quản trị viên (`ADMIN`), Quản lý bảo tàng (`MANAGER`), Chuyên viên sưu tập (`CURATOR`), Biên tập viên (`EDITOR`), Nhân viên quầy vé (`TICKET_STAFF`) *(nội bộ)*; Khách tham quan, Thành viên (`MEMBER`) *(công chúng)*.
 
-## Công nghệ
+---
 
-| Phần | Công nghệ |
+## Kiến trúc tổng quan & Công nghệ
+
+- **Kiến trúc:** Tách biệt Frontend – Backend qua REST API (`NFR12`), tổ chức theo Mô hình 4+1 (`docs/thiet-ke/kien-truc.md`), Backend phân tầng một chiều `Controller → Service → Repository → Model / Integration / Utils`, Frontend dùng Observer Pattern (`Session extends ChangeNotifier`, `ListenableBuilder`, `GoRouter`).
+- **CSDL & Dữ liệu thật:** PostgreSQL 17 (`postgres:17-alpine`, 12 bảng vật lý, `unaccent`, `EXCLUDE USING gist`, `SELECT ... FOR UPDATE`), nạp sẵn **5 khu trưng bày**, **36 hiện vật lịch sử Việt Nam**, **57 ảnh**, **24 video YouTube**, **4 triển lãm** (`2 CURRENT`, `1 UPCOMING`, `1 PAST`), **4 loại vé** và **6 tài khoản thử** (đủ 6 vai trò).
+
+| Thành phần | Công nghệ / Triển khai |
 |---|---|
-| Giao diện | Flutter (Web): cổng công khai, trang quản trị, màn hình soát vé |
-| Backend | C++20 + Drogon (REST API) |
-| CSDL | PostgreSQL 17 (extension `unaccent`) |
-| Triển khai | Docker Compose |
-| Dịch vụ ngoài | VNPay Sandbox (thanh toán), Cloudinary (lưu ảnh), Brevo (email) |
-| Kiểm thử | GoogleTest (backend), `flutter test` (frontend) |
+| **Giao diện** | Flutter Web (`>= 3.47.0` / Dart `^3.13.0`): cổng công khai, trang quản trị, màn hình soát vé (`mobile_scanner`, `qr_flutter`, `go_router`) |
+| **Backend** | C++20 + Drogon REST API (`dcsv_core`, `dcsv_models`, `dcsv_server`), `libqrencode`, OpenSSL HMAC, bcrypt (`libxcrypt`), `ExpiredOrderJob` |
+| **CSDL** | PostgreSQL 17 (`postgres:17-alpine`, extension `unaccent`, kiểu `timerange`) |
+| **Hạ tầng Docker** | `docker-compose.yml` gồm **3 containers**: `db` (`:5432`), `backend` (`:8080`, volume `media_data:/data/media`), `mailpit` (`:8025` Web UI / `:1025` SMTP) |
+| **Tích hợp ngoài** | `PaymentGateway` → `VnpayGateway` (VNPay Sandbox), `EmailSender` → `Mailer` (SMTP qua `libcurl`: Mailpit dev / Brevo prod), `ImageStorage` → `MediaStorage` |
+| **Kiểm thử (V&V)** | 3 lớp: **12 file GoogleTest C++** (`backend/tests`), **13 file Flutter test** (`frontend/test`), **System & NFR Python script** (`docs/kiem-thu/kiem-chung-he-thong-va-nfr.py`) |
+
+---
 
 ## Cấu trúc thư mục
 
-```
-backend/            Máy chủ REST: C++20 + Drogon
-  src/controllers   Nhận yêu cầu HTTP, trả JSON
-  src/services      Quy tắc nghiệp vụ
-  src/repositories  Truy vấn CSDL
-  src/models        Thực thể và DTO
-  src/filters       Kiểm tra đăng nhập và vai trò
-  src/integrations  VNPay, Brevo, Cloudinary
-  src/jobs          Việc chạy định kỳ (hủy đơn quá hạn)
-  src/utils         Hàm dùng chung, logic thuần C++
-  tests             Unit test (GoogleTest)
+```text
+backend/            Máy chủ REST C++20 + Drogon
+  src/controllers   15 REST Controllers (chỉ xử lý HTTP, gọi Service)
+  src/services      14 Services (quy tắc nghiệp vụ, giao dịch, tích hợp)
+  src/repositories  12 Repositories (truy vấn SQL PostgreSQL 17)
+  src/models        Thực thể (Content, Artifact, Exhibition, TicketOrder...) & DTO
+  src/filters       Bộ lọc xác thực JWT và phân quyền theo vai trò (AuthFilters)
+  src/integrations  Interface & cài đặt: PaymentGateway/VnpayGateway, EmailSender/Mailer, ImageStorage/MediaStorage
+  src/jobs          Tác vụ định kỳ hủy đơn quá hạn 15 phút (ExpiredOrderJob)
+  src/utils         Logic thuần C++ (Jwt, Password, VnpaySignature, QrPng, ContentRules, MediaRules...)
+  tests             12 bộ Unit Test (GoogleTest v1.15.2)
 frontend/           Giao diện Flutter Web
-  lib/core          Cấu hình, gọi API, định tuyến, định dạng
-  lib/features      Mỗi nhóm chức năng một thư mục
-database/init       File SQL chạy khi tạo CSDL mới
-docs/               Đặc tả, thiết kế, sơ đồ UML, backlog
-docker-compose.yml  PostgreSQL + backend
+  lib/core          Cấu hình, ApiClient, Session (ChangeNotifier), GoRouter, Theme, Formatters
+  lib/features      portal (cổng công khai & mua vé), auth, admin, checkin
+  test              13 bộ Unit & Widget Test (flutter test)
+database/           Tài nguyên CSDL & dữ liệu mẫu
+  init/             01_extensions.sql .. 05_seed_trien_lam.sql (36 hiện vật, 4 triển lãm, 4 loại vé, 6 tài khoản)
+  anh-hien-vat/     57 ảnh & video.json (24 video YouTube)
+  nap_anh_video.py  Script nạp ảnh và video vào backend qua API
+docs/               Tài liệu đặc tả, kiến trúc 4+1, ERD, API, UML, V-Model, RTM & backlog
+docker-compose.yml  3 containers: db (PostgreSQL 17) + backend (:8080) + mailpit (:8025)
 ```
+
+---
 
 ## Chạy dự án
 
 ### Cần cài trước
 
 - Git
-- Docker và Docker Compose (plugin `docker compose`)
-- Flutter SDK bản stable, từ 3.47 trở lên (để chạy frontend)
+- Docker và Docker Compose (`docker compose`)
+- Flutter SDK bản stable từ `3.47` trở lên (để chạy/build frontend)
+- Python 3 *(tùy chọn, dùng cho script nạp ảnh/video và script kiểm chứng hệ thống/NFR)*
 
 ### 1. Lấy mã nguồn và tạo file cấu hình
 
 ```bash
 git clone https://github.com/ChienMinh0605/CNPM_Nhom8_Culi1150C1.git
-```
-
-```bash
 cd CNPM_Nhom8_Culi1150C1
-```
-
-```bash
 cp .env.example .env
 ```
 
-Mở `.env` và đổi `POSTGRES_PASSWORD`, `JWT_SECRET`. Các khóa VNPay, Cloudinary, SMTP để trống cho tới khi làm tới phần đó.
+Mở `.env` và đổi `POSTGRES_PASSWORD`, `JWT_SECRET` (cùng `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` nếu chạy thanh toán VNPay Sandbox).
 
-### 2. Chạy CSDL và backend
+### 2. Khởi động CSDL, Backend, Mailpit và nạp ảnh/video
 
 ```bash
-docker compose up --build
+docker compose up --build -d
 ```
 
-Lần đầu sẽ tải image và biên dịch backend nên mất vài phút. Kiểm tra:
+Kiểm tra dịch vụ:
 
 ```bash
 curl http://localhost:8080/api/health
-```
-
-```bash
 curl http://localhost:8080/api/health/db
 ```
 
-Kết quả mong đợi lần lượt là `{"service":"dcsv-backend","status":"ok"}` và `{"database":"ok"}`.
+Kết quả mong đợi: `{"service":"dcsv-backend","status":"ok"}` và `{"database":"ok"}`.
 
-Email backend gửi (quên mật khẩu, email vé) không ra ngoài mà vào Mailpit, xem ở http://localhost:8025.
+Nạp **57 ảnh** và **24 video YouTube** cho 36 hiện vật thật (lần đầu khi volume còn trống; chạy lại nhiều lần vẫn an toàn):
 
-### 3. Chạy frontend
+```bash
+DCSV_PASSWORD=123456789 python3 database/nap_anh_video.py http://localhost:8080
+```
+
+Email do backend gửi (đặt lại mật khẩu, email vé kèm QR) được chuyển vào Mailpit khi phát triển, xem tại `http://localhost:8025`.
+
+### 3. Chạy Frontend (Flutter Web)
 
 ```bash
 cd frontend
-```
-
-```bash
 flutter pub get
-```
-
-```bash
 flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080
 ```
 
-Trang chủ sẽ báo «Đã kết nối backend» nếu bước 2 đang chạy.
-Nếu Flutter báo thiếu file nền tảng web, chạy `flutter create --platforms web .` một lần trong thư mục `frontend/`.
+Nếu Flutter báo thiếu tệp nền tảng web, chạy `flutter create --platforms web .` một lần trong `frontend/`.
 
-### Chạy kiểm thử
+---
 
-Backend (không cần cài Drogon, chỉ cần CMake và g++):
+## Chạy kiểm thử (3 lớp V&V)
+
+### Lớp 1: Unit Test Backend (C++20 / GoogleTest — 12 tệp test, không cần cài Drogon)
 
 ```bash
 cmake -S backend -B backend/build -DBUILD_SERVER=OFF -DBUILD_TESTS=ON
-```
-
-```bash
 cmake --build backend/build
-```
-
-```bash
 ctest --test-dir backend/build --output-on-failure
 ```
 
-Frontend:
+### Lớp 2: Phân tích tĩnh & Unit/Widget Test Frontend (Flutter — 13 tệp test)
 
 ```bash
-cd frontend && flutter test
+cd frontend
+flutter analyze
+flutter test
 ```
 
-## Tài liệu
+### Lớp 3: Kiểm chứng Hệ thống & NFR tự động (Python 3 stdlib, yêu cầu Docker stack đang chạy)
 
-- [Tài liệu đặc tả yêu cầu](docs/yeu-cau/DacTaYeuCau_DCSV_DigitalCMS.docx): 22 User Story, 46 FR, 13 NFR
-- [Ma trận phân quyền v1.0](docs/yeu-cau/MaTranPhanQuyen_DCSV_DigitalCMS_v10.docx)
-- [Kiến trúc và cách tổ chức mã nguồn](docs/thiet-ke/kien-truc.md)
-- [Bản nháp API](docs/thiet-ke/api.md)
-- [Sơ đồ UML và danh sách hình](docs/README.md)
-- [Backlog theo sprint](docs/quan-ly/backlog.md)
-- [Quy ước làm việc của nhóm](CONTRIBUTING.md)
+```bash
+python3 docs/kiem-thu/kiem-chung-he-thong-va-nfr.py --base-url http://localhost:8080
+# Kèm kiểm chứng trọn luồng VNPay IPN, Idempotency & Soát vé QR 1 lần:
+python3 docs/kiem-thu/kiem-chung-he-thong-va-nfr.py --base-url http://localhost:8080 --vnpay-secret "<VNPAY_HASH_SECRET>" --threads 20
+```
 
-## Kế hoạch
+Chi tiết chiến lược V-Model và 24 ca kiểm thử hệ thống xem tại [Kế hoạch kiểm thử V-Model](docs/kiem-thu/ke-hoach-kiem-thu-v-model.md) và [Ma trận truy vết RTM](docs/kiem-thu/ma-tran-truy-vet-va-test-case.md).
 
-Mỗi người làm trọn một mảng, 3 mảng chạy song song qua 3 sprint:
+---
 
-| Người | Mảng | User Story |
-|---|---|---|
-| Trung | Tài khoản, phân quyền và cổng công khai | US01–US04, US11–US16 |
-| Hải | Hiện vật, biên tập và duyệt, báo cáo | US05–US10, US22 |
-| Chiến | Bán vé và soát vé | US17–US21 |
+## Tài liệu dự án
 
-Thứ tự: thiết kế chi tiết (ERD, wireframe, API) → Sprint 1 → Sprint 2 → Sprint 3 → kiểm thử và demo.
-Chi tiết từng sprint: [docs/quan-ly/backlog.md](docs/quan-ly/backlog.md).
+| Tài liệu | Nội dung chính |
+|---|---|
+| [Đặc tả yêu cầu (SRS)](docs/yeu-cau/DacTaYeuCau_DCSV_DigitalCMS.docx) | 22 User Stories (`US01`–`US22`), 46 FR (`FR01`–`FR46`), 13 NFR (`NFR01`–`NFR13`) |
+| [Ma trận phân quyền v1.0](docs/yeu-cau/MaTranPhanQuyen_DCSV_DigitalCMS_v10.docx) | Phạm vi truy cập và hành động của 6 vai trò & khách |
+| [Kiến trúc hệ thống 4+1](docs/thiet-ke/kien-truc.md) | 4+1 Views, MVC + Service + Repository, OOP, Observer Pattern, quyết định thiết kế |
+| [Mô hình dữ liệu vật lý (ERD)](docs/thiet-ke/erd.md) | 12 bảng PostgreSQL 17, [ERD_DCSV.png](docs/thiet-ke/ERD_DCSV.png), ánh xạ Composition/Aggregation |
+| [Đặc tả REST API chính thức](docs/thiet-ke/api.md) | Toàn bộ endpoint E01–E06, payload JSON và mã lỗi |
+| [Danh mục tài liệu & Sơ đồ UML](docs/README.md) | Tổng hợp sơ đồ tổng quan (Hình 1), 12 sơ đồ UML (Hình 2–13), ERD (Hình 14), V-Model (Hình 15) |
+| [Kế hoạch kiểm thử V-Model](docs/kiem-thu/ke-hoach-kiem-thu-v-model.md) | Ánh xạ V-Model, phân biệt Verification/Validation, thiết kế ca kiểm thử EP/BVA/State |
+| [Ma trận truy vết & Test Case (RTM)](docs/kiem-thu/ma-tran-truy-vet-va-test-case.md) | Phủ 100% 22 US / 46 FR / 13 NFR và 24 kịch bản kiểm thử trọng yếu |
+| [Nguồn dữ liệu hiện vật](docs/du-lieu/nguon-hien-vat.md) | Nguồn khảo cổ, hình ảnh, giấy phép của 36 hiện vật trong 5 khu |
+| [Backlog theo sprint](docs/quan-ly/backlog.md) | Tiến độ hoàn thiện 3 sprint và phân công thành viên |
+| [Quy ước làm việc của nhóm](CONTRIBUTING.md) | Quy trình Git, quy chuẩn mã nguồn C++/Flutter và kiểm duyệt PR |
+
+---
 
 ## Nhóm thực hiện
 
-Nhóm 8 – Culi1150C1, môn Công nghệ phần mềm, Khoa Điện tử và Trí tuệ nhân tạo,
+Nhóm 8 – `Culi1150C1`, môn Công nghệ phần mềm, Khoa Điện tử và Trí tuệ nhân tạo,
 Trường Đại học Bách khoa – Đại học Đà Nẵng.
 
-- Lê Minh Chiến
-- Nguyễn Đức Hải
-- Đinh Tiến Trung
+- **Lê Minh Chiến** — Bán vé, soát vé (`E05`) & hạ tầng kiểm thử/tích hợp
+- **Nguyễn Đức Hải** — Hiện vật, biên tập, duyệt nội dung & báo cáo (`E02`, `E03`, `E06`)
+- **Đinh Tiến Trung** — Tài khoản, phân quyền, cổng công khai & triển lãm (`E01`, `E03`, `E04`)
 
-Giảng viên hướng dẫn: TS. Đào Duy Tuấn
+Giảng viên hướng dẫn: **TS. Đào Duy Tuấn**

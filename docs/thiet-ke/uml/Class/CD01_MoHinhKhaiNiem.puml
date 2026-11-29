@@ -166,7 +166,7 @@ enum OrderStatus {
 Account "1" -- "0..*" Content : tạo >
 Content <|-- Artifact
 Content <|-- Exhibition
-ExhibitionZone "1" -- "0..*" Artifact : thuộc <
+ExhibitionZone "1" o-- "0..*" Artifact : thuộc <
 Artifact "1" *-- "0..*" MediaAsset
 Exhibition "1" *-- "1..*" ExhibitionItem
 ExhibitionItem "0..*" -- "1" Artifact : trưng bày >
@@ -185,4 +185,8 @@ end note
 note bottom of TicketOrder
   Vòng đời TicketOrder theo Hình 9.
 end note
+
+legend bottom left
+  **Chú thích:**  ─── Liên kết   |   ◇── Tập hợp (aggregation)   |   ◆── Hợp thành (composition)   |   ──▷ Kế thừa   |   //Số ở hai đầu đường nối là bội số: 1, 0..*, 1..*//
+endlegend
 @enduml
