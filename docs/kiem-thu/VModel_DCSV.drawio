@@ -1,0 +1,145 @@
+<mxfile host="Electron" type="device">
+  <diagram id="vmodel-dcsv" name="V-Model DCSV Digital CMS">
+    <mxGraphModel dx="1840" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1820" pageHeight="1060" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="title" value="&lt;b&gt;Quy trình chữ V (V-Model) – Đảm bảo Chất lượng &amp; Kiểm chứng / Thẩm định (V&amp;V) – DCSV Digital CMS&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Noto Sans;fontSize=19;fontStyle=1;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="60" y="14" width="1700" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Mô phỏng chuẩn Ian Sommerville (Software Engineering, Ch.02 – Slide 30), ánh xạ trực tiếp tạo tác thực tế của dự án DCSV Digital CMS" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontStyle=2;fontColor=#4B5563;" vertex="1" parent="1">
+          <mxGeometry x="60" y="48" width="1700" height="22" as="geometry"/>
+        </mxCell>
+
+        <!-- Column Headers -->
+        <mxCell id="hdr_left" value="NHÁNH TRÁI: XÂY DỰNG &amp; CHI TIẾT HÓA (Từ trên xuống dưới)" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#9CA3AF;strokeWidth=1.2;fontFamily=Noto Sans;fontSize=12;fontStyle=1;fontColor=#1F2937;" vertex="1" parent="1">
+          <mxGeometry x="30" y="78" width="465" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="hdr_mid" value="TRUY VẾT &amp; KẾ HOẠCH KIỂM THỬ (TEST PLANS)" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFBEA;strokeColor=#C9A227;strokeWidth=1.2;fontFamily=Noto Sans;fontSize=12;fontStyle=1;fontColor=#5B4A1E;" vertex="1" parent="1">
+          <mxGeometry x="570" y="78" width="380" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="hdr_right" value="NHÁNH PHẢI: KIỂM CHỨNG &amp; THẨM ĐỊNH – V&amp;V (Từ dưới lên trên)" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#9CA3AF;strokeWidth=1.2;fontFamily=Noto Sans;fontSize=12;fontStyle=1;fontColor=#1F2937;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="78" width="490" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="hdr_vv" value="PHÂN VÙNG V&amp;V" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#9CA3AF;strokeWidth=1.2;fontFamily=Noto Sans;fontSize=12;fontStyle=1;fontColor=#1F2937;" vertex="1" parent="1">
+          <mxGeometry x="1535" y="78" width="255" height="28" as="geometry"/>
+        </mxCell>
+
+        <!-- V&V Right Zone Callouts -->
+        <mxCell id="zone_val" value="&lt;font color=&quot;#1E3A5F&quot; style=&quot;font-size:14px&quot;&gt;&lt;b&gt;VALIDATION&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;i&gt;&quot;Are we building the right product?&quot;&lt;/i&gt;&lt;hr style=&quot;border:none;border-top:1px solid #3B6FB6;margin:6px 0&quot;&gt;Thẩm định đáp ứng nhu cầu thực tế:&lt;br&gt;• 7 tác nhân &amp;amp; 6 Epics (US01–US22)&lt;br&gt;• Dữ liệu thật: 36 hiện vật, 57 ảnh,&lt;br&gt;  24 video YouTube, 4 triển lãm mẫu&lt;br&gt;• 13 Yêu cầu phi chức năng (NFR01–NFR13)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F4F8FE;strokeColor=#3B6FB6;strokeWidth=1.5;dashed=1;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1535" y="120" width="255" height="296" as="geometry"/>
+        </mxCell>
+        <mxCell id="zone_ver" value="&lt;font color=&quot;#155E52&quot; style=&quot;font-size:14px&quot;&gt;&lt;b&gt;VERIFICATION&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;i&gt;&quot;Are we building the product right?&quot;&lt;/i&gt;&lt;hr style=&quot;border:none;border-top:1px solid #1F7A6B;margin:6px 0&quot;&gt;Kiểm chứng đúng đặc tả &amp;amp; thiết kế:&lt;br&gt;• Kiểm tra tĩnh: C++20 (-std=c++20),&lt;br&gt;  flutter analyze, GitHub Actions CI&lt;br&gt;• Thanh tra chéo SRS, Ma trận phân quyền&lt;br&gt;  v1.0, sơ đồ UML &amp;amp; lược đồ SQL&lt;br&gt;• Unit Test: 11+1 GoogleTest &amp;amp; 13 Flutter&lt;br&gt;• Tích hợp API, RBAC 401/403, PostgreSQL&lt;br&gt;  FOR UPDATE / EXCLUDE gist, VNPay IPN" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F2FAF8;strokeColor=#1F7A6B;strokeWidth=1.5;dashed=1;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1535" y="444" width="255" height="490" as="geometry"/>
+        </mxCell>
+
+        <!-- LEFT BRANCH NODES -->
+        <mxCell id="L1" value="&lt;font color=&quot;#1E3A5F&quot; style=&quot;font-size:13px&quot;&gt;&lt;b&gt;1. Phân tích yêu cầu người dùng&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot;&gt;&lt;i&gt;(User Requirements)&lt;/i&gt;&lt;/font&gt;&lt;hr style=&quot;border:none;border-top:1px solid #3B6FB6;margin:5px 0&quot;&gt;• 6 Epics (E01–E06), 22 User Stories (US01–US22)&lt;br&gt;• 7 Tác nhân (5 nội bộ + Khách, Thành viên)&lt;br&gt;• Biểu đồ Use Case: UC01–UC03&lt;br&gt;• Tài liệu: &lt;i&gt;DacTaYeuCau_DCSV_DigitalCMS.docx&lt;/i&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FD;strokeColor=#3B6FB6;strokeWidth=1.8;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="120" width="430" height="132" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="L2" value="&lt;font color=&quot;#2E3A6E&quot; style=&quot;font-size:13px&quot;&gt;&lt;b&gt;2. Đặc tả yêu cầu phần mềm&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot;&gt;&lt;i&gt;(System / Software Specification)&lt;/i&gt;&lt;/font&gt;&lt;hr style=&quot;border:none;border-top:1px solid #4F5D95;margin:5px 0&quot;&gt;• 46 Yêu cầu chức năng (FR01–FR46), 13 NFR (NFR01–NFR13)&lt;br&gt;• Ma trận phân quyền v1.0 (chốt quyền &amp;amp; phạm vi vai trò)&lt;br&gt;• Biểu đồ Hoạt động &amp;amp; Trạng thái: AD01–AD03, SM01–SM02&lt;br&gt;• Tài liệu: &lt;i&gt;MaTranPhanQuyen_DCSV_DigitalCMS_v10.docx&lt;/i&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E8EBF5;strokeColor=#4F5D95;strokeWidth=1.8;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="100" y="280" width="430" height="136" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="L3" value="&lt;font color=&quot;#155E52&quot; style=&quot;font-size:13px&quot;&gt;&lt;b&gt;3. Thiết kế kiến trúc hệ thống&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot;&gt;&lt;i&gt;(Architectural Design)&lt;/i&gt;&lt;/font&gt;&lt;hr style=&quot;border:none;border-top:1px solid #1F7A6B;margin:5px 0&quot;&gt;• Kiến trúc 4+1, MVC + Layered + Repository (&lt;i&gt;kien-truc.md&lt;/i&gt;)&lt;br&gt;• ERD 12 bảng PostgreSQL 17 (&lt;i&gt;02_schema.sql&lt;/i&gt;), đặc tả &lt;i&gt;api.md&lt;/i&gt;&lt;br&gt;• Biểu đồ Tuần tự: SD01–SD02 (VNPay IPN, Soát vé QR)&lt;br&gt;• Docker Compose (db, backend, mailpit) + Flutter Web" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E6F4F1;strokeColor=#1F7A6B;strokeWidth=1.8;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="170" y="444" width="430" height="138" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="L4" value="&lt;font color=&quot;#7A4B0E&quot; style=&quot;font-size:13px&quot;&gt;&lt;b&gt;4. Thiết kế chi tiết lớp &amp;amp; thành phần&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot;&gt;&lt;i&gt;(Detailed Component Design)&lt;/i&gt;&lt;/font&gt;&lt;hr style=&quot;border:none;border-top:1px solid #B7791F;margin:5px 0&quot;&gt;• CD01: Lớp trừu tượng &lt;i&gt;Content&lt;/i&gt;, Composition / Aggregation&lt;br&gt;• CD02: DI &lt;i&gt;PaymentGateway&lt;/i&gt;, &lt;i&gt;EmailSender&lt;/i&gt;, &lt;i&gt;ImageStorage&lt;/i&gt;&lt;br&gt;• Tách logic thuần C++: thư viện &lt;i&gt;dcsv_core&lt;/i&gt; &amp;amp; &lt;i&gt;dcsv_models&lt;/i&gt;&lt;br&gt;• Frontend core: &lt;i&gt;router.dart&lt;/i&gt;, &lt;i&gt;validators.dart&lt;/i&gt;, &lt;i&gt;formatters.dart&lt;/i&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FDF4E3;strokeColor=#B7791F;strokeWidth=1.8;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="240" y="610" width="420" height="168" as="geometry"/>
+        </mxCell>
+
+        <!-- BOTTOM OF V -->
+        <mxCell id="B5" value="&lt;font color=&quot;#7F1D1D&quot; style=&quot;font-size:13px&quot;&gt;&lt;b&gt;5. Hiện thực hóa &amp;amp; Kiểm tra tĩnh (Implementation &amp;amp; Static Checks)&lt;/b&gt;&lt;/font&gt;&lt;hr style=&quot;border:none;border-top:1px solid #B23A3A;margin:5px 0&quot;&gt;• Cài đặt Backend C++20 (Drogon) + Frontend Flutter Web + PostgreSQL 17 (&lt;i&gt;unaccent&lt;/i&gt;, &lt;i&gt;gist&lt;/i&gt;)&lt;br&gt;• Biên dịch tĩnh &lt;i&gt;-std=c++20&lt;/i&gt; (CMake) · &lt;i&gt;flutter analyze&lt;/i&gt; · GitHub Actions CI · Thanh tra SRS / UML / SQL" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FBECEC;strokeColor=#B23A3A;strokeWidth=2.0;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=center;verticalAlign=middle;spacingLeft=12;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="460" y="818" width="600" height="116" as="geometry"/>
+        </mxCell>
+
+        <!-- RIGHT BRANCH NODES -->
+        <mxCell id="R4" value="&lt;font color=&quot;#7A4B0E&quot; style=&quot;font-size:13px&quot;&gt;&lt;b&gt;4'. Kiểm thử đơn vị&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot;&gt;&lt;i&gt;(Unit Testing · [Verification])&lt;/i&gt;&lt;/font&gt;&lt;hr style=&quot;border:none;border-top:1px solid #B7791F;margin:5px 0&quot;&gt;• GoogleTest C++ (11 file hiện có + &lt;i&gt;OopDesignTest.cc&lt;/i&gt;):&lt;br&gt;  &lt;i&gt;AuthUtilsTest.cc, ArtifactCodeTest.cc, ArtifactModelsTest.cc,&lt;br&gt;  ContentModelsTest.cc, ContentRulesTest.cc, DateTimeTest.cc,&lt;br&gt;  EmailReportTest.cc, ExhibitionModelsTest.cc, MediaRulesTest.cc,&lt;br&gt;  ModelsTest.cc, VnpaySignatureTest.cc, OopDesignTest.cc&lt;/i&gt;&lt;br&gt;• + 13 file Flutter unit/widget test (&lt;i&gt;frontend/test/*.dart&lt;/i&gt;)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FDF4E3;strokeColor=#B7791F;strokeWidth=1.8;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="855" y="610" width="485" height="168" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="R3" value="&lt;font color=&quot;#155E52&quot; style=&quot;font-size:13px&quot;&gt;&lt;b&gt;3'. Kiểm thử tích hợp &amp;amp; API&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot;&gt;&lt;i&gt;(Integration Testing · [Verification])&lt;/i&gt;&lt;/font&gt;&lt;hr style=&quot;border:none;border-top:1px solid #1F7A6B;margin:5px 0&quot;&gt;• Giao dịch PostgreSQL (&lt;i&gt;FOR UPDATE&lt;/i&gt;, &lt;i&gt;EXCLUDE USING gist&lt;/i&gt;)&lt;br&gt;• RBAC &lt;i&gt;AuthFilters&lt;/i&gt; (401/403), VNPay HMAC-SHA512 IPN&lt;br&gt;• Mailpit SMTP (cổng 8025), &lt;i&gt;MediaStorage&lt;/i&gt; (&lt;i&gt;/data/media&lt;/i&gt;)&lt;br&gt;• &lt;i&gt;ExpiredOrderJob&lt;/i&gt; tự hủy đơn quá hạn 15 phút (FR41)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E6F4F1;strokeColor=#1F7A6B;strokeWidth=1.8;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="925" y="444" width="445" height="138" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="R2" value="&lt;font color=&quot;#2E3A6E&quot; style=&quot;font-size:13px&quot;&gt;&lt;b&gt;2'. Kiểm thử hệ thống &amp;amp; NFR&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot;&gt;&lt;i&gt;(System Testing · [Validation])&lt;/i&gt;&lt;/font&gt;&lt;hr style=&quot;border:none;border-top:1px solid #4F5D95;margin:5px 0&quot;&gt;• &lt;i&gt;kiem-chung-he-thong-va-nfr.py&lt;/i&gt; (Python 3 stdlib)&lt;br&gt;• Độ trễ NFR01 (&amp;lt; 2s tra cứu/soát vé, &amp;lt; 3s cổng công khai)&lt;br&gt;• Bảo mật NFR03/04 (không rò rỉ trường &amp;amp; ảnh nội bộ)&lt;br&gt;• Stress test 20 luồng đồng thời chống bán lố (NFR07), NFR06 IPN" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E8EBF5;strokeColor=#4F5D95;strokeWidth=1.8;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="995" y="280" width="445" height="136" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="R1" value="&lt;font color=&quot;#1E3A5F&quot; style=&quot;font-size:13px&quot;&gt;&lt;b&gt;1'. Kiểm thử chấp nhận (UAT)&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#4B5563&quot;&gt;&lt;i&gt;(Acceptance Testing · [Validation])&lt;/i&gt;&lt;/font&gt;&lt;hr style=&quot;border:none;border-top:1px solid #3B6FB6;margin:5px 0&quot;&gt;• Kịch bản nghiệm thu UAT theo 7 tác nhân &amp;amp; 6 Epics (US01–US22)&lt;br&gt;• Dữ liệu thật: 36 hiện vật, 57 ảnh, 24 video, 4 triển lãm mẫu&lt;br&gt;• Luồng E2E: nhập → viết bài → duyệt → xem → mua vé QR → soát vé" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF2FD;strokeColor=#3B6FB6;strokeWidth=1.8;fontFamily=Noto Sans;fontSize=11;fontColor=#1F2937;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" vertex="1" parent="1">
+          <mxGeometry x="1065" y="120" width="445" height="132" as="geometry"/>
+        </mxCell>
+
+        <!-- VERTICAL / V-FLOW ARROWS -->
+        <mxCell id="e_L1_L2" value="" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=8;strokeColor=#374151;strokeWidth=1.8;exitX=0.58;exitY=1;exitDx=0;exitDy=0;entryX=0.42;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="L1" target="L2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_L2_L3" value="" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=8;strokeColor=#374151;strokeWidth=1.8;exitX=0.58;exitY=1;exitDx=0;exitDy=0;entryX=0.42;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="L2" target="L3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_L3_L4" value="" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=8;strokeColor=#374151;strokeWidth=1.8;exitX=0.58;exitY=1;exitDx=0;exitDy=0;entryX=0.42;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="L3" target="L4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_L4_B5" value="" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=8;strokeColor=#374151;strokeWidth=1.8;exitX=0.65;exitY=1;exitDx=0;exitDy=0;entryX=0.18;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="L4" target="B5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_B5_R4" value="" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=8;strokeColor=#374151;strokeWidth=1.8;exitX=0.82;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="B5" target="R4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_R4_R3" value="" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=8;strokeColor=#374151;strokeWidth=1.8;exitX=0.58;exitY=0;exitDx=0;exitDy=0;entryX=0.42;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="R4" target="R3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_R3_R2" value="" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=8;strokeColor=#374151;strokeWidth=1.8;exitX=0.58;exitY=0;exitDx=0;exitDy=0;entryX=0.42;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="R3" target="R2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_R2_R1" value="" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=8;strokeColor=#374151;strokeWidth=1.8;exitX=0.58;exitY=0;exitDx=0;exitDy=0;entryX=0.42;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="R2" target="R1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- HORIZONTAL TRACEABILITY LINKS -->
+        <mxCell id="t_1" value="Kế hoạch Kiểm thử Chấp nhận (Acceptance Test Plan · UAT)" style="html=1;dashed=1;dashPattern=6 4;startArrow=open;startSize=9;endArrow=open;endSize=9;strokeColor=#3B6FB6;strokeWidth=1.6;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#1E3A5F;labelBackgroundColor=#FFFBEA;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="L1" target="R1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_2" value="Kế hoạch Kiểm thử Hệ thống &amp; NFR (System Test Plan)" style="html=1;dashed=1;dashPattern=6 4;startArrow=open;startSize=9;endArrow=open;endSize=9;strokeColor=#4F5D95;strokeWidth=1.6;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#2E3A6E;labelBackgroundColor=#FFFBEA;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="L2" target="R2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_3" value="Kế hoạch Kiểm thử Tích hợp &amp; API (Integration Test Plan)" style="html=1;dashed=1;dashPattern=6 4;startArrow=open;startSize=9;endArrow=open;endSize=9;strokeColor=#1F7A6B;strokeWidth=1.6;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#155E52;labelBackgroundColor=#FFFBEA;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="L3" target="R3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_4" value="Kế hoạch KT Đơn vị&lt;br&gt;(Unit Test Plan)" style="html=1;dashed=1;dashPattern=6 4;startArrow=open;startSize=9;endArrow=open;endSize=9;strokeColor=#B7791F;strokeWidth=1.6;fontFamily=Noto Sans;fontSize=11;fontStyle=1;fontColor=#7A4B0E;labelBackgroundColor=#FFFBEA;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="L4" target="R4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Connectors to Verification/Validation Zones -->
+        <mxCell id="z_1" value="" style="html=1;dashed=1;dashPattern=3 3;endArrow=none;strokeColor=#3B6FB6;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.22;entryDx=0;entryDy=0;" edge="1" parent="1" source="R1" target="zone_val">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="z_2" value="" style="html=1;dashed=1;dashPattern=3 3;endArrow=none;strokeColor=#3B6FB6;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.78;entryDx=0;entryDy=0;" edge="1" parent="1" source="R2" target="zone_val">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="z_3" value="" style="html=1;dashed=1;dashPattern=3 3;endArrow=none;strokeColor=#1F7A6B;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.14;entryDx=0;entryDy=0;" edge="1" parent="1" source="R3" target="zone_ver">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="z_4" value="" style="html=1;dashed=1;dashPattern=3 3;endArrow=none;strokeColor=#1F7A6B;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.51;entryDx=0;entryDy=0;" edge="1" parent="1" source="R4" target="zone_ver">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="z_5" value="" style="html=1;dashed=1;dashPattern=3 3;endArrow=none;strokeColor=#1F7A6B;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.88;entryDx=0;entryDy=0;" edge="1" parent="1" source="B5" target="zone_ver">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- LEGEND -->
+        <mxCell id="legend_bg" value="" style="rounded=1;arcSize=6;html=1;fillColor=#F9FAFB;strokeColor=#D1D5DB;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="968" width="1760" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend_txt" value="&lt;b&gt;Chú thích:&lt;/b&gt;   ■ &lt;font color=&quot;#1E3A5F&quot;&gt;Yêu cầu ↔ Chấp nhận (Validation)&lt;/font&gt;   |   ■ &lt;font color=&quot;#2E3A6E&quot;&gt;Đặc tả SRS ↔ Hệ thống &amp;amp; NFR&lt;/font&gt;   |   ■ &lt;font color=&quot;#155E52&quot;&gt;Kiến trúc ↔ Tích hợp API&lt;/font&gt;   |   ■ &lt;font color=&quot;#7A4B0E&quot;&gt;Thiết kế chi tiết ↔ Unit Test&lt;/font&gt;   |   ■ &lt;font color=&quot;#7F1D1D&quot;&gt;Hiện thực &amp;amp; Kiểm tra tĩnh&lt;/font&gt;   |   &lt;b&gt;&amp;lt;- - -&amp;gt;&lt;/b&gt; Truy vết hai chiều (RTM)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#1F2937;" vertex="1" parent="1">
+          <mxGeometry x="46" y="978" width="1728" height="38" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

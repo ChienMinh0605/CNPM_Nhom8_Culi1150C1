@@ -36,6 +36,7 @@ Task<HttpResponsePtr> CheckInController::checkIn(HttpRequestPtr req) {
     co_return dcsv::makeError(drogon::k400BadRequest, "INVALID_INPUT",
                               "Cần có mã vé");
   }
-  co_return HttpResponse::newHttpJsonResponse(
-      co_await dcsv::CheckInService::checkIn(code));
+  const dcsv::CheckInResult result =
+      co_await dcsv::CheckInService::checkIn(code);
+  co_return dcsv::modelResponse(result);
 }

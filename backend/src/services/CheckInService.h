@@ -1,18 +1,18 @@
 #pragma once
 
 #include <drogon/utils/coroutine.h>
-#include <json/json.h>
 
 #include <string>
+
+#include "models/CheckInResult.h"
 
 namespace dcsv {
 
 // US21 – Soát vé bằng mã QR (FR44, FR45).
 class CheckInService {
  public:
-  // { valid, reason, order }. Vé hợp lệ được chuyển sang Đã sử dụng.
-  // reason rỗng khi hợp lệ; order là null khi không có mã này.
-  static drogon::Task<Json::Value> checkIn(std::string code);
+  // Vé hợp lệ được chuyển sang Đã sử dụng. Không hợp lệ thì kèm lý do.
+  static drogon::Task<CheckInResult> checkIn(std::string code);
 };
 
 }  // namespace dcsv

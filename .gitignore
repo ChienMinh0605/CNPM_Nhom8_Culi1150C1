@@ -24,5 +24,7 @@ frontend/.pub/
 *.iml
 .DS_Store
 Thumbs.db
-# File tạm của Word
+# File tạm của Word và Python
 ~$*
+__pycache__/
+*.py[cod]

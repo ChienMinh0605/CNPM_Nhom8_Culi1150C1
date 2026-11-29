@@ -1,11 +1,13 @@
 #include "controllers/TicketTypeController.h"
 
-#include "repositories/TicketTypeRepository.h"
+#include "services/TicketOrderService.h"
+#include "services/TicketTypeService.h"
 #include "utils/ApiResponse.h"
-#include "utils/DbError.h"
 
 using dcsv::makeError;
-using dcsv::TicketTypeRepository;
+using dcsv::OrderError;
+using dcsv::TicketType;
+using dcsv::TicketTypeService;
 using drogon::HttpRequestPtr;
 using drogon::HttpResponse;
 using drogon::HttpResponsePtr;
@@ -13,13 +15,10 @@ using drogon::Task;
 
 namespace {
 
-bool isValid(const std::shared_ptr<Json::Value> &body) {
-  if (!body || !body->isObject()) return false;
-  const Json::Value &b = *body;
-  return b["name"].isString() && !b["name"].asString().empty() &&
-         b["audience"].isString() && b["price"].isInt() &&
-         b["price"].asInt() >= 0 &&
-         (!b.isMember("active") || b["active"].isBool());
+// Body sai dạng JSON thì coi như rỗng để Model báo không hợp lệ.
+std::optional<TicketType> readType(const HttpRequestPtr &req) {
+  const auto body = req->getJsonObject();
+  return TicketType::fromJson(body ? *body : Json::Value());
 }
 
 HttpResponsePtr badRequest() {
@@ -28,54 +27,44 @@ HttpResponsePtr badRequest() {
                    "không âm");
 }
 
-HttpResponsePtr notFound() {
-  return makeError(drogon::k404NotFound, "NOT_FOUND",
-                   "Không tìm thấy loại vé");
+HttpResponsePtr ticketTypeError(const OrderError &e) {
+  const auto status = e.code == "TICKET_TYPE_IN_USE" ? drogon::k409Conflict
+                      : e.code == "NOT_FOUND"        ? drogon::k404NotFound
+                                                     : drogon::k400BadRequest;
+  return makeError(status, e.code, e.what());
 }
 
 }  // namespace
 
 Task<HttpResponsePtr> TicketTypeController::list(HttpRequestPtr) {
-  Json::Value body;
-  body["items"] = co_await TicketTypeRepository::findAll();
-  body["total"] = body["items"].size();
-  co_return HttpResponse::newHttpJsonResponse(body);
+  co_return dcsv::listResponse(co_await TicketTypeService::listAll());
 }
 
 Task<HttpResponsePtr> TicketTypeController::create(HttpRequestPtr req) {
-  const auto body = req->getJsonObject();
-  if (!isValid(body)) co_return badRequest();
-  const Json::Value &b = *body;
-  auto resp = HttpResponse::newHttpJsonResponse(
-      co_await TicketTypeRepository::insert(
-          b["name"].asString(), b["audience"].asString(), b["price"].asInt(),
-          b.get("active", true).asBool()));
-  resp->setStatusCode(drogon::k201Created);
-  co_return resp;
+  const auto input = readType(req);
+  if (!input) co_return badRequest();
+  const TicketType created = co_await TicketTypeService::create(*input);
+  co_return dcsv::modelResponse(created, drogon::k201Created);
 }
 
 Task<HttpResponsePtr> TicketTypeController::update(HttpRequestPtr req, long id) {
-  const auto body = req->getJsonObject();
-  if (!isValid(body)) co_return badRequest();
-  const Json::Value &b = *body;
-  const Json::Value updated = co_await TicketTypeRepository::update(
-      id, b["name"].asString(), b["audience"].asString(), b["price"].asInt(),
-      b.get("active", true).asBool());
-  if (updated.isNull()) co_return notFound();
-  co_return HttpResponse::newHttpJsonResponse(updated);
+  const auto input = readType(req);
+  if (!input) co_return badRequest();
+  TicketType updated;
+  try {
+    updated = co_await TicketTypeService::update(id, *input);
+  } catch (const OrderError &e) {
+    co_return ticketTypeError(e);
+  }
+  co_return dcsv::modelResponse(updated);
 }
 
 Task<HttpResponsePtr> TicketTypeController::remove(HttpRequestPtr, long id) {
-  bool removed = false;
   try {
-    removed = co_await TicketTypeRepository::remove(id);
-  } catch (const drogon::orm::DrogonDbException &e) {
-    // Bảng dòng đơn vé (Sprint 2) tham chiếu loại vé nên CSDL tự chặn (FR35).
-    if (dcsv::sqlState(e) != dcsv::SQL_FOREIGN_KEY_VIOLATION) throw;
-    co_return makeError(drogon::k409Conflict, "TICKET_TYPE_IN_USE",
-                        "Loại vé đã có người mua, chỉ có thể tắt");
+    co_await TicketTypeService::remove(id);
+  } catch (const OrderError &e) {
+    co_return ticketTypeError(e);
   }
-  if (!removed) co_return notFound();
   auto resp = HttpResponse::newHttpResponse();
   resp->setStatusCode(drogon::k204NoContent);
   co_return resp;

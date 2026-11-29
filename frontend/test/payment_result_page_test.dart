@@ -56,6 +56,7 @@ void main() {
     expect(find.text('Thanh toán thành công'), findsOneWidget);
     expect(find.byType(QrImageView), findsOneWidget);
     expect(find.text('Mã đơn ABC123'), findsOneWidget);
+    expect(find.text('Xem vé của tôi'), findsOneWidget);
     expect(find.text('21/11/2026'), findsOneWidget);
     expect(find.text('80.000 ₫'), findsNWidgets(2));
   });

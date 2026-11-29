@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Cài phụ thuộc C++ (CMake, jsoncpp, qrencode, zlib, OpenSSL, libcrypt)
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libjsoncpp-dev libqrencode-dev zlib1g-dev libssl-dev libcrypt-dev
       - name: Cấu hình
         run: cmake -S backend -B backend/build -DBUILD_SERVER=OFF -DBUILD_TESTS=ON
       - name: Biên dịch

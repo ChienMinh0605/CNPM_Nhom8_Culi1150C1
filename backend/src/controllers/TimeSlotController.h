@@ -9,21 +9,21 @@
 // Dành cho Quản lý bảo tàng.
 class TimeSlotController : public drogon::HttpController<TimeSlotController> {
  public:
-  // shortcut: chưa khóa vai trò Quản lý bảo tàng (NFR03), thêm bộ lọc vào
-  // từng dòng dưới đây khi US01 có bộ lọc vai trò.
   METHOD_LIST_BEGIN
-  ADD_METHOD_TO(TimeSlotController::list, "/api/v1/time-slots", drogon::Get);
-  ADD_METHOD_TO(TimeSlotController::create, "/api/v1/time-slots", drogon::Post);
+  ADD_METHOD_TO(TimeSlotController::list, "/api/v1/time-slots", drogon::Get,
+                "dcsv::ManagerOnly");
+  ADD_METHOD_TO(TimeSlotController::create, "/api/v1/time-slots", drogon::Post,
+                "dcsv::ManagerOnly");
   ADD_METHOD_TO(TimeSlotController::update, "/api/v1/time-slots/{1}",
-                drogon::Put);
+                drogon::Put, "dcsv::ManagerOnly");
   ADD_METHOD_TO(TimeSlotController::remove, "/api/v1/time-slots/{1}",
-                drogon::Delete);
+                drogon::Delete, "dcsv::ManagerOnly");
   ADD_METHOD_TO(TimeSlotController::listClosedDays, "/api/v1/closed-days",
-                drogon::Get);
+                drogon::Get, "dcsv::ManagerOnly");
   ADD_METHOD_TO(TimeSlotController::saveClosedDay, "/api/v1/closed-days",
-                drogon::Post);
+                drogon::Post, "dcsv::ManagerOnly");
   ADD_METHOD_TO(TimeSlotController::removeClosedDay, "/api/v1/closed-days/{1}",
-                drogon::Delete);
+                drogon::Delete, "dcsv::ManagerOnly");
   METHOD_LIST_END
 
   drogon::Task<drogon::HttpResponsePtr> list(drogon::HttpRequestPtr req);

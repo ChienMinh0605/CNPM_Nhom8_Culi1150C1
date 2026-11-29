@@ -1,4 +1,4 @@
-# Môi trường phát triển: PostgreSQL + backend. Frontend chạy bằng `flutter run` (xem README).
+# Môi trường phát triển: PostgreSQL + backend + Mailpit. Frontend chạy bằng `flutter run` (xem README).
 services:
   db:
     image: postgres:17-alpine
@@ -26,11 +26,26 @@ services:
       DB_HOST: db
       DB_PORT: 5432
       BACKEND_PORT: 8080
+      # Thư gửi vào Mailpit khi phát triển; triển khai thì đặt SMTP_URL trong .env.
+      SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - media_data:/data/media   # kho ảnh hiện vật và ảnh bìa khu (MEDIA_DIR)
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  # Hộp thư giả khi phát triển: bắt mọi email backend gửi (quên mật khẩu, vé),
+  # xem ở http://localhost:8025. Không gửi thư ra ngoài.
+  mailpit:
+    image: axllent/mailpit:v1.27.0
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
 
 volumes:
   db_data:
+  media_data:

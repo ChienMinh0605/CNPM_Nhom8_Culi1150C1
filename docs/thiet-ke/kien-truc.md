@@ -1,77 +1,172 @@
-# Kiến trúc và cách tổ chức mã nguồn
+# Kiến trúc Hệ thống – DCSV Digital CMS
 
-Sơ đồ tổng quan: [HighLevel_SystemOverview_DCSV.png](HighLevel_SystemOverview_DCSV.png) (Hình 1).
+Tài liệu này mô tả kiến trúc phần mềm hoàn chỉnh của **Bảo tàng Dòng chảy Sử Việt (DCSV Digital CMS)** theo **Mô hình 4+1 Góc nhìn của Kruchten** (Ian Sommerville, *Software Engineering*, Chương 6), kết hợp đối chiếu mô hình MVC và các quyết định kỹ thuật thực tế trong mã nguồn.
 
-## Tổng quan
+- Sơ đồ tổng quan hệ thống mức cao (Hình 1): [HighLevel_SystemOverview_DCSV.png](HighLevel_SystemOverview_DCSV.png)
+- Sơ đồ thực thể – liên kết vật lý (Hình 14): [ERD_DCSV.png](ERD_DCSV.png) ([erd.md](erd.md))
+- Đặc tả REST API chính thức: [api.md](api.md)
+
+---
+
+## Tổng quan kiến trúc tổng thể
 
 ```
-Trình duyệt (Flutter Web)  ──HTTP/JSON──▶  Backend (C++20 + Drogon)  ──▶  PostgreSQL
-  · cổng công khai                           · REST API /api/v1/...
-  · trang quản trị                           · kiểm tra quyền ở máy chủ
-  · màn hình soát vé                         · bộ hẹn giờ hủy đơn quá hạn
-                                                   │
-                                                   ├──▶ VNPay Sandbox (thanh toán, IPN)
-                                                   ├──▶ Cloudinary (lưu ảnh)
-                                                   └──▶ Brevo (gửi email)
+Trình duyệt (Flutter Web)  ──HTTP/JSON (REST)──▶  Backend (C++20 + Drogon :8080)  ──▶  PostgreSQL 17 (:5432)
+  · Cổng công khai (E04)                            · /api/v1/... + /api/health*          · 12 bảng, unaccent, gist
+  · Trang quản trị (E01–E03, E05–E06)               · AuthFilters (JWT + RBAC)            · SELECT ... FOR UPDATE
+  · Màn hình soát vé QR (E05)                       · ExpiredOrderJob (mỗi 60s)
+                                                           │
+                                                           ├──▶ VNPay Sandbox (PaymentGateway / VnpayGateway)
+                                                           ├──▶ SMTP: Mailpit :8025 (dev) / Brevo (prod) (Mailer)
+                                                           └──▶ Kho ảnh: volume media_data /data/media (MediaStorage)
 ```
 
-Frontend và backend tách riêng, chỉ nói chuyện qua REST API (NFR12).
+Frontend và Backend tách rời hoàn toàn, giao tiếp qua REST API (`NFR12`). Trên mỗi tầng, hệ thống áp dụng phong cách **Kiến trúc Phân lớp (Layered Architecture)** kết hợp **MVC + Service + Repository**:
+- **View:** Giao diện Flutter Web (`frontend/lib/features/*`).
+- **Controller:** Các lớp `*Controller` trên Drogon (`backend/src/controllers/*`).
+- **Model & Business Layer:** Thực thể/DTO (`backend/src/models/*`), dịch vụ nghiệp vụ (`backend/src/services/*`) và truy vấn CSDL (`backend/src/repositories/*`).
 
-## Backend: chia theo tầng
+---
 
-Theo đúng Hình 11 (biểu đồ lớp thiết kế): mỗi yêu cầu đi qua Controller → Service → Repository.
+## 1. Logical View (Góc nhìn Logic)
 
-| Thư mục | Vai trò | Quy tắc |
-|---|---|---|
-| `src/controllers` | Nhận HTTP, kiểm tra dữ liệu vào, trả JSON | Không chứa quy tắc nghiệp vụ, không viết SQL |
-| `src/services` | Quy tắc nghiệp vụ | Không biết gì về HTTP |
-| `src/repositories` | Đọc/ghi CSDL | Mọi câu SQL nằm ở đây |
-| `src/models` | Thực thể (Hình 10) và DTO | |
-| `src/filters` | Kiểm tra JWT và vai trò trước khi vào controller | Không có quyền trả 403 (NFR03) |
-| `src/integrations` | Dịch vụ ngoài | Mỗi loại một lớp trừu tượng (hàm thuần ảo) + lớp cài đặt |
-| `src/jobs` | Việc định kỳ | Dùng bộ hẹn giờ của Drogon |
-| `src/utils` | Hàm dùng chung | Logic thuần C++ phải có unit test |
+Góc nhìn Logic tổ chức hệ thống theo **6 phân hệ chức năng (`E01`–`E06`)** và mô hình hướng đối tượng trong [CD01_MoHinhKhaiNiem.png](uml/Class/CD01_MoHinhKhaiNiem.png) (Hình 10) & [CD02_ThietKe_BanVe_E05.png](uml/Class/CD02_ThietKe_BanVe_E05.png) (Hình 11).
 
-### Lớp dự kiến theo Epic
+### 1.1. Phân chia 6 Epic & Lớp nghiệp vụ
 
-| Epic | Controller | Service | Repository |
-|---|---|---|---|
-| E01 Người dùng | `AuthController`, `AccountController` | `AuthService`, `AccountService` | `AccountRepository` |
-| E02 Hiện vật | `ArtifactController`, `MediaController`, `ZoneController` | `ArtifactService`, `MediaService` | `ArtifactRepository`, `MediaAssetRepository`, `ZoneRepository` |
-| E03 Biên tập, duyệt | `ContentController`, `ExhibitionController` | `ContentService`, `ExhibitionService` | `ExhibitionRepository` |
-| E04 Cổng công khai | `PortalController` | dùng lại service của E02, E03 | – |
-| E05 Bán vé, soát vé | `TicketTypeController`, `TimeSlotController`, `TicketOrderController`, `CheckInController` | `TicketOrderService`, `CheckInService` | `TicketOrderRepository`, `TimeSlotRepository`, `TicketTypeRepository` |
-| E06 Báo cáo | `ReportController` | `ReportService` | dùng `TicketOrderRepository` |
+| Epic | Tên phân hệ | Controller (`src/controllers`) | Service (`src/services`) | Repository (`src/repositories`) | Model / DTO (`src/models`) |
+|---|---|---|---|---|---|
+| **E01** | Người dùng & Phân quyền | `AuthController`, `AccountController`, `PasswordResetController` | `AuthService`, `AccountService`, `PasswordResetService` | `AccountRepository`, `PasswordResetRepository` | `Account`, `Role`, `LoginRequest`, `RegisterRequest`, `StaffAccountRequest`, `AuthSession`, `ForgotPasswordRequest`, `ResetPasswordRequest` |
+| **E02** | Hiện vật & Tài nguyên số | `ArtifactController`, `MediaController`, `ZoneController` | `ArtifactService`, `MediaService`, `ZoneService` | `ArtifactRepository`, `MediaAssetRepository`, `ZoneRepository` | `Artifact`, `MediaAsset`, `Zone`, `ArtifactPage`, `ArtifactQuery`, `ArtifactRequest`, `MediaUpdateRequest`, `VideoRequest`, `MediaOrderRequest`, `ZoneRequest` |
+| **E03** | Biên tập & Duyệt nội dung | `ContentController`, `ExhibitionController` | `ContentService`, `ExhibitionService` | `ContentRepository`, `ExhibitionRepository` | `Content`, `ContentItem`, `ContentState`, `ContentQuery`, `PublicDescriptionRequest`, `RejectRequest`, `Exhibition`, `ExhibitionItem`, `ExhibitionRequest` |
+| **E04** | Cổng công khai | `PublicController`, `ZoneController::cover` | `PublicService` | `PublicRepository` (dùng lại `ExhibitionRepository`, `MediaAssetRepository`, `TicketTypeRepository`, `TimeSlotRepository`) | `Portal` (`PublicHome`, `PublicExhibitionList`, `VisitInfo`), `Artifact::toPublic*`, `Exhibition::toPublic*` |
+| **E05** | Bán vé & Soát vé | `TicketTypeController`, `TimeSlotController`, `TicketOrderController`, `CheckInController` | `TicketTypeService`, `TimeSlotService`, `TicketOrderService`, `CheckInService` | `TicketTypeRepository`, `TimeSlotRepository`, `TicketOrderRepository` | `TicketType`, `TimeSlot`, `ClosedDay`, `SlotAvailability`, `DayAvailability`, `TicketOrder`, `OrderItem`, `OrderStatus`, `CreateOrderRequest`, `CreatedOrder`, `PaymentResult`, `IpnReply`, `CheckInResult` |
+| **E06** | Thống kê & Báo cáo | `ReportController` | `ReportService` | `ReportRepository` | `RevenueQuery`, `RevenueRow`, `RevenueReport` |
 
-Ngoài ra: `integrations/PaymentGateway` → `VnpayGateway`, `integrations/EmailSender` → `BrevoEmailSender`,
-`jobs/ExpiredOrderJob` (FR41), `utils/QrCodeGenerator`.
+### 1.2. Áp dụng Thiết kế Hướng đối tượng (OOP) trong mã nguồn thực tế
 
-Tên lớp ở trên là dự kiến, có thể đổi khi thiết kế chi tiết; khi đổi nhớ cập nhật Hình 11.
+Các nguyên lý OOP trong `CD01` và `CD02` được hiện thực trực tiếp bằng C++20 và kiểm chứng tự động qua [OopDesignTest.cc](../../backend/tests/OopDesignTest.cc):
 
-### Cấu hình
+1. **Kế thừa & Đa hình (`Content → Artifact, Exhibition`):**
+   - Lớp trừu tượng `dcsv::Content` ([Content.h](../../backend/src/models/Content.h)) đóng gói trạng thái và hành vi vòng đời `SM01` (`submitForReview`, `approve`, `reject`, `unpublish`, `edit`, `toContentItem`) và khai báo các phương thức thuần ảo `contentType()`, `displayTitle()`, `displayCode()`, `assignedEditorId()`, `readyForReview()`.
+   - `Artifact` ([Artifact.h](../../backend/src/models/Artifact.h)) và `Exhibition` ([Exhibition.h](../../backend/src/models/Exhibition.h)) kế thừa `Content`, ghi đè điều kiện sẵn sàng duyệt riêng (`Artifact` đòi hỏi `summary` + `publicDescription`; `Exhibition` đòi hỏi thêm `hasCover` + ít nhất 1 `ExhibitionItem`), cho phép `ContentService` và `ContentItem` xử lý đa hình cả hai loại nội dung (`FR27`).
+2. **Composition (Hợp thành ◆):**
+   - Trong mô hình C++ và CSDL (`ON DELETE CASCADE`): `Artifact` sở hữu trực tiếp `std::vector<MediaAsset> media` (quản lý tài nguyên nội bộ/công khai gắn với hiện vật); `Exhibition` sở hữu `std::vector<ExhibitionItem> items`; `TicketOrder` sở hữu `std::vector<OrderItem> items` (lưu snapshot `unit_price` theo `NFR08`). Khi đối tượng cha bị sao chép hoặc hủy, bộ sưu tập con đi kèm trọn vòng đời.
+3. **Aggregation (Tập hợp ◇) & Dependency Injection (Tiêm phụ thuộc):**
+   - Ở miền dữ liệu (`CD01`), `ExhibitionZone ◇ Artifact` biểu diễn quan hệ lỏng (hiện vật có thể đổi khu; xóa khu còn hiện vật bị CSDL chặn qua `ON DELETE RESTRICT`).
+   - Ở miền thiết kế (`CD02`), các interface thuần ảo `PaymentGateway`, `EmailSender`, `ImageStorage` tách rời nghiệp vụ khỏi hạ tầng bên ngoài. `TicketOrderService`, `OrderPaymentNotifier` và `MediaService` chỉ giữ **tham chiếu hằng (`const &`)** tới các interface được tiêm từ ngoài (không sở hữu vòng đời), cho phép thay thế dịch vụ thật (`VnpayGateway`, `Mailer`, `MediaStorage`) bằng mock/fake trong kiểm thử đơn vị (`FakePaymentGateway`, `SpyEmailSender`, `InMemoryImageStorage`).
 
-Backend đọc cấu hình từ biến môi trường (file `.env`, xem `.env.example`), không có file cấu hình riêng.
+---
 
-## Frontend: chia theo nhóm chức năng
+## 2. Process View (Góc nhìn Tiến trình & Đồng thời)
 
-| Thư mục | Nội dung |
+Góc nhìn Tiến trình mô tả cách hệ thống xử lý bất đồng bộ, đồng thời và đồng bộ hóa dữ liệu dưới tải nhiều người dùng (`NFR01`, `NFR06`, `NFR07`):
+
+1. **Kiến trúc Event Loop & Coroutine C++20 (Drogon):**
+   - Toàn bộ request HTTP chạy bất đồng bộ bằng `drogon::Task<drogon::HttpResponsePtr>` trên `BACKEND_THREADS = 2` event loop và pool `DB_CONNECTIONS = 4` kết nối PostgreSQL (`main.cc`).
+   - Mọi route được bảo vệ bởi bộ lọc coroutine `AuthFilters` (`LoggedIn`, `AdminOnly`, `ManagerOnly`, `CuratorOnly`, `EditorOnly`, `ContentStaff`, `ReviewStaff`, `TicketStaffOnly`, `MemberOnly`). Mỗi request có JWT đều đối chiếu lại `locked` và `session_version` trong CSDL nên khóa tài khoản hay đăng xuất có hiệu lực tức thời (`FR02`, `FR03`).
+2. **Tách luồng CPU-bound và Network I/O chặn:**
+   - **Băm/xác minh mật khẩu (`AuthService.cc`):** `bcryptLoop()` dùng `trantor::EventLoopThreadPool(2, "bcrypt")` kết hợp `co_await drogon::switchThreadCoro(bcryptLoop())` để xử lý `bcrypt` (~0,2 giây CPU) ở luồng riêng, không làm nghẽn luồng phục vụ các yêu cầu công khai khác (`NFR01`). Ngoài ra khi đăng nhập sai email, hệ thống vẫn chạy so khớp với `dummy` hash để tránh lộ email qua thời gian phản hồi.
+   - **Gửi email SMTP (`Mailer.cc`):** `mailLoop()` dùng `trantor::EventLoopThread("mail")` đẩy tác vụ `libcurl` SMTP vào hàng đợi nền. Nhờ vậy luồng IPN VNPay (`FR40`) và quên mật khẩu (`FR04`) phản hồi ngay lập tức; lỗi gửi thư chỉ ghi log, không làm hỏng giao dịch đã commit.
+3. **Giao dịch nguyên tử & Khóa bi quan (Pessimistic Locking):**
+   - **Cấp mã hiện vật (`ArtifactService::create`):** Mở transaction duy nhất gọi `ZoneRepository::takeSequence` (`UPDATE zones SET next_seq = next_seq + 1 ... RETURNING code, next_seq`) khóa hàng khu, bảo đảm 2 chuyên viên tạo hiện vật cùng lúc không bao giờ trùng mã (`FR10`).
+   - **Đặt vé giữ chỗ chống bán quá sức chứa (`TicketOrderService::createOrder` – `NFR07`):** Trong 1 transaction duy nhất, `TicketOrderRepository::lockSlotAndCountRemaining` thực hiện `SELECT s.capacity FROM time_slots s WHERE s.id = $2 ... FOR UPDATE` để tuần tự hóa các giao dịch tranh chấp cùng khung giờ, sau đó đếm tổng vé đang giữ (`HELD_SEATS`: `PAID` + `USED` + `PENDING` chưa quá `expires_at`), khóa giá vé (`FOR SHARE OF t`) rồi mới chèn `ticket_orders` + `order_items`.
+   - **Cập nhật trạng thái có điều kiện nguyên tử:** Các thao tác chuyển trạng thái trong `ContentRepository` (`submit`, `approve`, `reject`, `unpublish`), `TicketOrderRepository::markPaid` (`WHERE status = 'PENDING' AND expires_at > now()`) và `TicketOrderRepository::markUsed` (`WHERE status = 'PAID' AND visit_date = VN_NOW::date`) đều thực thi bằng một câu `UPDATE` có điều kiện trạng thái nguồn nên miễn nhiễm với double-click hay quét QR đồng thời tại 2 cổng (`SD01`, `SD02`).
+4. **Tác vụ định kỳ nền (`ExpiredOrderJob`):**
+   - `dcsv::startExpiredOrderJob()` ([ExpiredOrderJob.cc](../../backend/src/jobs/ExpiredOrderJob.cc)) đăng ký `drogon::app().getLoop()->runEvery(60.0, ...)` dọn các đơn `PENDING` quá hạn `HOLD_MINUTES = 15` phút sang `CANCELLED` (`FR41`, `SM02`). Việc trả chỗ thực tế có hiệu lực tức thời ngay tại thời điểm `expires_at <= now()` nhờ truy vấn `HELD_SEATS`.
+
+---
+
+## 3. Development View (Góc nhìn Phát triển & Tổ chức Mã nguồn)
+
+### 3.1. Phân tầng một chiều chặt chẽ ở Backend
+
+Toàn bộ Backend tuân thủ quy tắc phụ thuộc một chiều:
+
+`Controller → Service → Repository → Model / Integration / Utils`
+
+- **Không Controller nào được gọi thẳng Repository hay bắt lỗi SQL (`DbError`)**: sau quá trình chuẩn hóa kiến trúc, toàn bộ 15 Controller đều ủy quyền qua tầng Service tương ứng (kể cả `ReportController → ReportService → ReportRepository`, `TicketTypeController → TicketTypeService`, `TimeSlotController → TimeSlotService`, `ZoneController → ZoneService`).
+- **Tách 3 target build + 1 target kiểm thử trong [CMakeLists.txt](../../backend/CMakeLists.txt):**
+  1. `dcsv_core` *(static lib, thuần C++20, không phụ thuộc Drogon)*: `AccountRules`, `ArtifactCode`, `ContentRules`, `DateTime`, `Jwt`, `Mail`, `MediaRules`, `Password`, `QrPng`, `VnpaySignature`. Liên kết `OpenSSL::Crypto`, `crypt` (`libxcrypt`), `libqrencode`, `ZLIB::ZLIB`.
+  2. `dcsv_models` *(static lib, không phụ thuộc Drogon)*: toàn bộ thực thể và DTO trong `src/models/*.cc`; chỉ phụ thuộc `dcsv_core` và `JsonCpp::JsonCpp`.
+  3. `dcsv_server` *(executable REST server)*: `main.cc`, `controllers`, `services`, `repositories`, `filters`, `integrations`, `jobs`; liên kết `dcsv_models`, `Drogon::Drogon`, `CURL::libcurl`.
+  4. `dcsv_tests` *(GoogleTest v1.15.2)*: 12 tệp test trong `backend/tests/*.cc`; build nhanh bằng cờ `-DBUILD_SERVER=OFF -DBUILD_TESTS=ON` mà không cần cài Drogon.
+
+### 3.2. Tổ chức Frontend Flutter Web & Observer Pattern (Sommerville Ch.07)
+
+Giao diện Flutter Web (`frontend/`) được tổ chức theo `lib/core/` và `lib/features/`, sử dụng **Observer Pattern** chuẩn của Flutter SDK (không cần kéo thêm thư viện quản lý trạng thái bên thứ ba):
+
+- **Subject (Observable):** Lớp `Session extends ChangeNotifier` ([session.dart](../../frontend/lib/core/session.dart), thể hiện dùng chung `defaultSession`) quản lý JWT token, đối tượng `Account`, vai trò hiện tại và đồng bộ lưu trữ cục bộ qua `SharedPreferences`. Mỗi khi trạng thái phiên thay đổi (`signIn`, `update`, `clear`), `Session` gọi `notifyListeners()`.
+- **Observers:**
+  1. **`GoRouter` (`refreshListenable: defaultSession`):** Trong [router.dart](../../frontend/lib/core/router.dart), `appRouter` đăng ký lắng nghe `defaultSession`. Khi đăng nhập, đăng xuất hoặc khi `ApiClient` nhận HTTP `401` và gọi `_session.clear()`, `GoRouter` tự động kích hoạt lại hàm `guard(state.uri, defaultSession.role)` để chuyển hướng về trang chủ vai trò (`homeFor(role)`) hoặc `/dang-nhap?tiep=...`.
+  2. **`ListenableBuilder`:** Các widget giao diện phụ thuộc phiên đăng nhập (như `_AccountActions` và `_MenuDrawer` trong [portal_shell.dart](../../frontend/lib/features/portal/portal_shell.dart)) dùng `ListenableBuilder(listenable: defaultSession, ...)` để tự động cập nhật thanh điều hướng ngay khi người dùng đăng nhập/đăng xuất mà không cần reload trang.
+
+Cấu trúc thư mục `frontend/lib/`:
+
+| Thư mục / Tệp | Nội dung thực tế |
 |---|---|
-| `lib/core` | `config.dart` (địa chỉ API), `api_client.dart`, `router.dart`, `theme.dart`, `formatters.dart` |
-| `lib/features/portal` | Cổng công khai: trang chủ, khu trưng bày, tìm kiếm, chi tiết hiện vật, triển lãm, mua vé, vé của tôi |
-| `lib/features/auth` | Đăng nhập, đăng ký, quên mật khẩu |
-| `lib/features/admin` | Trang quản trị cho 4 vai trò nội bộ (tài khoản, hiện vật, biên tập, duyệt, vé, báo cáo) |
-| `lib/features/checkin` | Màn hình soát vé cho Nhân viên quầy vé |
+| `lib/main.dart`, `lib/app.dart` | Khởi tạo `defaultSession.restore()`, đồng bộ `/api/v1/auth/me`, cấu hình `MaterialApp.router` tiếng Việt |
+| `lib/core/` | `config.dart` (`API_BASE_URL`), `api_client.dart` (tự gắn Bearer JWT & xử lý `401`), `session.dart` (`Session`), `router.dart` (`pageRoles`, `guard()`, `appRouter`), `theme.dart`, `formatters.dart` (`NFR10`), `pick_files*.dart` |
+| `lib/features/portal/` | Cổng công khai & Thành viên: `/`, `/tham-quan`, `/khu-trung-bay`, `/khu-trung-bay/:id`, `/tim-kiem`, `/hien-vat/:code`, `/trien-lam`, `/trien-lam/:id`, `/mua-ve`, `/ket-qua-thanh-toan`, `/ve-cua-toi` |
+| `lib/features/auth/` | `/dang-nhap`, `/dang-ky`, `/quen-mat-khau`, `/dat-lai-mat-khau` |
+| `lib/features/admin/` | Trang quản trị (`/quan-tri`, `/quan-tri/hien-vat*`, `/quan-tri/noi-dung`, `/quan-tri/duyet*`, `/quan-tri/trien-lam*`, `/quan-tri/khu-trung-bay`, `/quan-tri/ve`, `/quan-tri/bao-cao`, `/quan-tri/tai-khoan`) |
+| `lib/features/checkin/` | Màn hình soát vé QR `/soat-ve` cho Nhân viên quầy vé (`mobile_scanner` + nhập tay) |
 
-Đường dẫn hiện có: `/`, `/dang-nhap`, `/quan-tri`, `/soat-ve`.
+---
 
-Chưa chốt: thư viện quản lý trạng thái (Provider, Riverpod hay Bloc). Nhóm quyết định ở đầu Sprint 1.
+## 4. Physical View (Góc nhìn Vật lý & Triển khai)
 
-## Quy tắc nghiệp vụ cần nhớ khi lập trình
+Theo [docker-compose.yml](../../docker-compose.yml), hệ thống backend & hạ tầng dữ liệu triển khai gồm **3 Docker containers** giao tiếp qua mạng nội bộ Docker, phục vụ ứng dụng Flutter Web:
 
-- Mỗi tài khoản đúng 1 vai trò (FR05); tài khoản nhân viên không dùng để mua vé.
-- Vòng đời nội dung: Nháp → Chờ duyệt → Đã xuất bản → Đã gỡ; sửa nội dung Đã xuất bản hoặc Đã gỡ thì quay về Nháp và phải duyệt lại (FR11, FR20, Hình 8).
-- Biên tập viên chỉ sửa, gửi duyệt, xóa nội dung do mình tạo; Quản lý bảo tàng chỉ đọc dữ liệu nội bộ.
-- Đơn vé: Chờ thanh toán → Đã thanh toán → Đã sử dụng; quá 15 phút chưa thanh toán thì Đã hủy và trả chỗ (FR41, Hình 9).
-- Không bán vượt sức chứa kể cả khi nhiều người mua cùng lúc (NFR07); đơn giữ nguyên giá lúc mua (NFR08).
-- Chỉ kết quả IPN có chữ ký hợp lệ mới được đổi trạng thái đơn (NFR06).
-- Soát vé chỉ kiểm tra đúng ngày, không kiểm tra khung giờ; mỗi đơn 1 mã QR, soát 1 lần cho cả đoàn (FR44).
+| Thành phần / Container | Image / Nền tảng | Cổng | Volume & Kết nối |
+|---|---|---|---|
+| **`db`** | `postgres:17-alpine` | `5432` | `db_data:/var/lib/postgresql/data`; `./database/init:/docker-entrypoint-initdb.d:ro`; healthcheck `pg_isready` |
+| **`backend`** | Build từ `./backend` (C++20 + Drogon) | `8080` | **`media_data:/data/media`** (`MEDIA_DIR` lưu ảnh hiện vật & ảnh bìa khu/triển lãm); `depends_on` `db` (`service_healthy`) và `mailpit` (`service_started`); nhận biến môi trường từ `.env` |
+| **`mailpit`** | `axllent/mailpit:v1.27.0` | `8025` (Web UI), `1025` (SMTP nội bộ) | Hộp thư giả môi trường phát triển bắt mọi email đặt lại mật khẩu và email vé QR |
+| **Flutter Web (`frontend/`)** | Flutter SDK `>= 3.47.0` / Dart `^3.13.0` | `5180` *(dev)* / Web static | Kết nối `backend` qua `--dart-define=API_BASE_URL=...`; CORS cấu hình qua `CORS_ALLOWED_ORIGIN` |
+
+---
+
+## 5. Scenarios (+1 View – Kịch bản Kiến trúc)
+
+Góc nhìn Kịch bản (+1) liên kết 4 góc nhìn trên với các luồng sử dụng cốt lõi của 7 tác nhân (`UC01`–`UC03`) và được kiểm chứng đầu-cuối (E2E) tự động bởi [kiem-chung-he-thong-va-nfr.py](../kiem-thu/kiem-chung-he-thong-va-nfr.py):
+
+1. **Kịch bản Biên tập & Xuất bản An toàn (`AD01`, `SM01`, `NFR04`, `NFR13`):**
+   `CURATOR` tạo hồ sơ (`ArtifactService::create` khóa `zones.next_seq` cấp mã `DCSV-XX-0001`) và tải ảnh (`MediaStorage::store` kiểm tra magic bytes, mặc định `INTERNAL`) → chỉ ảnh đánh dấu `PUBLIC` kèm `source`/`license` mới hiển thị cho `EDITOR` và cổng công khai → `EDITOR` viết Markdown (`ContentRules` đếm code point) và `submit` → `MANAGER` xem trước và `approve` (`PUBLISHED`) → sửa nội dung đã xuất bản tự thu hồi về `DRAFT` và ẩn ngay khỏi `/api/v1/public/*`.
+2. **Kịch bản Mua vé Online & Soát vé QR (`AD02`, `AD03`, `SM02`, `SD01`, `SD02`, `NFR06`, `NFR07`):**
+   `MEMBER` đặt vé (`POST /orders` khóa `time_slots` bằng `FOR UPDATE`, tính tiền phía server, giữ chỗ 15 phút) → chuyển hướng VNPay Sandbox (`VnpayGateway`) → VNPay gọi `/api/v1/payment/ipn` (xác minh HMAC-SHA512 và số tiền) → chuyển `PAID` nguyên tử và gửi email vé kèm QR PNG qua `Mailer` → `TICKET_STAFF` quét QR tại `/api/v1/check-in` (`markUsed` nguyên tử đúng ngày VN, 1 lần duy nhất cho cả đoàn).
+
+---
+
+## 6. Quyết định kỹ thuật & Tiến hóa thiết kế
+
+### 6.1. Lưu kho ảnh qua interface `ImageStorage` (`MediaStorage` trên volume Docker vs `CloudinaryStorage`)
+- Hệ thống tách trừu tượng kho ảnh qua interface `ImageStorage` ([ImageStorage.h](../../backend/src/integrations/ImageStorage.h): `store()`, `erase()`).
+- Hiện thực mặc định `MediaStorage` (alias `LocalMediaStorage`, [MediaStorage.h](../../backend/src/integrations/MediaStorage.h)) lưu tệp nhị phân vào thư mục `MEDIA_DIR` (`/data/media`, gắn volume Docker `media_data`) dưới khóa ngẫu nhiên 32 ký tự hex (128-bit `secureRandomBytes`), không dùng tên tệp gốc và chặn path traversal.
+- **Lý do lựa chọn:** Bảo đảm kiểm soát quyền truy cập ảnh `INTERNAL` tuyệt đối ở máy chủ qua `MediaController::file` (`Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff` cho `CURATOR`/`MANAGER`; trả `403` cho `EDITOR` và `404` ở `/public/media/{id}/file`) mà không phụ thuộc URL công khai bên ngoài hay chi phí/rate-limit dịch vụ đám mây khi chạy đồ án offline/Docker. Khi triển khai thực tế cần CDN Cloudinary, chỉ cần viết thêm lớp `CloudinaryStorage : public ImageStorage` và thay binding ở `defaultInstance()` mà không sửa `MediaService`, `ZoneService` hay CSDL (`NFR12`).
+
+### 6.2. Môi trường gửi thư (`Mailpit` phát triển vs SMTP thật)
+- `EmailSender` ([EmailSender.h](../../backend/src/integrations/EmailSender.h)) được hiện thực bởi `Mailer` (`SmtpEmailSender`, [Mailer.h](../../backend/src/integrations/Mailer.h)) dùng `libcurl` SMTP (bắt buộc `CURLUSESSL_ALL` khi có `SMTP_USER`).
+- Trong `docker-compose.yml`, mặc định `SMTP_URL=smtp://mailpit:1025` để mọi email từ tài khoản thử (`@gmail.com` trong `03_seed.sql`) đi vào hộp thư giả `mailpit:8025`, tránh phát tán email ra hộp thư thật bên ngoài khi thử nghiệm; khi lên môi trường thật chỉ cần cấu hình `SMTP_URL`, `SMTP_USER`, `SMTP_PASSWORD` (ví dụ Brevo SMTP Relay cổng `587`) trong `.env`.
+
+### 6.3. Tiến hóa thiết kế từ bài tập mô hình hóa cá nhân đến triển khai cuối (`CD01`, `CD02`, `02_schema.sql`)
+Trong giai đoạn khởi đầu tìm hiểu UML (bài tập cá nhân *Aggregation và Composition trong UML*), mô hình thử nghiệm ban đầu từng đề xuất `Artifact ◇ DigitalAsset` (tài nguyên số sống độc lập trong kho và gắn nhiều-nhiều qua bảng trung gian `artifact_asset`) cùng `Artifact ◆ ArtifactMetadata` (tách riêng bảng siêu dữ liệu 1–1). Khi đi vào thiết kế chi tiết hệ thống (`CD01`, `CD02` và `02_schema.sql`), nhóm đã tinh chỉnh thiết kế qua 3 bước có chủ đích:
+
+1. **Chuyển `Artifact ◇ DigitalAsset` thành Composition `Artifact ◆ MediaAsset` (`ON DELETE CASCADE`):**
+   - Trong DCSV Digital CMS, mỗi ảnh/video tải lên gắn với một hiện vật cụ thể, mang cờ phân quyền riêng (`INTERNAL` vs `PUBLIC` theo `NFR04`), thứ tự hiển thị (`sort_order`), cờ đại diện (`is_cover`) và thông tin nguồn/giấy phép (`NFR13`). Nếu dùng chung một bản ghi ảnh giữa hiện vật `PUBLISHED` và hiện vật `DRAFT`, việc sửa hoặc ẩn ảnh có nguy cơ làm rò dữ liệu chưa công bố hoặc gây lỗi toàn vẹn hiển thị. Do đó `CD01` và bảng `media_assets` áp dụng **Composition (`ON DELETE CASCADE`)**: xóa hiện vật Nháp sẽ tự động dọn sạch bản ghi `media_assets` và tệp trong `MediaStorage`.
+   - Đồng thời các thuộc tính mô tả cố định của hiện vật (`dating`, `material`, `dimensions`, ...) được hợp nhất trực tiếp thành cột của bảng `artifacts` thay vì tách bảng `artifact_metadata` 1–1 dư thừa.
+2. **Định vị lại quan hệ Aggregation chuẩn ở `ExhibitionZone ◇ Artifact` (`ON DELETE RESTRICT`):**
+   - Khu trưng bày đóng vai trò tập hợp các hiện vật theo dòng thời gian; hiện vật có thể đổi khu trưng bày mà không bị hủy, và CSDL dùng `ON DELETE RESTRICT` để ngăn xóa khu còn hiện vật (`409 ZONE_HAS_ARTIFACTS`).
+3. **Mở rộng Aggregation / Dependency Injection sang tầng Service & Tích hợp (`CD02`):**
+   - Áp dụng đúng nguyên tắc *"nhận đối tượng từ bên ngoài bằng tham chiếu, không sở hữu vòng đời"* vào kiến trúc phần mềm: `TicketOrderService` và `OrderPaymentNotifier` tiêm `const PaymentGateway&` và `const EmailSender&`; `MediaService` tiêm `const ImageStorage&` — vừa đạt lỏng liên kết ở tầng ứng dụng, vừa cho phép kiểm thử đơn vị độc lập trong `OopDesignTest.cc`.
+
+---
+
+## Quy tắc nghiệp vụ bất biến cần tuân thủ
+
+- Mỗi tài khoản đúng 1 vai trò (`FR05`, `FR08`); tài khoản nhân viên không mua vé bằng tài khoản nhân viên (`MemberOnly`).
+- Vòng đời nội dung (`SM01`): `DRAFT → PENDING → PUBLISHED → UNPUBLISHED`; sửa nội dung `PUBLISHED` hoặc `UNPUBLISHED` đưa về `DRAFT` và ẩn ngay khỏi cổng công khai (`FR11`, `FR20`).
+- Biên tập viên chỉ sửa, gửi duyệt, xóa nội dung do mình tạo (`NOT_OWNER`); không xem được `conservationStatus`, `storageLocation` và ảnh `INTERNAL` (`NFR04`); Quản lý bảo tàng chỉ đọc hồ sơ nội bộ khi thẩm định.
+- Đơn vé (`SM02`): `PENDING → PAID → USED` (hoặc `CANCELLED` nếu quá 15 phút chưa thanh toán – `FR41`).
+- Khóa hàng `time_slots` (`FOR UPDATE`) bảo đảm không bán vượt sức chứa (`NFR07`); `order_items.unit_price` giữ nguyên giá lúc mua (`NFR08`); chỉ IPN hợp lệ (`NFR06`) mới chuyển trạng thái đơn sang `PAID`.
+- Soát vé QR (`FR44`, `FR45`): chỉ kiểm tra đúng ngày tham quan (không kiểm tra khung giờ), mỗi đơn 1 mã QR soát đúng 1 lần cho cả đoàn.
