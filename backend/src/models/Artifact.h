@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "models/Content.h"
 #include "models/MediaAsset.h"
 
 namespace dcsv {
@@ -14,11 +15,10 @@ namespace dcsv {
 // Vòng đời hồ sơ (Hình 8): DRAFT, PENDING, PUBLISHED, UNPUBLISHED.
 bool isArtifactStatus(const std::string &status);
 
-// Hồ sơ hiện vật (FR09–FR12; Hình 10). conservationStatus, storageLocation là
-// thông tin nội bộ: nullopt khi người xem là Biên tập viên, và khi đó toJson
-// bỏ hẳn hai khóa này.
-struct Artifact {
-  long id = 0;
+// Hồ sơ hiện vật (FR09–FR12; Hình 10). Kế thừa vòng đời nội dung từ Content.
+// conservationStatus, storageLocation là thông tin nội bộ: nullopt khi người
+// xem là Biên tập viên, và khi đó toDetailJson bỏ hẳn hai khóa này.
+struct Artifact : public Content {
   std::string code;  // DCSV-[mã khu]-[4 chữ số], cấp một lần (FR10)
   long zoneId = 0;
   std::string zoneName;
@@ -30,19 +30,18 @@ struct Artifact {
   std::optional<std::string> conservationStatus;
   std::optional<std::string> storageLocation;
   std::string expertDescription;
-  std::string status = "DRAFT";
   std::optional<long> coverMediaId;  // ảnh đại diện mà người xem được thấy
-  std::string createdAt;  // giờ Việt Nam, dạng 2026-11-21T09:05:00+07:00
-  std::string updatedAt;
+  // Composition: Artifact sở hữu vòng đời trực tiếp của các MediaAsset.
   std::vector<MediaAsset> media;  // chỉ có ở chi tiết
   // Phần công chúng và quy trình duyệt (E03, FR17–FR24), chỉ có ở chi tiết.
-  std::string summary;
   std::string publicDescription;  // Markdown
   std::optional<long> editorId;   // Biên tập viên phụ trách
-  std::optional<std::string> editorName;
-  std::optional<std::string> rejectReason;
-  std::optional<std::string> submittedAt;
-  std::optional<std::string> publishedAt;
+
+  std::string contentType() const override;
+  std::string displayTitle() const override;
+  std::string displayCode() const override;
+  std::optional<long> assignedEditorId() const override;
+  bool readyForReview(std::string *reason = nullptr) const override;
 
   // Dòng danh sách: { id, code, zoneId, zoneName, name, dating, material,
   // status, coverMediaId, updatedAt }.

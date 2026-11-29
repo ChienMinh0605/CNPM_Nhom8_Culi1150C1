@@ -3,6 +3,7 @@
 #include <set>
 
 #include "models/JsonFields.h"
+#include "utils/AccountRules.h"
 #include "utils/ContentRules.h"
 #include "utils/DateTime.h"
 
@@ -18,6 +19,25 @@ Json::Value optionalId(const std::optional<long> &id) {
 
 bool isExhibitionPhase(const std::string &phase) {
   return phase == "CURRENT" || phase == "UPCOMING" || phase == "PAST";
+}
+
+std::string Exhibition::contentType() const { return "exhibition"; }
+
+std::string Exhibition::displayTitle() const { return title; }
+
+std::string Exhibition::displayCode() const { return ""; }
+
+std::optional<long> Exhibition::assignedEditorId() const {
+  return editorId > 0 ? std::optional<long>(editorId) : std::nullopt;
+}
+
+bool Exhibition::readyForReview(std::string *reason) const {
+  return checkRequiredReviewFields(
+      {{!trim(summary).empty(), "tóm tắt"},
+       {!trim(description).empty(), "bài giới thiệu"},
+       {hasCover, "ảnh bìa"},
+       {!items.empty() || artifactCount > 0, "ít nhất một hiện vật"}},
+      reason);
 }
 
 Json::Value ExhibitionItem::toPublicJson() const {

@@ -1,31 +1,22 @@
 #include "controllers/ZoneController.h"
 
+#include <utility>
+
 #include "controllers/AccountErrors.h"
 #include "controllers/ArtifactErrors.h"
 #include "integrations/MediaStorage.h"
-#include "repositories/ZoneRepository.h"
 #include "services/ZoneService.h"
 
 using dcsv::ArtifactError;
 using dcsv::Zone;
-using dcsv::ZoneRepository;
 using dcsv::ZoneService;
 using drogon::HttpRequestPtr;
 using drogon::HttpResponse;
 using drogon::HttpResponsePtr;
 using drogon::Task;
 
-namespace {
-
-HttpResponsePtr notFound() {
-  return dcsv::makeError(drogon::k404NotFound, "NOT_FOUND",
-                         "Không tìm thấy khu trưng bày");
-}
-
-}  // namespace
-
 Task<HttpResponsePtr> ZoneController::list(HttpRequestPtr) {
-  co_return dcsv::listResponse(co_await ZoneRepository::findAll());
+  co_return dcsv::listResponse(co_await ZoneService::list());
 }
 
 Task<HttpResponsePtr> ZoneController::update(HttpRequestPtr req, long id) {
@@ -34,9 +25,13 @@ Task<HttpResponsePtr> ZoneController::update(HttpRequestPtr req, long id) {
   auto request =
       dcsv::ZoneRequest::fromJson(body ? *body : Json::Value(), &error);
   if (!request) co_return dcsv::invalidInput(error);
-  const auto zone = co_await ZoneRepository::update(id, std::move(*request));
-  if (!zone) co_return notFound();
-  co_return dcsv::modelResponse(*zone);
+  Zone zone;
+  try {
+    zone = co_await ZoneService::update(id, std::move(*request));
+  } catch (const ArtifactError &e) {
+    co_return dcsv::artifactErrorResponse(e);
+  }
+  co_return dcsv::modelResponse(zone);
 }
 
 Task<HttpResponsePtr> ZoneController::remove(HttpRequestPtr, long id) {
@@ -67,7 +62,11 @@ Task<HttpResponsePtr> ZoneController::setCover(HttpRequestPtr req, long id) {
 }
 
 Task<HttpResponsePtr> ZoneController::cover(HttpRequestPtr, long id) {
-  const auto cover = co_await ZoneRepository::findCover(id);
-  if (!cover) co_return notFound();
-  co_return dcsv::MediaStorage::response(cover->first, cover->second);
+  std::pair<std::string, std::string> file;
+  try {
+    file = co_await ZoneService::cover(id);
+  } catch (const ArtifactError &e) {
+    co_return dcsv::artifactErrorResponse(e);
+  }
+  co_return dcsv::MediaStorage::response(file.first, file.second);
 }

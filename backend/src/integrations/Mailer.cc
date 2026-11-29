@@ -48,7 +48,7 @@ std::size_t readMessage(char *buffer, std::size_t size, std::size_t count,
   return n;
 }
 
-void send(const MailContent &mail) {
+void deliverSmtp(const MailContent &mail) {
   const std::string from = env("MAIL_FROM_ADDRESS", "no-reply@dcsv.test");
   unsigned char random[12];
   drogon::utils::secureRandomBytes(random, sizeof random);
@@ -94,8 +94,17 @@ void send(const MailContent &mail) {
 
 }  // namespace
 
+const Mailer &Mailer::defaultInstance() {
+  static const Mailer instance;
+  return instance;
+}
+
+void Mailer::send(MailContent mail) const {
+  mailLoop()->queueInLoop([mail = std::move(mail)] { deliverSmtp(mail); });
+}
+
 void Mailer::sendInBackground(MailContent mail) {
-  mailLoop()->queueInLoop([mail = std::move(mail)] { send(mail); });
+  defaultInstance().send(std::move(mail));
 }
 
 }  // namespace dcsv

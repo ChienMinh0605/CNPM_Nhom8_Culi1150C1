@@ -30,6 +30,11 @@ drogon::Task<MediaAsset> findOrThrow(drogon::orm::DbClientPtr db, long id) {
 
 }  // namespace
 
+const MediaService &MediaService::defaultInstance() {
+  static const MediaService instance(MediaStorage::defaultInstance());
+  return instance;
+}
+
 std::string MediaService::checkImage(const drogon::HttpFile &file) {
   const std::string problem = imageProblem(file.fileContent());
   if (!problem.empty()) {
@@ -39,8 +44,8 @@ std::string MediaService::checkImage(const drogon::HttpFile &file) {
   return *detectImageType(file.fileContent());
 }
 
-drogon::Task<std::vector<MediaAsset>> MediaService::uploadImages(
-    long artifactId, std::vector<drogon::HttpFile> files) {
+drogon::Task<std::vector<MediaAsset>> MediaService::uploadImagesCoro(
+    long artifactId, std::vector<drogon::HttpFile> files) const {
   if (files.empty()) {
     throw ArtifactError("INVALID_FILE", "Cần chọn ít nhất một ảnh");
   }
@@ -53,13 +58,13 @@ drogon::Task<std::vector<MediaAsset>> MediaService::uploadImages(
   std::vector<MediaAsset> created;
   try {
     for (std::size_t i = 0; i < files.size(); ++i) {
-      keys.push_back(MediaStorage::save(files[i].fileContent()));
+      keys.push_back(imageStorage_.store(files[i].fileContent()));
       created.push_back(co_await MediaAssetRepository::insertImage(
           tx, artifactId, keys.back(), types[i]));
     }
   } catch (...) {
     // Lỗi giữa chừng (ghi file hoặc CSDL): hủy giao dịch, xóa các file đã ghi.
-    for (const auto &key : keys) MediaStorage::remove(key);
+    for (const auto &key : keys) imageStorage_.erase(key);
     tx->rollback();
     throw;
   }
@@ -67,8 +72,14 @@ drogon::Task<std::vector<MediaAsset>> MediaService::uploadImages(
   co_return created;
 }
 
-drogon::Task<MediaAsset> MediaService::addVideo(long artifactId,
-                                                VideoRequest request) {
+drogon::Task<std::vector<MediaAsset>> MediaService::uploadImages(
+    long artifactId, std::vector<drogon::HttpFile> files) {
+  co_return co_await defaultInstance().uploadImagesCoro(artifactId,
+                                                        std::move(files));
+}
+
+drogon::Task<MediaAsset> MediaService::addVideoCoro(long artifactId,
+                                                    VideoRequest request) const {
   auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
   co_await markEditedOrThrow(tx, artifactId);
   MediaAsset video = co_await MediaAssetRepository::insertVideo(
@@ -77,8 +88,14 @@ drogon::Task<MediaAsset> MediaService::addVideo(long artifactId,
   co_return video;
 }
 
-drogon::Task<std::vector<MediaAsset>> MediaService::reorder(
-    long artifactId, MediaOrderRequest request) {
+drogon::Task<MediaAsset> MediaService::addVideo(long artifactId,
+                                                VideoRequest request) {
+  co_return co_await defaultInstance().addVideoCoro(artifactId,
+                                                    std::move(request));
+}
+
+drogon::Task<std::vector<MediaAsset>> MediaService::reorderCoro(
+    long artifactId, MediaOrderRequest request) const {
   auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
   co_await markEditedOrThrow(tx, artifactId);
   const std::vector<MediaAsset> current =
@@ -109,8 +126,14 @@ drogon::Task<std::vector<MediaAsset>> MediaService::reorder(
   co_return ordered;
 }
 
-drogon::Task<MediaAsset> MediaService::update(long id,
-                                              MediaUpdateRequest request) {
+drogon::Task<std::vector<MediaAsset>> MediaService::reorder(
+    long artifactId, MediaOrderRequest request) {
+  co_return co_await defaultInstance().reorderCoro(artifactId,
+                                                   std::move(request));
+}
+
+drogon::Task<MediaAsset> MediaService::updateCoro(
+    long id, MediaUpdateRequest request) const {
   auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
   const MediaAsset media = co_await findOrThrow(tx, id);
   co_await markEditedOrThrow(tx, media.artifactId);
@@ -119,23 +142,37 @@ drogon::Task<MediaAsset> MediaService::update(long id,
   co_return updated;
 }
 
-drogon::Task<> MediaService::remove(long id) {
+drogon::Task<MediaAsset> MediaService::update(long id,
+                                              MediaUpdateRequest request) {
+  co_return co_await defaultInstance().updateCoro(id, std::move(request));
+}
+
+drogon::Task<> MediaService::removeCoro(long id) const {
   auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
   const MediaAsset media = co_await findOrThrow(tx, id);
   co_await markEditedOrThrow(tx, media.artifactId);
   co_await MediaAssetRepository::remove(tx, media);
   // Chỉ xóa file sau khi commit xong, để không mất ảnh của dòng còn trong CSDL.
   co_await commit(std::move(tx));
-  if (!media.fileKey.empty()) MediaStorage::remove(media.fileKey);
+  if (!media.fileKey.empty()) imageStorage_.erase(media.fileKey);
 }
 
-drogon::Task<MediaAsset> MediaService::imageForViewer(long id, Role viewer) {
+drogon::Task<> MediaService::remove(long id) {
+  co_await defaultInstance().removeCoro(id);
+}
+
+drogon::Task<MediaAsset> MediaService::imageForViewerCoro(long id,
+                                                          Role viewer) const {
   const MediaAsset media = co_await findOrThrow(drogon::app().getDbClient(), id);
   if (!media.isImage()) throw ArtifactError("NOT_FOUND", "Video không có file ảnh");
   if (!media.isPublic() && !seesInternal(viewer)) {
     throw ArtifactError("FORBIDDEN", "Bạn không có quyền xem ảnh nội bộ");
   }
   co_return media;
+}
+
+drogon::Task<MediaAsset> MediaService::imageForViewer(long id, Role viewer) {
+  co_return co_await defaultInstance().imageForViewerCoro(id, viewer);
 }
 
 }  // namespace dcsv

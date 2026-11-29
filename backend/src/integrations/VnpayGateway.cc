@@ -22,10 +22,14 @@ std::string vnpayTime(std::chrono::system_clock::time_point time) {
 
 }  // namespace
 
-std::string VnpayGateway::createPaymentUrl(const std::string &orderCode,
-                                           int amount,
-                                           const std::string &clientIp,
-                                           int holdMinutes) {
+const VnpayGateway &VnpayGateway::defaultInstance() {
+  static const VnpayGateway instance;
+  return instance;
+}
+
+std::string VnpayGateway::createUrl(const std::string &orderCode, int amount,
+                                    const std::string &clientIp,
+                                    int holdMinutes) const {
   const auto now = std::chrono::system_clock::now();
   const VnpayParams params = {
       {"vnp_Version", "2.1.0"},
@@ -49,8 +53,19 @@ std::string VnpayGateway::createPaymentUrl(const std::string &orderCode,
       params, env("VNPAY_HASH_SECRET"));
 }
 
-bool VnpayGateway::verify(const VnpayParams &params) {
+bool VnpayGateway::verifySignature(const VnpayParams &params) const {
   return vnpayVerify(params, env("VNPAY_HASH_SECRET"));
+}
+
+std::string VnpayGateway::createPaymentUrl(const std::string &orderCode,
+                                           int amount,
+                                           const std::string &clientIp,
+                                           int holdMinutes) {
+  return defaultInstance().createUrl(orderCode, amount, clientIp, holdMinutes);
+}
+
+bool VnpayGateway::verify(const VnpayParams &params) {
+  return defaultInstance().verifySignature(params);
 }
 
 }  // namespace dcsv

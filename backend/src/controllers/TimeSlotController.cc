@@ -1,14 +1,15 @@
 #include "controllers/TimeSlotController.h"
 
-#include "repositories/TimeSlotRepository.h"
+#include "services/TicketOrderService.h"
+#include "services/TimeSlotService.h"
 #include "utils/ApiResponse.h"
 #include "utils/DateTime.h"
-#include "utils/DbError.h"
 
 using dcsv::ClosedDay;
 using dcsv::makeError;
+using dcsv::OrderError;
 using dcsv::TimeSlot;
-using dcsv::TimeSlotRepository;
+using dcsv::TimeSlotService;
 using drogon::HttpRequestPtr;
 using drogon::HttpResponse;
 using drogon::HttpResponsePtr;
@@ -33,14 +34,13 @@ HttpResponsePtr badDate() {
                    "Ngày phải có dạng YYYY-MM-DD");
 }
 
-HttpResponsePtr overlap() {
-  return makeError(drogon::k409Conflict, "TIME_SLOT_OVERLAP",
-                   "Khung giờ chồng với khung giờ đã có");
-}
-
-HttpResponsePtr notFound(const char *what) {
-  return makeError(drogon::k404NotFound, "NOT_FOUND",
-                   std::string("Không tìm thấy ") + what);
+HttpResponsePtr timeSlotError(const OrderError &e) {
+  const auto status =
+      (e.code == "TIME_SLOT_OVERLAP" || e.code == "TIME_SLOT_IN_USE")
+          ? drogon::k409Conflict
+      : e.code == "NOT_FOUND" ? drogon::k404NotFound
+                              : drogon::k400BadRequest;
+  return makeError(status, e.code, e.what());
 }
 
 HttpResponsePtr noContent() {
@@ -52,7 +52,7 @@ HttpResponsePtr noContent() {
 }  // namespace
 
 Task<HttpResponsePtr> TimeSlotController::list(HttpRequestPtr) {
-  co_return dcsv::listResponse(co_await TimeSlotRepository::findAll());
+  co_return dcsv::listResponse(co_await TimeSlotService::listAll());
 }
 
 Task<HttpResponsePtr> TimeSlotController::create(HttpRequestPtr req) {
@@ -60,10 +60,9 @@ Task<HttpResponsePtr> TimeSlotController::create(HttpRequestPtr req) {
   if (!input) co_return badSlot();
   TimeSlot created;
   try {
-    created = co_await TimeSlotRepository::insert(*input);
-  } catch (const drogon::orm::DrogonDbException &e) {
-    if (dcsv::sqlState(e) != dcsv::SQL_EXCLUSION_VIOLATION) throw;
-    co_return overlap();
+    created = co_await TimeSlotService::create(*input);
+  } catch (const OrderError &e) {
+    co_return timeSlotError(e);
   }
   co_return dcsv::modelResponse(created, drogon::k201Created);
 }
@@ -71,46 +70,42 @@ Task<HttpResponsePtr> TimeSlotController::create(HttpRequestPtr req) {
 Task<HttpResponsePtr> TimeSlotController::update(HttpRequestPtr req, long id) {
   const auto input = TimeSlot::fromJson(bodyOf(req));
   if (!input) co_return badSlot();
-  std::optional<TimeSlot> updated;
+  TimeSlot updated;
   try {
-    updated = co_await TimeSlotRepository::update(id, *input);
-  } catch (const drogon::orm::DrogonDbException &e) {
-    if (dcsv::sqlState(e) != dcsv::SQL_EXCLUSION_VIOLATION) throw;
-    co_return overlap();
+    updated = co_await TimeSlotService::update(id, *input);
+  } catch (const OrderError &e) {
+    co_return timeSlotError(e);
   }
-  if (!updated) co_return notFound("khung giờ");
-  co_return dcsv::modelResponse(*updated);
+  co_return dcsv::modelResponse(updated);
 }
 
 Task<HttpResponsePtr> TimeSlotController::remove(HttpRequestPtr, long id) {
-  bool removed = false;
   try {
-    removed = co_await TimeSlotRepository::remove(id);
-  } catch (const drogon::orm::DrogonDbException &e) {
-    // Bảng đơn vé (Sprint 2) tham chiếu khung giờ nên CSDL tự chặn.
-    if (dcsv::sqlState(e) != dcsv::SQL_FOREIGN_KEY_VIOLATION) throw;
-    co_return makeError(drogon::k409Conflict, "TIME_SLOT_IN_USE",
-                        "Khung giờ đã có đơn vé, không xóa được");
+    co_await TimeSlotService::remove(id);
+  } catch (const OrderError &e) {
+    co_return timeSlotError(e);
   }
-  co_return removed ? noContent() : notFound("khung giờ");
+  co_return noContent();
 }
 
 Task<HttpResponsePtr> TimeSlotController::listClosedDays(HttpRequestPtr) {
-  co_return dcsv::listResponse(co_await TimeSlotRepository::findClosedDays());
+  co_return dcsv::listResponse(co_await TimeSlotService::listClosedDays());
 }
 
 Task<HttpResponsePtr> TimeSlotController::saveClosedDay(HttpRequestPtr req) {
   const auto input = ClosedDay::fromJson(bodyOf(req));
   if (!input) co_return badDate();
-  const ClosedDay saved = co_await TimeSlotRepository::saveClosedDay(*input);
+  const ClosedDay saved = co_await TimeSlotService::saveClosedDay(*input);
   co_return dcsv::modelResponse(saved, drogon::k201Created);
 }
 
 Task<HttpResponsePtr> TimeSlotController::removeClosedDay(HttpRequestPtr,
                                                           std::string date) {
   if (!dcsv::isValidDate(date)) co_return badDate();
-  // Không đặt co_await trong toán tử ?: — bản GCC trong image sinh mã làm sập
-  // máy chủ.
-  const bool removed = co_await TimeSlotRepository::removeClosedDay(date);
-  co_return removed ? noContent() : notFound("ngày đóng cửa");
+  try {
+    co_await TimeSlotService::removeClosedDay(std::move(date));
+  } catch (const OrderError &e) {
+    co_return timeSlotError(e);
+  }
+  co_return noContent();
 }

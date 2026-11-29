@@ -25,8 +25,14 @@ drogon::Task<DayStatus> checkDay(drogon::orm::DbClientPtr db, std::string date) 
 
 }  // namespace
 
-drogon::Task<DayAvailability> TicketOrderService::availability(
-    std::string date) {
+const TicketOrderService &TicketOrderService::defaultInstance() {
+  static const TicketOrderService instance(VnpayGateway::defaultInstance(),
+                                           Mailer::defaultInstance());
+  return instance;
+}
+
+drogon::Task<DayAvailability> TicketOrderService::availabilityCoro(
+    std::string date) const {
   const auto db = drogon::app().getDbClient();
   const DayStatus day = co_await checkDay(db, date);
   DayAvailability result{date, day.closed, day.reason, {}};
@@ -36,8 +42,13 @@ drogon::Task<DayAvailability> TicketOrderService::availability(
   co_return result;
 }
 
-drogon::Task<CreatedOrder> TicketOrderService::createOrder(
-    CreateOrderRequest request, std::string clientIp) {
+drogon::Task<DayAvailability> TicketOrderService::availability(
+    std::string date) {
+  co_return co_await defaultInstance().availabilityCoro(std::move(date));
+}
+
+drogon::Task<CreatedOrder> TicketOrderService::createOrderCoro(
+    CreateOrderRequest request, std::string clientIp) const {
   const std::string &date = request.visitDate;
   const long slotId = request.timeSlotId;
 
@@ -70,28 +81,36 @@ drogon::Task<CreatedOrder> TicketOrderService::createOrder(
 
   CreatedOrder order = co_await TicketOrderRepository::insert(
       tx, request.memberId, date, slotId, total, request.lines, HOLD_MINUTES);
-  order.paymentUrl = VnpayGateway::createPaymentUrl(order.code, total, clientIp,
-                                                    HOLD_MINUTES);
+  order.paymentUrl =
+      paymentGateway_.createUrl(order.code, total, clientIp, HOLD_MINUTES);
   co_await commit(std::move(tx));
   co_return order;
+}
+
+drogon::Task<CreatedOrder> TicketOrderService::createOrder(
+    CreateOrderRequest request, std::string clientIp) {
+  co_return co_await defaultInstance().createOrderCoro(std::move(request),
+                                                       std::move(clientIp));
 }
 
 namespace {
 
 // FR40: email vé kèm ảnh mã QR cho Thành viên đặt đơn.
-drogon::Task<> sendTicketMail(drogon::orm::DbClientPtr db, std::string code) {
+drogon::Task<> sendTicketMail(drogon::orm::DbClientPtr db, std::string code,
+                              const EmailSender &emailSender) {
   const auto order = co_await TicketOrderRepository::findByCode(db, code);
   const auto contact = co_await TicketOrderRepository::findMemberContact(db, code);
   if (!order || !contact) co_return;
-  Mailer::sendInBackground(
+  emailSender.send(
       ticketMail(*order, contact->first, contact->second,
                  env("FRONTEND_URL", "http://localhost:5180") + "/#/ve-cua-toi"));
 }
 
 }  // namespace
 
-drogon::Task<IpnReply> TicketOrderService::confirmPayment(VnpayParams params) {
-  if (!VnpayGateway::verify(params)) {
+drogon::Task<IpnReply> TicketOrderService::confirmPaymentCoro(
+    VnpayParams params) const {
+  if (!paymentGateway_.verifySignature(params)) {
     co_return IpnReply{"97", "Invalid signature"};
   }
   const auto db = drogon::app().getDbClient();
@@ -126,23 +145,31 @@ drogon::Task<IpnReply> TicketOrderService::confirmPayment(VnpayParams params) {
   // Chỉ lần IPN chuyển đơn sang Đã thanh toán mới gửi thư, nên VNPay gửi lại
   // IPN cũng không gửi trùng. Lỗi gửi thư không làm hỏng xác nhận thanh toán.
   try {
-    co_await sendTicketMail(db, code);
+    co_await sendTicketMail(db, code, emailSender_);
   } catch (const std::exception &e) {
     LOG_ERROR << "Không gửi được email vé của đơn " << code << ": " << e.what();
   }
   co_return IpnReply{"00", "Confirm Success"};
 }
 
-drogon::Task<MyOrders> TicketOrderService::myOrders(long memberId) {
+drogon::Task<IpnReply> TicketOrderService::confirmPayment(VnpayParams params) {
+  co_return co_await defaultInstance().confirmPaymentCoro(std::move(params));
+}
+
+drogon::Task<MyOrders> TicketOrderService::myOrdersCoro(long memberId) const {
   MyOrders orders;
   orders.items = co_await TicketOrderRepository::findByMember(
       drogon::app().getDbClient(), memberId);
   co_return orders;
 }
 
-drogon::Task<PaymentResult> TicketOrderService::paymentResult(
-    VnpayParams params) {
-  if (!VnpayGateway::verify(params)) {
+drogon::Task<MyOrders> TicketOrderService::myOrders(long memberId) {
+  co_return co_await defaultInstance().myOrdersCoro(memberId);
+}
+
+drogon::Task<PaymentResult> TicketOrderService::paymentResultCoro(
+    VnpayParams params) const {
+  if (!paymentGateway_.verifySignature(params)) {
     throw OrderError("INVALID_SIGNATURE", "Kết quả thanh toán không hợp lệ");
   }
   const std::optional<TicketOrder> order =
@@ -152,9 +179,18 @@ drogon::Task<PaymentResult> TicketOrderService::paymentResult(
   co_return PaymentResult{*order, params["vnp_ResponseCode"]};
 }
 
-drogon::Task<int> TicketOrderService::cancelExpiredOrders() {
+drogon::Task<PaymentResult> TicketOrderService::paymentResult(
+    VnpayParams params) {
+  co_return co_await defaultInstance().paymentResultCoro(std::move(params));
+}
+
+drogon::Task<int> TicketOrderService::cancelExpiredOrdersCoro() const {
   co_return co_await TicketOrderRepository::cancelExpired(
       drogon::app().getDbClient());
+}
+
+drogon::Task<int> TicketOrderService::cancelExpiredOrders() {
+  co_return co_await defaultInstance().cancelExpiredOrdersCoro();
 }
 
 }  // namespace dcsv

@@ -7,6 +7,8 @@
 #include <string>
 #include <vector>
 
+#include "models/Content.h"
+
 namespace dcsv {
 
 // Giai đoạn của triển lãm theo ngày giờ Việt Nam (FR33): CURRENT (đang diễn
@@ -30,30 +32,29 @@ struct ExhibitionItem {
   Json::Value toPublicJson() const;
 };
 
-// Trang triển lãm (FR25–FR27). Dùng chung cho nhân viên và cổng công khai;
-// toPublic* bỏ các trường nội bộ của quy trình duyệt.
-struct Exhibition {
-  long id = 0;
+// Trang triển lãm (FR25–FR27). Kế thừa vòng đời nội dung từ Content.
+// Dùng chung cho nhân viên và cổng công khai; toPublic* bỏ các trường nội bộ
+// của quy trình duyệt.
+struct Exhibition : public Content {
   std::string title;
-  std::string summary;      // giới thiệu ngắn, hiện ở thẻ
   std::string description;  // bài giới thiệu, Markdown
   std::string startDate;    // YYYY-MM-DD
   std::string endDate;
   std::string phase;  // CURRENT, UPCOMING, PAST
-  std::string status = "DRAFT";
   bool hasCover = false;
   long artifactCount = 0;
   // Ảnh đại diện Công khai của hiện vật Đã xuất bản đầu tiên, để giao diện
   // dùng khi triển lãm chưa có ảnh bìa.
   std::optional<long> artifactCoverMediaId;
   long editorId = 0;
-  std::optional<std::string> editorName;
-  std::optional<std::string> rejectReason;
-  std::optional<std::string> submittedAt;
-  std::optional<std::string> publishedAt;
-  std::string createdAt;
-  std::string updatedAt;
+  // Composition: Exhibition sở hữu vòng đời trực tiếp của các ExhibitionItem.
   std::vector<ExhibitionItem> items;  // chỉ có ở chi tiết
+
+  std::string contentType() const override;
+  std::string displayTitle() const override;
+  std::string displayCode() const override;
+  std::optional<long> assignedEditorId() const override;
+  bool readyForReview(std::string *reason = nullptr) const override;
 
   // Dòng danh sách của nhân viên: { id, title, summary, startDate, endDate,
   // phase, status, hasCover, artifactCount, editorName, updatedAt }.

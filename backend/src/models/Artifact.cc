@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "models/JsonFields.h"
+#include "utils/AccountRules.h"
 
 namespace dcsv {
 
@@ -27,6 +28,21 @@ bool readPositive(const std::map<std::string, std::string> &params,
 bool isArtifactStatus(const std::string &status) {
   return status == "DRAFT" || status == "PENDING" || status == "PUBLISHED" ||
          status == "UNPUBLISHED";
+}
+
+std::string Artifact::contentType() const { return "artifact"; }
+
+std::string Artifact::displayTitle() const { return name; }
+
+std::string Artifact::displayCode() const { return code; }
+
+std::optional<long> Artifact::assignedEditorId() const { return editorId; }
+
+bool Artifact::readyForReview(std::string *reason) const {
+  return checkRequiredReviewFields(
+      {{!trim(summary).empty(), "tóm tắt"},
+       {!trim(publicDescription).empty(), "bài giới thiệu"}},
+      reason);
 }
 
 Json::Value Artifact::toJson() const {

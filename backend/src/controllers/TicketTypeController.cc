@@ -1,12 +1,13 @@
 #include "controllers/TicketTypeController.h"
 
-#include "repositories/TicketTypeRepository.h"
+#include "services/TicketOrderService.h"
+#include "services/TicketTypeService.h"
 #include "utils/ApiResponse.h"
-#include "utils/DbError.h"
 
 using dcsv::makeError;
+using dcsv::OrderError;
 using dcsv::TicketType;
-using dcsv::TicketTypeRepository;
+using dcsv::TicketTypeService;
 using drogon::HttpRequestPtr;
 using drogon::HttpResponse;
 using drogon::HttpResponsePtr;
@@ -26,43 +27,44 @@ HttpResponsePtr badRequest() {
                    "không âm");
 }
 
-HttpResponsePtr notFound() {
-  return makeError(drogon::k404NotFound, "NOT_FOUND",
-                   "Không tìm thấy loại vé");
+HttpResponsePtr ticketTypeError(const OrderError &e) {
+  const auto status = e.code == "TICKET_TYPE_IN_USE" ? drogon::k409Conflict
+                      : e.code == "NOT_FOUND"        ? drogon::k404NotFound
+                                                     : drogon::k400BadRequest;
+  return makeError(status, e.code, e.what());
 }
 
 }  // namespace
 
 Task<HttpResponsePtr> TicketTypeController::list(HttpRequestPtr) {
-  co_return dcsv::listResponse(co_await TicketTypeRepository::findAll());
+  co_return dcsv::listResponse(co_await TicketTypeService::listAll());
 }
 
 Task<HttpResponsePtr> TicketTypeController::create(HttpRequestPtr req) {
   const auto input = readType(req);
   if (!input) co_return badRequest();
-  const TicketType created = co_await TicketTypeRepository::insert(*input);
+  const TicketType created = co_await TicketTypeService::create(*input);
   co_return dcsv::modelResponse(created, drogon::k201Created);
 }
 
 Task<HttpResponsePtr> TicketTypeController::update(HttpRequestPtr req, long id) {
   const auto input = readType(req);
   if (!input) co_return badRequest();
-  const auto updated = co_await TicketTypeRepository::update(id, *input);
-  if (!updated) co_return notFound();
-  co_return dcsv::modelResponse(*updated);
+  TicketType updated;
+  try {
+    updated = co_await TicketTypeService::update(id, *input);
+  } catch (const OrderError &e) {
+    co_return ticketTypeError(e);
+  }
+  co_return dcsv::modelResponse(updated);
 }
 
 Task<HttpResponsePtr> TicketTypeController::remove(HttpRequestPtr, long id) {
-  bool removed = false;
   try {
-    removed = co_await TicketTypeRepository::remove(id);
-  } catch (const drogon::orm::DrogonDbException &e) {
-    // Bảng dòng đơn vé (Sprint 2) tham chiếu loại vé nên CSDL tự chặn (FR35).
-    if (dcsv::sqlState(e) != dcsv::SQL_FOREIGN_KEY_VIOLATION) throw;
-    co_return makeError(drogon::k409Conflict, "TICKET_TYPE_IN_USE",
-                        "Loại vé đã có người mua, chỉ có thể tắt");
+    co_await TicketTypeService::remove(id);
+  } catch (const OrderError &e) {
+    co_return ticketTypeError(e);
   }
-  if (!removed) co_return notFound();
   auto resp = HttpResponse::newHttpResponse();
   resp->setStatusCode(drogon::k204NoContent);
   co_return resp;

@@ -27,7 +27,12 @@ fs::path pathOf(const std::string &key) {
 
 }  // namespace
 
-std::string MediaStorage::save(std::string_view data) {
+const MediaStorage &MediaStorage::defaultInstance() {
+  static const MediaStorage instance;
+  return instance;
+}
+
+std::string MediaStorage::store(std::string_view data) const {
   unsigned char random[16];
   if (!drogon::utils::secureRandomBytes(random, sizeof random)) {
     throw std::runtime_error("Không tạo được khóa ngẫu nhiên cho ảnh");
@@ -47,6 +52,17 @@ std::string MediaStorage::save(std::string_view data) {
   return key;
 }
 
+void MediaStorage::erase(const std::string &key) const {
+  if (!isKey(key)) return;
+  std::error_code error;
+  fs::remove(pathOf(key), error);
+  if (error) LOG_WARN << "Không xóa được ảnh " << key << ": " << error.message();
+}
+
+std::string MediaStorage::save(std::string_view data) {
+  return defaultInstance().store(data);
+}
+
 drogon::HttpResponsePtr MediaStorage::response(const std::string &key,
                                                const std::string &contentType) {
   std::error_code error;
@@ -61,10 +77,7 @@ drogon::HttpResponsePtr MediaStorage::response(const std::string &key,
 }
 
 void MediaStorage::remove(const std::string &key) {
-  if (!isKey(key)) return;
-  std::error_code error;
-  fs::remove(pathOf(key), error);
-  if (error) LOG_WARN << "Không xóa được ảnh " << key << ": " << error.message();
+  defaultInstance().erase(key);
 }
 
 }  // namespace dcsv

@@ -1,8 +1,8 @@
 #include "controllers/TicketOrderController.h"
 
 #include "filters/AuthFilters.h"
-#include "repositories/TicketTypeRepository.h"
 #include "services/TicketOrderService.h"
+#include "services/TicketTypeService.h"
 #include "utils/ApiResponse.h"
 #include "utils/DateTime.h"
 
@@ -43,7 +43,7 @@ dcsv::VnpayParams vnpayParams(const HttpRequestPtr &req) {
 
 Task<HttpResponsePtr> TicketOrderController::ticketTypes(HttpRequestPtr) {
   co_return dcsv::listResponse(
-      co_await dcsv::TicketTypeRepository::findActive());
+      co_await dcsv::TicketTypeService::listActive());
 }
 
 Task<HttpResponsePtr> TicketOrderController::availability(HttpRequestPtr req) {

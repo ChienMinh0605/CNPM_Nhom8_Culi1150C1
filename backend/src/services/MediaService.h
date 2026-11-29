@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "integrations/ImageStorage.h"
 #include "models/Account.h"
 #include "models/MediaAsset.h"
 
@@ -13,12 +14,28 @@ namespace dcsv {
 
 // US06 – Quản lý ảnh và tài nguyên số (FR13–FR15). Chỉ Chuyên viên sưu tập
 // sửa; mọi thay đổi ảnh/video cũng tính là sửa hồ sơ (FR11). Lỗi ném
-// ArtifactError (xem ArtifactService.h).
+// ArtifactError (xem ArtifactService.h). Tiêm ImageStorage theo quan hệ Tập hợp.
 class MediaService {
  public:
+  explicit MediaService(const ImageStorage &imageStorage)
+      : imageStorage_(imageStorage) {}
+
+  static const MediaService &defaultInstance();
+
   // Content-Type của ảnh nếu hợp lệ (JPEG, PNG, WEBP theo magic bytes, tối
   // đa 10 MB); không thì ném INVALID_FILE nêu tên file và lý do.
   static std::string checkImage(const drogon::HttpFile &file);
+
+  drogon::Task<std::vector<MediaAsset>> uploadImagesCoro(
+      long artifactId, std::vector<drogon::HttpFile> files) const;
+  drogon::Task<MediaAsset> addVideoCoro(long artifactId,
+                                        VideoRequest request) const;
+  drogon::Task<std::vector<MediaAsset>> reorderCoro(
+      long artifactId, MediaOrderRequest request) const;
+  drogon::Task<MediaAsset> updateCoro(long id,
+                                      MediaUpdateRequest request) const;
+  drogon::Task<> removeCoro(long id) const;
+  drogon::Task<MediaAsset> imageForViewerCoro(long id, Role viewer) const;
 
   // Kiểm tất cả trước, có file sai thì không lưu file nào.
   static drogon::Task<std::vector<MediaAsset>> uploadImages(
@@ -38,6 +55,9 @@ class MediaService {
   // Ảnh để trả file: video thì NOT_FOUND; ảnh Nội bộ với Biên tập viên thì
   // FORBIDDEN.
   static drogon::Task<MediaAsset> imageForViewer(long id, Role viewer);
+
+ private:
+  const ImageStorage &imageStorage_;
 };
 
 }  // namespace dcsv

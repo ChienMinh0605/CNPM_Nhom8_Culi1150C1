@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <string>
 
+#include "integrations/EmailSender.h"
+#include "integrations/PaymentGateway.h"
 #include "models/PaymentResult.h"
 #include "models/TicketOrder.h"
 #include "models/TimeSlot.h"
@@ -22,9 +24,24 @@ struct OrderError : std::runtime_error {
 };
 
 // US19 – Mua vé online: quy tắc chọn ngày, giữ chỗ và tính tiền (FR38, FR39).
+// Tiêm PaymentGateway và EmailSender theo quan hệ Tập hợp (Aggregation).
 class TicketOrderService {
  public:
   static constexpr int HOLD_MINUTES = 15;
+
+  TicketOrderService(const PaymentGateway &paymentGateway,
+                     const EmailSender &emailSender)
+      : paymentGateway_(paymentGateway), emailSender_(emailSender) {}
+
+  static const TicketOrderService &defaultInstance();
+
+  drogon::Task<DayAvailability> availabilityCoro(std::string date) const;
+  drogon::Task<CreatedOrder> createOrderCoro(CreateOrderRequest request,
+                                             std::string clientIp) const;
+  drogon::Task<IpnReply> confirmPaymentCoro(VnpayParams params) const;
+  drogon::Task<PaymentResult> paymentResultCoro(VnpayParams params) const;
+  drogon::Task<MyOrders> myOrdersCoro(long memberId) const;
+  drogon::Task<int> cancelExpiredOrdersCoro() const;
 
   // Ngày đóng cửa thì không có khung giờ nào.
   static drogon::Task<DayAvailability> availability(std::string date);
@@ -47,6 +64,10 @@ class TicketOrderService {
 
   // Chạy định kỳ: hủy đơn quá 15 phút chưa thanh toán (FR41).
   static drogon::Task<int> cancelExpiredOrders();
+
+ private:
+  const PaymentGateway &paymentGateway_;
+  const EmailSender &emailSender_;
 };
 
 }  // namespace dcsv

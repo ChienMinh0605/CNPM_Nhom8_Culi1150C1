@@ -6,6 +6,8 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace dcsv {
 
@@ -29,6 +31,54 @@ struct ContentItem {
   // { type, id, title, code, status, summary, rejectReason, editorName,
   //   submittedAt, updatedAt }; trường không có là null.
   Json::Value toJson() const;
+};
+
+// Lớp trừu tượng cho nội dung đi qua quy trình duyệt (FR27; Hình 8 & 10):
+// hiện vật (Artifact) và triển lãm (Exhibition).
+class Content {
+ public:
+  long id = 0;
+  std::string status = "DRAFT";
+  std::string summary;
+  std::optional<std::string> editorName;
+  std::optional<std::string> rejectReason;
+  std::optional<std::string> submittedAt;
+  std::optional<std::string> publishedAt;
+  std::string createdAt;
+  std::string updatedAt;
+
+  virtual ~Content() = default;
+
+  // Thông tin định danh và sẵn sàng gửi duyệt theo từng lớp con cụ thể.
+  virtual std::string contentType() const = 0;
+  virtual std::string displayTitle() const = 0;
+  virtual std::string displayCode() const = 0;
+  virtual std::optional<long> assignedEditorId() const = 0;
+  virtual bool readyForReview(std::string *reason = nullptr) const = 0;
+
+  // Nghiệp vụ chuyển trạng thái vòng đời trên bộ nhớ (Hình 8); ném
+  // std::logic_error khi trạng thái hoặc điều kiện hiện tại không hợp lệ.
+  void submitForReview(const std::string &nowIso);
+  void approve(const std::string &nowIso);
+  void reject(const std::string &reason);
+  void unpublish();
+  void edit();
+
+  // Dựng dòng danh sách đa hình từ thực thể Content hiện tại.
+  ContentItem toContentItem() const;
+
+ protected:
+  Content() = default;
+  Content(const Content &) = default;
+  Content(Content &&) = default;
+  Content &operator=(const Content &) = default;
+  Content &operator=(Content &&) = default;
+
+  // Kiểm tra tập điều kiện bắt buộc trước khi gửi duyệt và ghép câu thông báo
+  // tiếng Việt thống nhất giữa Artifact và Exhibition.
+  static bool checkRequiredReviewFields(
+      const std::vector<std::pair<bool, const char *>> &checks,
+      std::string *reason);
 };
 
 // Trạng thái hiện tại của một nội dung, để giải thích vì sao một lần chuyển

@@ -12,7 +12,13 @@
 
 namespace dcsv {
 
-drogon::Task<> PasswordResetService::requestReset(ForgotPasswordRequest request) {
+const PasswordResetService &PasswordResetService::defaultInstance() {
+  static const PasswordResetService instance(Mailer::defaultInstance());
+  return instance;
+}
+
+drogon::Task<> PasswordResetService::requestResetCoro(
+    ForgotPasswordRequest request) const {
   const std::optional<Account> account =
       co_await AccountRepository::findForLogin(request.email);
   if (!account || account->locked) co_return;
@@ -27,11 +33,16 @@ drogon::Task<> PasswordResetService::requestReset(ForgotPasswordRequest request)
   if (!saved) co_return;
   const std::string link = env("FRONTEND_URL", "http://localhost:5180") +
                            "/#/dat-lai-mat-khau?token=" + token;
-  Mailer::sendInBackground(
+  emailSender_.send(
       passwordResetMail(account->email, account->fullName, link, LINK_MINUTES));
 }
 
-drogon::Task<> PasswordResetService::resetPassword(ResetPasswordRequest request) {
+drogon::Task<> PasswordResetService::requestReset(ForgotPasswordRequest request) {
+  co_await defaultInstance().requestResetCoro(std::move(request));
+}
+
+drogon::Task<> PasswordResetService::resetPasswordCoro(
+    ResetPasswordRequest request) const {
   // Băm trước, ngoài giao dịch: bcrypt chạy ở luồng riêng khoảng 0,2 giây.
   const std::string hash = co_await AuthService::hashPassword(request.password);
   auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
@@ -45,6 +56,10 @@ drogon::Task<> PasswordResetService::resetPassword(ResetPasswordRequest request)
   }
   co_await PasswordResetRepository::setPassword(tx, *accountId, hash);
   co_await commit(std::move(tx));
+}
+
+drogon::Task<> PasswordResetService::resetPassword(ResetPasswordRequest request) {
+  co_await defaultInstance().resetPasswordCoro(std::move(request));
 }
 
 }  // namespace dcsv
