@@ -7,8 +7,7 @@ import '../../core/theme.dart';
 import '../auth/auth_card.dart';
 
 /// Các mục của trang quản trị và vai trò thấy mục đó (FR07, ma trận phân
-/// quyền). Mục chưa có đường dẫn là phần chưa làm, hiện mờ. Làm xong màn nào
-/// thì điền đường dẫn của màn đó vào đây và thêm vai trò vào pageRoles.
+/// quyền v1.0).
 final _navItems = <(IconData, String, String?, Set<String>)>[
   (Icons.dashboard_outlined, 'Tổng quan', '/quan-tri', pageRoles['/quan-tri']!),
   (
