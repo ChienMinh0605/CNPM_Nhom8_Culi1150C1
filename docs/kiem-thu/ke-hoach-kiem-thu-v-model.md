@@ -76,7 +76,7 @@ Dự án áp dụng **kiểm tra tĩnh không cần chạy hệ thống** ở 4 
 - Kiểm thử hệ thống & NFR bằng [kiem-chung-he-thong-va-nfr.py](kiem-chung-he-thong-va-nfr.py) kết hợp kiểm thử chấp nhận UAT theo kịch bản của 7 tác nhân trên dữ liệu bảo tàng thật:
   - **36 hiện vật lịch sử Việt Nam** phân bổ trên 5 khu (`KN`, `GT`, `RB`, `VN`, `HT`) trong [04_seed_hien_vat.sql](../../database/init/04_seed_hien_vat.sql), kèm **57 ảnh** và **24 video YouTube** nạp qua [nap_anh_video.py](../../database/nap_anh_video.py).
   - **4 triển lãm mẫu** thuộc đủ 3 giai đoạn `CURRENT` (2), `UPCOMING` (1), `PAST` (1) trong [05_seed_trien_lam.sql](../../database/init/05_seed_trien_lam.sql).
-  - Thẩm định các ràng buộc cốt lõi: (i) ẩn tuyệt đối `conservationStatus`, `storageLocation`, `expertDescription` và ảnh `INTERNAL` đối với Biên tập viên & Khách tham quan (`NFR04`); (ii) quy trình duyệt 2 cấp BTV ↔ Quản lý bảo tàng và tự thu hồi về `DRAFT` khi sửa nội dung đã công bố (`FR11`, `FR20`, `SM01`); (iii) giữ chỗ vé `15` phút và hủy trả chỗ tự động (`FR39`, `FR41`); (iv) không bán quá sức chứa dưới tải đồng thời (`NFR07`); (v) soát mã QR một lần duy nhất cho cả đoàn đúng ngày (`FR44`, `FR45`).
+  - Thẩm định các ràng buộc cốt lõi: (i) ẩn tuyệt đối `conservationStatus`, `storageLocation`, `expertDescription` và ảnh `INTERNAL` đối với Biên tập viên & Khách tham quan (`NFR04`); (ii) quy trình BTV gửi duyệt → Quản lý bảo tàng duyệt (một cấp duyệt) và tự thu hồi về `DRAFT` khi sửa nội dung đã công bố (`FR11`, `FR20`, `SM01`); (iii) giữ chỗ vé `15` phút và hủy trả chỗ tự động (`FR39`, `FR41`); (iv) không bán quá sức chứa dưới tải đồng thời (`NFR07`); (v) soát mã QR một lần duy nhất cho cả đoàn đúng ngày (`FR44`, `FR45`).
 
 ---
 

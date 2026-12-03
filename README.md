@@ -10,7 +10,7 @@
 
 ## Hệ thống làm gì
 
-Một luồng hoàn chỉnh khép kín: **nhập hiện vật & tải tài nguyên số → viết mô tả công chúng & lập triển lãm → duyệt nội dung 2 cấp → khách xem & tìm kiếm → mua vé online VNPay → soát vé QR & báo cáo doanh thu**.
+Một luồng hoàn chỉnh khép kín: **nhập hiện vật & tải tài nguyên số → viết mô tả công chúng & lập triển lãm → gửi duyệt và Quản lý bảo tàng duyệt (DRAFT → PENDING → PUBLISHED) → khách xem & tìm kiếm → mua vé online VNPay → soát vé QR & báo cáo doanh thu**.
 
 | Epic | Nội dung | User Story | Yêu cầu chức năng |
 |---|---|---|---|
@@ -148,7 +148,7 @@ python3 docs/kiem-thu/kiem-chung-he-thong-va-nfr.py --base-url http://localhost:
 python3 docs/kiem-thu/kiem-chung-he-thong-va-nfr.py --base-url http://localhost:8080 --vnpay-secret "<VNPAY_HASH_SECRET>" --threads 20
 ```
 
-Chi tiết chiến lược V-Model và 24 ca kiểm thử hệ thống xem tại [Kế hoạch kiểm thử V-Model](docs/kiem-thu/ke-hoach-kiem-thu-v-model.md) và [Ma trận truy vết RTM](docs/kiem-thu/ma-tran-truy-vet-va-test-case.md).
+Chi tiết chiến lược V-Model và 33 ca kiểm thử hệ thống xem tại [Kế hoạch kiểm thử V-Model](docs/kiem-thu/ke-hoach-kiem-thu-v-model.md) và [Ma trận truy vết RTM](docs/kiem-thu/ma-tran-truy-vet-va-test-case.md).
 
 ---
 
