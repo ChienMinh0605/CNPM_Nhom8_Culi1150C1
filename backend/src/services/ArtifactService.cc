@@ -68,7 +68,14 @@ drogon::Task<Artifact> ArtifactService::update(long id,
     if (sqlState(e) != SQL_FOREIGN_KEY_VIOLATION) throw;
     throw ArtifactError("ZONE_NOT_FOUND", ZONE_NOT_FOUND);
   }
-  if (!updated) throw ArtifactError("NOT_FOUND", "Không tìm thấy hồ sơ hiện vật");
+  if (!updated) {
+    // Câu UPDATE bỏ qua hồ sơ Chờ duyệt: còn hồ sơ nghĩa là đang bị khóa.
+    if (co_await ArtifactRepository::exists(db, id)) {
+      throw ArtifactError("CONTENT_LOCKED",
+                          "Hiện vật đang chờ duyệt, chưa sửa được hồ sơ, ảnh và video");
+    }
+    throw ArtifactError("NOT_FOUND", "Không tìm thấy hồ sơ hiện vật");
+  }
   co_return co_await loadDetail(db, id, true);
 }
 
