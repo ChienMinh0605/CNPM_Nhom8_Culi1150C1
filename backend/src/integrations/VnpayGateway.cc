@@ -1,5 +1,6 @@
 #include "integrations/VnpayGateway.h"
 
+#include <algorithm>
 #include <chrono>
 #include <ctime>
 
@@ -19,6 +20,10 @@ std::string vnpayTime(std::chrono::system_clock::time_point time) {
   std::strftime(buf, sizeof(buf), "%Y%m%d%H%M%S", &parts);
   return buf;
 }
+
+// VNPay đóng giao dịch sớm hơn hạn giữ chỗ chừng này phút, để IPN của lần trả
+// sát giờ vẫn về kịp trước khi đơn bị hủy (nếu không khách mất tiền, mất vé).
+constexpr int IPN_MARGIN_MINUTES = 2;
 
 }  // namespace
 
@@ -45,7 +50,9 @@ std::string VnpayGateway::createUrl(const std::string &orderCode, int amount,
       {"vnp_ReturnUrl", env("VNPAY_RETURN_URL")},
       {"vnp_IpAddr", clientIp},
       {"vnp_CreateDate", vnpayTime(now)},
-      {"vnp_ExpireDate", vnpayTime(now + std::chrono::minutes(holdMinutes))},
+      {"vnp_ExpireDate",
+       vnpayTime(now + std::chrono::minutes(
+                           std::max(1, holdMinutes - IPN_MARGIN_MINUTES)))},
   };
   return vnpayPaymentUrl(
       env("VNPAY_PAYMENT_URL",

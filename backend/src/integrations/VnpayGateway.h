@@ -20,7 +20,8 @@ class VnpayGateway : public PaymentGateway {
   bool verifySignature(const VnpayParams &params) const override;
 
   // Đường dẫn chuyển khách sang VNPay để trả amount VNĐ cho đơn orderCode.
-  // Giao dịch hết hạn sau holdMinutes phút, cùng lúc với thời gian giữ chỗ.
+  // VNPay đóng giao dịch sớm hơn hạn giữ chỗ holdMinutes 2 phút, để IPN về
+  // kịp trước khi đơn bị hủy.
   static std::string createPaymentUrl(const std::string &orderCode, int amount,
                                       const std::string &clientIp,
                                       int holdMinutes);

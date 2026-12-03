@@ -136,7 +136,8 @@ drogon::Task<IpnReply> TicketOrderService::confirmPaymentCoro(
   const bool paid = co_await TicketOrderRepository::markPaid(db, code);
   if (!paid) {
     // shortcut: khách đã bị trừ tiền nhưng đơn đã hết giữ chỗ hoặc đã hủy thì
-    // chỉ ghi log để hoàn tiền tay; VNPay chặn bằng vnp_ExpireDate nên hiếm.
+    // chỉ ghi log để hoàn tiền tay; VNPay đóng giao dịch trước hạn giữ chỗ 2
+    // phút (vnp_ExpireDate) nên chỉ xảy ra khi IPN trễ hơn 2 phút.
     LOG_ERROR << "Cần hoàn tiền: đơn " << code << " đã trả "
               << order->totalAmount << " đồng (giao dịch VNPay "
               << params["vnp_TransactionNo"] << ") nhưng đã hết giữ chỗ";
