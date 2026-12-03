@@ -16,6 +16,7 @@ Tầng **Model** của kiến trúc MVC + Layered (xem [docs/thiet-ke/kien-truc.
 - **`Artifact : public Content`** (`Artifact.h` / `Artifact.cc`): kế thừa `Content`; sở hữu theo quan hệ **Composition** tập `std::vector<MediaAsset> media`; ẩn `conservationStatus`, `storageLocation` khi xuất `toDetailJson()` cho Biên tập viên và xuất bản thể công khai qua `toPublicJson()` / `toPublicDetailJson()`.
 - **`Exhibition : public Content`** (`Exhibition.h` / `Exhibition.cc`): kế thừa `Content`; sở hữu theo quan hệ **Composition** tập `std::vector<ExhibitionItem> items`; thêm kiểm tra ảnh bìa và ít nhất 1 hiện vật trong `readyForReview()`.
 - DTO dùng chung trong `Content.h`: `ContentItem`, `ContentState`, `ContentQuery`, `PublicDescriptionRequest`, `RejectRequest`.
+- **Lưu ý:** `Content` và các phương thức vòng đời của nó là **mô hình miền minh họa OOP**, chỉ được gọi trong `backend/tests/OopDesignTest.cc`. Luồng thật không nạp `Content` để đổi trạng thái: `ContentService` gọi `ContentRepository`, và trạng thái được enforce bằng câu `UPDATE` có điều kiện trong `ContentRepository`, `ArtifactRepository` (`status <> 'PENDING'`, trả `CONTENT_LOCKED`) và `TicketOrderRepository`, để nguyên tử khi nhiều người thao tác cùng lúc (xem [kien-truc.md](../../../docs/thiet-ke/kien-truc.md) mục 1.3). `ContentItem` cho hàng chờ duyệt do `ContentRepository` dựng thẳng từ truy vấn `UNION ALL`.
 
 ### Theo từng Epic (E01–E06)
 - **E01 – Người dùng (`Account.h`, `PasswordReset.h`):**
