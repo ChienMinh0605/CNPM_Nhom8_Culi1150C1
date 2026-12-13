@@ -11,7 +11,7 @@ INSERT INTO ticket_types (name, audience, price) VALUES
 -- CHỈ dùng khi phát triển/trình diễn, thay đổi khi triển khai thực tế.
 INSERT INTO accounts (full_name, email, phone, password_hash, role) VALUES
   ('Nguyễn Hoàng Anh',    'quantri@gmail.com',     NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'ADMIN'),
-  ('Trần Minh Quân',      'quanli@gmail.com',      NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'MANAGER'),
+  ('Lê Minh Chiến',       'quanli@gmail.com',      NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'MANAGER'),
   ('Lê Thị Thanh Hương',  'chuyenvien@gmail.com',  NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'CURATOR'),
   ('Phạm Đức Duy',        'bientap@gmail.com',     NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'EDITOR'),
   ('Vũ Ngọc Linh',        'nhanvien@gmail.com',    NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'TICKET_STAFF'),

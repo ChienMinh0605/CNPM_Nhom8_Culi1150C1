@@ -22,14 +22,15 @@ import urllib.request
 import uuid
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "anh-hien-vat")
+ZONE_COVER_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "anh-bia-khu")
 
 
 ZONE_COVERS = {
-    "KN": "DCSV-KN-0002-1.jpg",
-    "GT": "DCSV-GT-0007-1.jpg",
-    "RB": "DCSV-RB-0002-1.jpg",
-    "VN": "DCSV-VN-0003-1.jpg",
-    "HT": "DCSV-HT-0001-1.jpg",
+    "KN": "KN.jpg",
+    "GT": "GT.jpg",
+    "RB": "RB.jpg",
+    "VN": "VN.jpg",
+    "HT": "HT.jpg",
 }
 
 EXHIBITION_COVERS = {
@@ -40,7 +41,7 @@ EXHIBITION_COVERS = {
 }
 
 
-def call(base, method, path, token=None, body=None, files=None, field="files"):
+def call(base, method, path, token=None, body=None, files=None, field="files", base_dir=HERE):
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     data = None
     if files is not None:
@@ -50,7 +51,7 @@ def call(base, method, path, token=None, body=None, files=None, field="files"):
             ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
             parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; '
                          f'filename="{name}"\r\nContent-Type: {ctype}\r\n\r\n'.encode())
-            parts.append(open(os.path.join(HERE, name), "rb").read() + b"\r\n")
+            parts.append(open(os.path.join(base_dir, name), "rb").read() + b"\r\n")
         parts.append(f"--{boundary}--\r\n".encode())
         data = b"".join(parts)
         headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
@@ -70,7 +71,7 @@ def login(base, email, password):
     return call(base, "POST", "/auth/login", body={"email": email, "password": password})["token"]
 
 
-def main(base):
+def main(base, force_zone_covers=False):
     images = json.load(open(os.path.join(HERE, "anh.json"), encoding="utf-8"))
     video_path = os.path.join(HERE, "video.json")
     videos = json.load(open(video_path, encoding="utf-8")) if os.path.exists(video_path) else []
@@ -117,8 +118,8 @@ def main(base):
     zone_done = 0
     for zone in call(base, "GET", "/zones", cv)["items"]:
         cover = ZONE_COVERS.get(zone["code"])
-        if cover and not zone.get("hasCover"):
-            call(base, "PUT", f"/zones/{zone['id']}/cover", cv, files=[cover], field="file")
+        if cover and (force_zone_covers or not zone.get("hasCover")):
+            call(base, "PUT", f"/zones/{zone['id']}/cover", cv, files=[cover], field="file", base_dir=ZONE_COVER_DIR)
             zone_done += 1
             print(f"Ảnh bìa khu {zone['code']}: {cover}")
     print(f"Xong ảnh bìa khu trưng bày: nạp {zone_done} khu.")
@@ -142,4 +143,6 @@ def main(base):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://localhost:8080")
+    args = [a for a in sys.argv[1:] if a != "--force-zone-covers"]
+    force = "--force-zone-covers" in sys.argv[1:]
+    main(args[0].rstrip("/") if args else "http://localhost:8080", force_zone_covers=force)
