@@ -14,7 +14,8 @@ Color eraColorFor(String? code) => switch ((code ?? '').trim().toUpperCase()) {
   _ => dcsvCrimson,
 };
 
-/// Huy hiệu Mặt trời Đông Sơn 12 tia tối giản, vẽ vector sắc nét mọi cỡ.
+/// Huy hiệu Mặt Trống đồng Đông Sơn tinh xảo (tư liệu Trống đồng Ngọc Lũ
+/// Public Domain), sắc nét ở mọi kích thước.
 class DongSonEmblem extends StatelessWidget {
   const DongSonEmblem({
     super.key,
@@ -29,32 +30,35 @@ class DongSonEmblem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: backgroundColor,
-        border: Border.all(color: goldColor, width: size >= 40 ? 2 : 1.5),
-      ),
-      child: CustomPaint(
-        painter: _DongSonSunPainter(
-          color: goldColor,
-          centerFill: backgroundColor,
-          rays: 12,
+      child: Image.asset(
+        'assets/images/logo_trong_dong.png',
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (_, _, _) => DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: backgroundColor,
+            border: Border.all(color: goldColor, width: 1.5),
+          ),
         ),
       ),
     );
   }
 }
 
-/// Hoa văn vòng đồng tâm & tia mặt trời Đông Sơn chìm làm nền Hero / thẻ khu.
+/// Hoa văn Mặt Trống đồng Đông Sơn – Ngọc Lũ đầy đủ (Public Domain) dùng làm
+/// họa tiết chìm cho banner Hero, màn hình đăng nhập và thẻ tư liệu.
 class DongSonWatermark extends StatelessWidget {
   const DongSonWatermark({
     super.key,
     this.size = 320,
     this.color = dcsvGoldLight,
-    this.opacity = 0.12,
+    this.opacity = 0.16,
   });
 
   final double size;
@@ -64,13 +68,42 @@ class DongSonWatermark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: CustomPaint(
-          painter: _DongSonWatermarkPainter(
-            color: color.withValues(alpha: opacity),
+      child: Opacity(
+        opacity: opacity.clamp(0.0, 1.0),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Image.asset(
+            'assets/images/dongson_drum_watermark.png',
+            width: size,
+            height: size,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Họa tiết đàn Chim Lạc Đông Sơn và vòng cung đồng tâm chìm ở cánh trái Banner.
+class HeroLeftChimLacWatermark extends StatelessWidget {
+  const HeroLeftChimLacWatermark({super.key, this.opacity = 1.0});
+
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Opacity(
+        opacity: opacity.clamp(0.0, 1.0),
+        child: Image.asset(
+          'assets/images/hero_left_chim_lac.png',
+          fit: BoxFit.fitHeight,
+          alignment: Alignment.centerLeft,
+          filterQuality: FilterQuality.medium,
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
         ),
       ),
     );
@@ -205,108 +238,4 @@ class ZoneFallbackArtwork extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DongSonSunPainter extends CustomPainter {
-  const _DongSonSunPainter({
-    required this.color,
-    required this.centerFill,
-    required this.rays,
-  });
-
-  final Color color;
-  final Color centerFill;
-  final int rays;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.shortestSide / 2;
-    final outer = radius * 0.78;
-    final inner = radius * 0.36;
-
-    final path = Path();
-    for (var i = 0; i < rays * 2; i++) {
-      final r = i.isEven ? outer : inner;
-      final angle = (i * math.pi / rays) - math.pi / 2;
-      final pt = Offset(
-        center.dx + r * math.cos(angle),
-        center.dy + r * math.sin(angle),
-      );
-      if (i == 0) {
-        path.moveTo(pt.dx, pt.dy);
-      } else {
-        path.lineTo(pt.dx, pt.dy);
-      }
-    }
-    path.close();
-
-    canvas.drawPath(path, Paint()..color = color);
-    canvas.drawCircle(center, radius * 0.24, Paint()..color = centerFill);
-    canvas.drawCircle(
-      center,
-      radius * 0.24,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(1.0, size.shortestSide * 0.045),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _DongSonSunPainter oldDelegate) =>
-      oldDelegate.color != color ||
-      oldDelegate.centerFill != centerFill ||
-      oldDelegate.rays != rays;
-}
-
-class _DongSonWatermarkPainter extends CustomPainter {
-  const _DongSonWatermarkPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final r = size.shortestSide / 2;
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-
-    for (final factor in [0.95, 0.78, 0.56, 0.30]) {
-      canvas.drawCircle(center, r * factor, stroke);
-    }
-
-    // 16 tia mặt trời tỏa từ tâm vòng trong ra vòng ngoài.
-    const rays = 16;
-    for (var i = 0; i < rays; i++) {
-      final a = i * 2 * math.pi / rays;
-      final p1 = Offset(
-        center.dx + r * 0.30 * math.cos(a),
-        center.dy + r * 0.30 * math.sin(a),
-      );
-      final p2 = Offset(
-        center.dx + r * 0.56 * math.cos(a),
-        center.dy + r * 0.56 * math.sin(a),
-      );
-      canvas.drawLine(p1, p2, stroke);
-    }
-
-    // Các chấm răng cưa gợi họa tiết mặt trống đồng trên vành ngoài.
-    final dotPaint = Paint()..color = color;
-    const dots = 32;
-    for (var i = 0; i < dots; i++) {
-      final a = i * 2 * math.pi / dots;
-      final pt = Offset(
-        center.dx + r * 0.865 * math.cos(a),
-        center.dy + r * 0.865 * math.sin(a),
-      );
-      canvas.drawCircle(pt, math.max(1.2, r * 0.014), dotPaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DongSonWatermarkPainter oldDelegate) =>
-      oldDelegate.color != color;
 }

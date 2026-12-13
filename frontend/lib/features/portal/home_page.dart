@@ -36,16 +36,10 @@ class _HomePageState extends State<HomePage> {
                 snapshot.error == null
             ? snapshot.data
             : null;
-        final featuredList =
-            (data?['featuredArtifacts'] as List? ?? const [])
-                .cast<Map<String, dynamic>>();
         final zoneCount = (data?['zones'] as List? ?? const []).length;
 
         return PortalShell(
-          fullWidthTop: _Hero(
-            featured: featuredList,
-            zoneCount: zoneCount,
-          ),
+          fullWidthTop: _Hero(zoneCount: zoneCount),
           body: Loaded(
             future: _home,
             onRetry: () => setState(() {
@@ -128,24 +122,17 @@ class _HomePageState extends State<HomePage> {
 }
 
 /// Banner di sản toàn chiều ngang: nền chuyển sắc đỏ son Hoàng thành – nâu trầm,
-/// hoa văn Trống đồng Đông Sơn chìm và khung trưng bày ảnh cổ vật tiêu biểu.
+/// hoa văn Chim Lạc Đông Sơn bên trái và mặt Trống đồng Ngọc Lũ bên phải.
 class _Hero extends StatelessWidget {
-  const _Hero({required this.featured, required this.zoneCount});
+  const _Hero({required this.zoneCount});
 
-  final List<Map<String, dynamic>> featured;
   final int zoneCount;
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final narrow = width < 720;
-    final showVisual = width >= 920;
     final textTheme = Theme.of(context).textTheme;
-    final coverIds = featured
-        .map((a) => a['coverMediaId'])
-        .whereType<int>()
-        .take(2)
-        .toList();
 
     return DecoratedBox(
       decoration: const BoxDecoration(
@@ -157,30 +144,37 @@ class _Hero extends StatelessWidget {
         ),
         border: Border(bottom: BorderSide(color: dcsvGold, width: 3)),
       ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: narrow ? -90 : 40,
-            top: narrow ? -60 : -40,
-            child: DongSonWatermark(
-              size: narrow ? 280 : 400,
-              color: dcsvGoldLight,
-              opacity: 0.13,
+      child: ClipRect(
+        child: Stack(
+          children: [
+            if (!narrow)
+              const Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                child: HeroLeftChimLacWatermark(opacity: 0.92),
+              ),
+            Positioned(
+              right: narrow ? -110 : -40,
+              top: narrow ? -70 : -115,
+              child: DongSonWatermark(
+                size: narrow ? 300 : 580,
+                color: dcsvGoldLight,
+                opacity: narrow ? 0.16 : 0.28,
+              ),
             ),
-          ),
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1200),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: narrow ? 16 : 24,
-                  vertical: narrow ? 32 : 48,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      flex: 7,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1200),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: narrow ? 16 : 24,
+                    vertical: narrow ? 36 : 58,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 660),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
@@ -221,17 +215,17 @@ class _Hero extends StatelessWidget {
                           ),
                           const SizedBox(height: 12),
                           ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 560),
+                            constraints: const BoxConstraints(maxWidth: 580),
                             child: const Text(
                               'Hành trình qua các thời kỳ lịch sử Việt Nam qua hiện vật nguyên bản, triển lãm chuyên đề và vé tham quan trực tuyến.',
                               style: TextStyle(
                                 color: Color(0xFFE9DCC9),
-                                fontSize: 15,
-                                height: 1.55,
+                                fontSize: 15.5,
+                                height: 1.58,
                               ),
                             ),
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 26),
                           Wrap(
                             spacing: 12,
                             runSpacing: 12,
@@ -276,85 +270,15 @@ class _Hero extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (showVisual) ...[
-                      const SizedBox(width: 36),
-                      Expanded(
-                        flex: 5,
-                        child: _HeroArtifactFrame(coverIds: coverIds),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
-}
-
-class _HeroArtifactFrame extends StatelessWidget {
-  const _HeroArtifactFrame({required this.coverIds});
-
-  final List<int> coverIds;
-
-  @override
-  Widget build(BuildContext context) {
-    if (coverIds.isEmpty) {
-      return Container(
-        height: 250,
-        decoration: BoxDecoration(
-          color: dcsvTimber.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: dcsvGoldLight.withValues(alpha: 0.55),
-            width: 1.5,
-          ),
-        ),
-        child: const Center(
-          child: DongSonEmblem(size: 88, backgroundColor: dcsvCrimsonDeep),
-        ),
-      );
-    }
-
-    if (coverIds.length == 1) {
-      return _framedPhoto(coverIds.first, aspectRatio: 4 / 3);
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: _framedPhoto(coverIds[0], aspectRatio: 1)),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 24),
-            child: _framedPhoto(coverIds[1], aspectRatio: 1),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _framedPhoto(int mediaId, {required double aspectRatio}) => Container(
-    decoration: BoxDecoration(
-      color: dcsvTimber,
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(
-        color: dcsvGoldLight.withValues(alpha: 0.6),
-        width: 1.5,
-      ),
-    ),
-    padding: const EdgeInsets.all(6),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(6),
-      child: AspectRatio(
-        aspectRatio: aspectRatio,
-        child: publicImage('/media/$mediaId/file'),
-      ),
-    ),
-  );
 }
 
 /// Hiển thị triển lãm trên trang chủ: nếu chỉ có 1 hoặc 2 triển lãm trên màn rộng,
