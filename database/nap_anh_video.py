@@ -24,7 +24,23 @@ import uuid
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "anh-hien-vat")
 
 
-def call(base, method, path, token=None, body=None, files=None):
+ZONE_COVERS = {
+    "KN": "DCSV-KN-0002-1.jpg",
+    "GT": "DCSV-GT-0007-1.jpg",
+    "RB": "DCSV-RB-0002-1.jpg",
+    "VN": "DCSV-VN-0003-1.jpg",
+    "HT": "DCSV-HT-0001-1.jpg",
+}
+
+EXHIBITION_COVERS = {
+    "Trống đồng – Tiếng vọng Đông Sơn": "DCSV-KN-0004-1.jpg",
+    "Báu vật cung đình Nguyễn": "DCSV-HT-0002-1.jpg",
+    "Ký ức trên đá – Văn bia qua các triều đại": "DCSV-VN-0001-1.jpg",
+    "Dấu ấn Phật giáo": "DCSV-VN-0005-1.jpg",
+}
+
+
+def call(base, method, path, token=None, body=None, files=None, field="files"):
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     data = None
     if files is not None:
@@ -32,7 +48,7 @@ def call(base, method, path, token=None, body=None, files=None):
         parts = []
         for name in files:
             ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
-            parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="files"; '
+            parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; '
                          f'filename="{name}"\r\nContent-Type: {ctype}\r\n\r\n'.encode())
             parts.append(open(os.path.join(HERE, name), "rb").read() + b"\r\n")
         parts.append(f"--{boundary}--\r\n".encode())
@@ -96,7 +112,33 @@ def main(base):
         call(base, "POST", f"/contents/artifact/{aid}/approve", ql)
         done += 1
         print(f"{code}: {len(mine)} ảnh, {sum(v['code'] == code for v in videos)} video")
-    print(f"Xong: nạp {done} hiện vật, bỏ qua {skipped} hiện vật đã có tài nguyên.")
+    print(f"Xong hiện vật: nạp {done} hiện vật, bỏ qua {skipped} hiện vật đã có tài nguyên.")
+
+    zone_done = 0
+    for zone in call(base, "GET", "/zones", cv)["items"]:
+        cover = ZONE_COVERS.get(zone["code"])
+        if cover and not zone.get("hasCover"):
+            call(base, "PUT", f"/zones/{zone['id']}/cover", cv, files=[cover], field="file")
+            zone_done += 1
+            print(f"Ảnh bìa khu {zone['code']}: {cover}")
+    print(f"Xong ảnh bìa khu trưng bày: nạp {zone_done} khu.")
+
+    ex_done = 0
+    for ex in call(base, "GET", "/exhibitions", btv)["items"]:
+        cover = EXHIBITION_COVERS.get(ex["title"])
+        if not cover or ex.get("hasCover"):
+            continue
+        eid = ex["id"]
+        was_published = ex.get("status") == "PUBLISHED"
+        if was_published:
+            call(base, "POST", f"/contents/exhibition/{eid}/unpublish", ql)
+        call(base, "PUT", f"/exhibitions/{eid}/cover", btv, files=[cover], field="file")
+        if was_published:
+            call(base, "POST", f"/contents/exhibition/{eid}/submit", btv)
+            call(base, "POST", f"/contents/exhibition/{eid}/approve", ql)
+        ex_done += 1
+        print(f"Ảnh bìa triển lãm #{eid}: {cover}")
+    print(f"Xong ảnh bìa triển lãm: nạp {ex_done} triển lãm.")
 
 
 if __name__ == "__main__":

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
+import '../../core/heritage_ornaments.dart';
+import '../../core/theme.dart';
 import 'portal_shell.dart';
 
 /// Thông tin tham quan (FR29): giá vé, giờ mở cửa, khung giờ, ngày đóng cửa
@@ -45,24 +47,39 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
     final address = info['address'] as String? ?? '';
 
     Widget block(String title, IconData icon, List<Widget> children) => Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            decoration: const BoxDecoration(
+              color: dcsvSurfaceWarm,
+              border: Border(bottom: BorderSide(color: dcsvBorder)),
+            ),
+            child: Row(
               children: [
-                Icon(icon, color: theme.colorScheme.secondary),
-                const SizedBox(width: 8),
+                Icon(icon, size: 20, color: dcsvCrimson),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Text(title, style: theme.textTheme.titleMedium),
+                  child: Text(
+                    title,
+                    style: serifHeading(
+                      theme.textTheme.titleMedium,
+                      fontSize: 18,
+                    ),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            ...children,
-          ],
-        ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children,
+            ),
+          ),
+        ],
       ),
     );
 
@@ -72,11 +89,15 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
         sectionTitle(
           context,
           'Thông tin tham quan',
-          action: FilledButton(
+          subtitle: 'Giờ mở cửa, bảng giá vé, lịch đóng cửa và địa chỉ bảo tàng',
+          action: FilledButton.icon(
             onPressed: () => context.go('/mua-ve'),
-            child: const Text('Mua vé'),
+            icon: const Icon(Icons.confirmation_number_outlined, size: 18),
+            label: const Text('Mua vé'),
           ),
         ),
+        const HeritageDivider(),
+        const SizedBox(height: 20),
         CardGrid(
           minWidth: 340,
           children: [
@@ -86,19 +107,38 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
               else ...[
                 Text(
                   '${slots.first['startTime']} – ${slots.last['endTime']} hằng ngày',
-                  style: theme.textTheme.titleLarge,
+                  style: serifHeading(
+                    theme.textTheme.titleLarge,
+                    color: dcsvCrimson,
+                    fontSize: 21,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Text('Khung giờ vào cửa', style: muted),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
                     for (final slot in slots)
-                      Chip(
-                        label: Text(
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: dcsvSurfaceWarm,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: dcsvGold.withValues(alpha: 0.65),
+                          ),
+                        ),
+                        child: Text(
                           '${slot['startTime']} – ${slot['endTime']}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: dcsvInk,
+                          ),
                         ),
                       ),
                   ],
@@ -107,28 +147,36 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
             ]),
             block('Giá vé', Icons.confirmation_number_outlined, [
               if (types.isEmpty) Text('Chưa có loại vé.', style: muted),
-              for (final type in types)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${type['name']}'),
-                            if ('${type['audience'] ?? ''}'.isNotEmpty)
-                              Text('${type['audience']}', style: muted),
-                          ],
-                        ),
+              for (final (index, type) in types.indexed) ...[
+                if (index > 0) const Divider(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${type['name']}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: dcsvInk,
+                            ),
+                          ),
+                          if ('${type['audience'] ?? ''}'.isNotEmpty)
+                            Text('${type['audience']}', style: muted),
+                        ],
                       ),
-                      Text(
-                        formatVnd(type['price'] as int),
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      formatVnd(type['price'] as int),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: dcsvCrimson,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+              ],
             ]),
             block('Ngày đóng cửa sắp tới', Icons.event_busy_outlined, [
               if (closed.isEmpty)
@@ -151,7 +199,19 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
                 ),
             ]),
             block('Địa chỉ', Icons.place_outlined, [
-              Text(address.isEmpty ? 'Đang cập nhật.' : address),
+              Text(
+                address.isEmpty ? 'Đang cập nhật.' : address,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w500,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Quý khách đặt vé trực tuyến để chọn trước khung giờ và xuất '
+                'trình mã QR điện tử ngay tại cổng đón tiếp.',
+                style: muted.copyWith(fontSize: 13, height: 1.5),
+              ),
             ]),
           ],
         ),

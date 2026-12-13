@@ -6,8 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
+import '../../core/heritage_ornaments.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
+import 'portal_shell.dart';
 
 typedef _Json = Map<String, dynamic>;
 
@@ -216,43 +218,45 @@ class _TicketPurchasePageState extends State<TicketPurchasePage> {
           : 'Thanh toán qua VNPay',
     );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mua vé tham quan'),
-        leading: IconButton(
-          icon: const Icon(Icons.home_outlined),
-          tooltip: 'Trang chủ',
-          onPressed: () => context.go('/'),
-        ),
-      ),
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1120),
-          child: wide
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.all(32),
-                        children: steps,
-                      ),
-                    ),
-                    SizedBox(
-                      width: 360,
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(0, 32, 32, 32),
-                        children: [summary],
-                      ),
-                    ),
-                  ],
-                )
-              : ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [...steps, summary],
+    return PortalShell(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Mua vé tham quan',
+            style: serifHeading(
+              Theme.of(context).textTheme.headlineMedium,
+              color: dcsvInk,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Chọn ngày, khung giờ vào cửa và số lượng vé. Mã QR điện tử sẽ được '
+            'cấp ngay sau khi thanh toán thành công.',
+            style: TextStyle(color: dcsvInkMuted, height: 1.5),
+          ),
+          const SizedBox(height: 16),
+          const HeritageDivider(),
+          const SizedBox(height: 24),
+          if (wide)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: steps,
+                  ),
                 ),
-        ),
+                const SizedBox(width: 28),
+                SizedBox(width: 360, child: summary),
+              ],
+            )
+          else ...[
+            ...steps,
+            summary,
+          ],
+        ],
       ),
     );
   }
@@ -457,8 +461,8 @@ class _Step extends StatelessWidget {
           Row(
             children: [
               CircleAvatar(
-                radius: 13,
-                backgroundColor: dcsvAmber,
+                radius: 14,
+                backgroundColor: dcsvCrimson,
                 foregroundColor: Colors.white,
                 child: Text(
                   '$number',
@@ -469,7 +473,13 @@ class _Step extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                title,
+                style: serifHeading(
+                  Theme.of(context).textTheme.titleMedium,
+                  fontSize: 18,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -500,11 +510,12 @@ class _SelectBox extends StatelessWidget {
     return SizedBox(
       width: width,
       child: Material(
-        color: selected ? dcsvNavy : Colors.white,
+        color: selected ? dcsvCrimson : dcsvCardWhite,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
           side: BorderSide(
-            color: selected ? dcsvNavy : const Color(0xFFE2E5EB),
+            color: selected ? dcsvCrimson : dcsvBorder,
+            width: selected ? 1.5 : 1,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -515,8 +526,8 @@ class _SelectBox extends StatelessWidget {
               color: selected
                   ? Colors.white
                   : disabled
-                  ? const Color(0xFFA0A6B1)
-                  : dcsvNavy,
+                  ? dcsvInkMuted.withValues(alpha: 0.45)
+                  : dcsvInk,
             ),
             textAlign: TextAlign.center,
             child: Center(child: child),
@@ -608,64 +619,92 @@ class _Summary extends StatelessWidget {
     );
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Đơn của bạn', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 12),
-            line(
-              'Ngày',
-              '${_weekdays[date.weekday - 1]}, ${formatDate(date)}',
-              style: TextStyle(color: muted),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            decoration: const BoxDecoration(
+              color: dcsvSurfaceWarm,
+              border: Border(bottom: BorderSide(color: dcsvBorder)),
             ),
-            line(
-              'Khung giờ',
-              slot == null
-                  ? 'Chưa chọn'
-                  : '${slot!['startTime']} – ${slot!['endTime']}',
-              style: TextStyle(color: muted),
-            ),
-            const Divider(height: 24),
-            if (quantities.isEmpty)
-              Text('Chưa chọn vé', style: TextStyle(color: muted)),
-            for (final type in types)
-              if ((quantities[type['id']] ?? 0) > 0)
-                line(
-                  '${quantities[type['id']]} × ${type['name']}',
-                  formatVnd((type['price'] as int) * quantities[type['id']]!),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.confirmation_number_outlined,
+                  size: 18,
+                  color: dcsvCrimson,
                 ),
-            const Divider(height: 24),
-            line(
-              'Tổng cộng',
-              formatVnd(total),
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: dcsvNavy,
-              ),
+                const SizedBox(width: 8),
+                Text(
+                  'Đơn của bạn',
+                  style: serifHeading(
+                    theme.textTheme.titleMedium,
+                    fontSize: 18,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            if (error != null) ...[
-              Text(error!, style: TextStyle(color: theme.colorScheme.error)),
-              const SizedBox(height: 12),
-            ],
-            FilledButton(
-              onPressed: onPay,
-              style: FilledButton.styleFrom(
-                backgroundColor: dcsvAmber,
-                minimumSize: const Size.fromHeight(48),
-              ),
-              child: Text(paying ? 'Đang chuyển sang VNPay…' : payLabel),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                line(
+                  'Ngày',
+                  '${_weekdays[date.weekday - 1]}, ${formatDate(date)}',
+                  style: TextStyle(color: muted),
+                ),
+                line(
+                  'Khung giờ',
+                  slot == null
+                      ? 'Chưa chọn'
+                      : '${slot!['startTime']} – ${slot!['endTime']}',
+                  style: TextStyle(color: muted),
+                ),
+                const Divider(height: 24),
+                if (quantities.isEmpty)
+                  Text('Chưa chọn vé', style: TextStyle(color: muted)),
+                for (final type in types)
+                  if ((quantities[type['id']] ?? 0) > 0)
+                    line(
+                      '${quantities[type['id']]} × ${type['name']}',
+                      formatVnd((type['price'] as int) * quantities[type['id']]!),
+                    ),
+                const Divider(height: 24),
+                line(
+                  'Tổng cộng',
+                  formatVnd(total),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: dcsvCrimson,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                if (error != null) ...[
+                  Text(error!, style: TextStyle(color: theme.colorScheme.error)),
+                  const SizedBox(height: 12),
+                ],
+                FilledButton(
+                  onPressed: onPay,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: dcsvCrimson,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  child: Text(paying ? 'Đang chuyển sang VNPay…' : payLabel),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Chỗ được giữ 15 phút sau khi bấm thanh toán. '
+                  'Tối đa $_maxTicketsPerOrder vé mỗi đơn.',
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              'Chỗ được giữ 15 phút sau khi bấm thanh toán. '
-              'Tối đa $_maxTicketsPerOrder vé mỗi đơn.',
-              style: theme.textTheme.bodySmall?.copyWith(color: muted),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

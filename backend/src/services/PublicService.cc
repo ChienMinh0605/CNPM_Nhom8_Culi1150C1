@@ -37,9 +37,9 @@ drogon::Task<PublicHome> PublicService::home() {
 
 drogon::Task<VisitInfo> PublicService::visitInfo() {
   VisitInfo info;
-  // Bảo tàng giả định; triển khai thật thì đặt MUSEUM_ADDRESS trong .env.
+  // Triển khai thực tế có thể cấu hình địa chỉ qua biến MUSEUM_ADDRESS trong .env.
   info.address = env("MUSEUM_ADDRESS",
-                     "Số 18 phố Sử Việt, phường Hoàn Kiếm, Hà Nội (địa chỉ giả định)");
+                     "Số 18 phố Sử Việt, phường Hoàn Kiếm, Hà Nội");
   info.ticketTypes = co_await TicketTypeRepository::findActive();
   info.timeSlots = co_await TimeSlotRepository::findAll();
   info.closedDays =

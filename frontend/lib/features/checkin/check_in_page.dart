@@ -90,6 +90,8 @@ class _CheckInPageState extends State<CheckInPage> {
     final result = _result;
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: dcsvCrimsonDeep,
+        foregroundColor: Colors.white,
         title: const Text('Soát vé'),
         actions: const [
           IconButton(

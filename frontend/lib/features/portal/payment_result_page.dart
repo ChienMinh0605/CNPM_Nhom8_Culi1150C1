@@ -4,7 +4,9 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
+import '../../core/heritage_ornaments.dart';
 import '../../core/theme.dart';
+import 'portal_shell.dart';
 
 /// Trang VNPay chuyển khách về sau khi thanh toán (FR40). [query] là nguyên
 /// chuỗi tham số vnp_* VNPay gắn vào đường dẫn, gửi lại cho backend kiểm chữ
@@ -34,49 +36,35 @@ class _PaymentResultPageState extends State<PaymentResultPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Kết quả thanh toán'),
-        leading: IconButton(
-          icon: const Icon(Icons.home_outlined),
-          tooltip: 'Trang chủ',
-          onPressed: () => context.go('/'),
-        ),
-      ),
-      body: Align(
-        alignment: Alignment.topCenter,
+    return PortalShell(
+      body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: FutureBuilder<Map<String, dynamic>>(
-                    future: _result,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState != ConnectionState.done) {
-                        return const Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Center(child: CircularProgressIndicator()),
-                        );
-                      }
-                      if (snapshot.hasError) {
-                        return _Outcome(
-                          icon: Icons.error_outline,
-                          color: Theme.of(context).colorScheme.error,
-                          title: 'Không đọc được kết quả thanh toán',
-                          message: errorText(snapshot.error!),
-                          action: _homeButton(context),
-                        );
-                      }
-                      return _content(context, snapshot.data!);
-                    },
-                  ),
-                ),
+          constraints: const BoxConstraints(maxWidth: 580),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: FutureBuilder<Map<String, dynamic>>(
+                future: _result,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  if (snapshot.hasError) {
+                    return _Outcome(
+                      icon: Icons.error_outline,
+                      color: Theme.of(context).colorScheme.error,
+                      title: 'Không đọc được kết quả thanh toán',
+                      message: errorText(snapshot.error!),
+                      action: _homeButton(context),
+                    );
+                  }
+                  return _content(context, snapshot.data!);
+                },
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -92,7 +80,7 @@ class _PaymentResultPageState extends State<PaymentResultPage> {
       case 'PAID' || 'USED':
         return _Outcome(
           icon: Icons.check_circle,
-          color: const Color(0xFF1B6E3C),
+          color: dcsvJade,
           title: 'Thanh toán thành công',
           message: 'Xuất trình mã QR này ở cổng vào. Một mã dùng cho cả đoàn.',
           action: Wrap(
@@ -193,17 +181,20 @@ class _Outcome extends StatelessWidget {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w600,
+          style: serifHeading(
+            theme.textTheme.headlineSmall,
+            color: dcsvInk,
           ),
         ),
         const SizedBox(height: 8),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+          style: TextStyle(color: theme.colorScheme.onSurfaceVariant, height: 1.5),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
+        const HeritageDivider(),
+        const SizedBox(height: 16),
         ...children,
         const SizedBox(height: 20),
         Center(child: action),

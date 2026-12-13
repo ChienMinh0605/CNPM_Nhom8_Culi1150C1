@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/heritage_ornaments.dart';
 import '../../core/router.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
@@ -8,7 +9,7 @@ import '../auth/auth_card.dart';
 
 /// Các mục của trang quản trị và vai trò thấy mục đó (FR07, ma trận phân
 /// quyền v1.0).
-final _navItems = <(IconData, String, String?, Set<String>)>[
+final _navItems = <(IconData, String, String, Set<String>)>[
   (Icons.dashboard_outlined, 'Tổng quan', '/quan-tri', pageRoles['/quan-tri']!),
   (
     Icons.museum_outlined,
@@ -100,7 +101,7 @@ class AdminShell extends StatelessWidget {
       return Scaffold(
         appBar: AppBar(title: Text(title), bottom: tabBar),
         drawer: Drawer(
-          backgroundColor: dcsvNavy,
+          backgroundColor: dcsvSidebarBg,
           child: _Sidebar(path: path),
         ),
         body: body,
@@ -115,7 +116,7 @@ class AdminShell extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Material(
-                  color: Colors.white,
+                  color: dcsvCardWhite,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -128,8 +129,10 @@ class AdminShell extends StatelessWidget {
                         ),
                         child: Text(
                           title,
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.w600),
+                          style: serifHeading(
+                            Theme.of(context).textTheme.headlineSmall,
+                            color: dcsvCrimson,
+                          ),
                         ),
                       ),
                       tabBar ?? const Divider(height: 1),
@@ -154,7 +157,7 @@ class _Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: dcsvNavy,
+      color: dcsvSidebarBg,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -163,21 +166,12 @@ class _Sidebar extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
               child: Row(
                 children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: dcsvAmber,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.account_balance,
-                      color: Colors.white,
-                      size: 20,
-                    ),
+                  const DongSonEmblem(
+                    size: 38,
+                    backgroundColor: dcsvCrimsonDeep,
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -185,14 +179,14 @@ class _Sidebar extends StatelessWidget {
                           'Dòng chảy Sử Việt',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: serifHeading(
+                            const TextStyle(fontSize: 15),
                             color: Colors.white,
-                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        Text(
-                          'Quản trị nội dung',
-                          style: TextStyle(color: Colors.white60, fontSize: 12),
+                        const Text(
+                          'Quản trị di sản CMS',
+                          style: TextStyle(color: dcsvGoldLight, fontSize: 11.5),
                         ),
                       ],
                     ),
@@ -234,16 +228,12 @@ class _NavItem extends StatelessWidget {
 
   final IconData icon;
   final String label;
-  final String? target;
+  final String target;
   final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    final color = selected
-        ? Colors.white
-        : target == null
-        ? Colors.white38
-        : Colors.white70;
+    final color = selected ? Colors.white : Colors.white70;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: Material(
@@ -251,7 +241,7 @@ class _NavItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: target == null ? null : () => context.go(target!),
+          onTap: () => context.go(target),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
@@ -259,7 +249,7 @@ class _NavItem extends StatelessWidget {
                 Icon(
                   icon,
                   size: 20,
-                  color: selected ? const Color(0xFFE0A84A) : color,
+                  color: selected ? dcsvGoldLight : color,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -271,11 +261,6 @@ class _NavItem extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (target == null)
-                  const Text(
-                    'Sắp có',
-                    style: TextStyle(color: Colors.white38, fontSize: 11),
-                  ),
               ],
             ),
           ),

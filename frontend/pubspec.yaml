@@ -39,3 +39,9 @@ flutter:
           weight: 500
         - asset: assets/fonts/BeVietnamPro-SemiBold.ttf
           weight: 600
+    # Noto Serif Display, giấy phép SIL OFL 1.1 – tiêu đề di sản có chân tiếng Việt.
+    - family: NotoSerifDisplay
+      fonts:
+        - asset: assets/fonts/NotoSerifDisplay-Regular.ttf
+        - asset: assets/fonts/NotoSerifDisplay-Bold.ttf
+          weight: 700

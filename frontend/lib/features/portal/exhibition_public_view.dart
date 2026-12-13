@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/formatters.dart';
+import '../../core/heritage_ornaments.dart';
+import '../../core/theme.dart';
 import 'artifact_public_view.dart';
 
 /// Tên giai đoạn của triển lãm theo `phase` máy chủ tính.
@@ -78,30 +80,60 @@ class ExhibitionPublicView extends StatelessWidget {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Chip(
-              label: Text(phaseLabels[exhibition['phase']] ?? ''),
-              visualDensity: VisualDensity.compact,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: switch (exhibition['phase']) {
+                  'CURRENT' => dcsvJade,
+                  'UPCOMING' => dcsvGold,
+                  _ => dcsvInkMuted,
+                },
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                phaseLabels[exhibition['phase']] ?? '',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
-            Text(exhibitionDates(exhibition), style: TextStyle(color: muted)),
+            Text(
+              exhibitionDates(exhibition),
+              style: TextStyle(color: muted, fontWeight: FontWeight.w500),
+            ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Text(
           exhibition['title'] as String? ?? '',
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w600,
+          style: serifHeading(
+            theme.textTheme.headlineMedium,
+            color: dcsvInk,
           ),
         ),
         if (summary.isNotEmpty) ...[
           const SizedBox(height: 12),
-          Text(summary, style: theme.textTheme.bodyLarge),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
+            child: Text(
+              summary,
+              style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
+            ),
+          ),
         ],
         if (description.trim().isNotEmpty) ...[
           const SizedBox(height: 16),
-          MarkdownView(
-            source: description,
-            images: const {},
-            imageBuilder: imageBuilder,
+          const HeritageDivider(),
+          const SizedBox(height: 16),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
+            child: MarkdownView(
+              source: description,
+              images: const {},
+              imageBuilder: imageBuilder,
+            ),
           ),
         ],
         const SizedBox(height: 24),

@@ -4,6 +4,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
+import '../../core/heritage_ornaments.dart';
+import '../../core/theme.dart';
 import '../admin/settings_section.dart' show StatusBadge;
 import 'payment_result_page.dart' show OrderDetails;
 import 'portal_shell.dart';
@@ -74,20 +76,51 @@ class _MyTicketsPageState extends State<MyTicketsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        sectionTitle(
+          context,
           'Vé của tôi',
-          style: Theme.of(context).textTheme.headlineSmall
-              ?.copyWith(fontWeight: FontWeight.w600),
+          subtitle: 'Quản lý vé điện tử và mã QR vào cổng bảo tàng của bạn',
         ),
-        const SizedBox(height: 16),
+        const HeritageDivider(),
+        const SizedBox(height: 20),
         if (orders.isEmpty)
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(32),
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
               child: Column(
                 children: [
-                  const Text('Bạn chưa có vé nào'),
+                  Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: dcsvSurfaceWarm,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: dcsvGold.withValues(alpha: 0.65),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.confirmation_number_outlined,
+                      size: 28,
+                      color: dcsvCrimson,
+                    ),
+                  ),
                   const SizedBox(height: 16),
+                  Text(
+                    'Bạn chưa có vé nào',
+                    style: serifHeading(
+                      Theme.of(context).textTheme.titleLarge,
+                      fontSize: 20,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Đặt vé trực tuyến để chọn trước khung giờ tham quan và nhận '
+                    'mã QR điện tử ngay sau khi thanh toán.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: dcsvInkMuted, height: 1.5),
+                  ),
+                  const SizedBox(height: 20),
                   FilledButton(
                     onPressed: () => context.go('/mua-ve'),
                     child: const Text('Mua vé'),

@@ -3,6 +3,9 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/heritage_ornaments.dart';
+import '../../core/theme.dart';
+
 /// Dựng một ảnh từ bản ghi media. Quản trị dùng AuthImage (kèm token), cổng
 /// công khai dùng đường dẫn công khai.
 typedef MediaImageBuilder = Widget Function(
@@ -69,6 +72,10 @@ class ArtifactPublicView extends StatelessWidget {
     final videos = publicVideos(artifact);
     final summary = artifact['summary'] as String? ?? '';
     final description = artifact['publicDescription'] as String? ?? '';
+    final code = '${artifact['code'] ?? ''}';
+    final coverIdx = images.isEmpty
+        ? -1
+        : max(0, images.indexWhere((m) => m['isCover'] == true));
     final facts = [
       ('Mã', artifact['code']),
       ('Khu trưng bày', artifact['zoneName']),
@@ -77,95 +84,299 @@ class ArtifactPublicView extends StatelessWidget {
       ('Kích thước', artifact['dimensions']),
       ('Nơi phát hiện', artifact['discoveryPlace']),
     ].where((fact) => '${fact.$2 ?? ''}'.isNotEmpty);
+
+    final factsBox = Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: dcsvSurfaceWarm,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: dcsvBorder),
+      ),
+      child: Wrap(
+        spacing: 28,
+        runSpacing: 14,
+        children: [
+          for (final (label, value) in facts)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: dcsvCrimson,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$value',
+                  style: const TextStyle(
+                    color: dcsvInk,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+
+    Widget heroMedia(double maxWidth) {
+      final media = images[coverIdx];
+      final imgWidth = maxWidth;
+      final imgHeight = min(maxWidth * 0.72, 380.0);
+      final title = '${media['title'] ?? ''}';
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Tooltip(
+            message: 'Phóng to',
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => _zoom(context, images, coverIdx),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: dcsvSurfaceWarm,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: dcsvGold.withValues(alpha: 0.45)),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  children: [
+                    imageBuilder(media, imgWidth, imgHeight),
+                    Positioned(
+                      right: 10,
+                      bottom: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: dcsvTimber.withValues(alpha: 0.82),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.zoom_in,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              images.length > 1
+                                  ? 'Xem ảnh (1/${images.length})'
+                                  : 'Xem toàn màn hình',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (title.isNotEmpty)
+            Text(
+              title,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+                color: dcsvInk,
+              ),
+            ),
+          Text(
+            _credit(media),
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (code.isNotEmpty) ...[
+          ArtifactSealStamp(code: code),
+          const SizedBox(height: 10),
+        ],
         Text(
           artifact['name'] as String? ?? '',
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w600,
+          style: serifHeading(
+            theme.textTheme.headlineMedium,
+            color: dcsvInk,
           ),
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 24,
-          runSpacing: 8,
-          children: [
-            for (final (label, value) in facts)
-              Column(
+        const SizedBox(height: 18),
+        if (coverIdx >= 0)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= 760;
+              if (wide) {
+                final photoWidth = min(constraints.maxWidth * 0.46, 460.0);
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(width: photoWidth, child: heroMedia(photoWidth)),
+                    const SizedBox(width: 24),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          factsBox,
+                          if (summary.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            Text(
+                              summary,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                height: 1.6,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    label,
-                    style: theme.textTheme.labelSmall?.copyWith(color: muted),
-                  ),
-                  Text('$value'),
+                  heroMedia(constraints.maxWidth),
+                  const SizedBox(height: 16),
+                  factsBox,
+                  if (summary.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      summary,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        height: 1.6,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ],
+              );
+            },
+          )
+        else ...[
+          factsBox,
+          if (summary.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 820),
+              child: Text(
+                summary,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  height: 1.6,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
+            ),
           ],
-        ),
-        if (summary.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Text(summary, style: theme.textTheme.bodyLarge),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
+        const HeritageDivider(),
+        const SizedBox(height: 18),
         if (description.trim().isEmpty)
           Text('Chưa có bài giới thiệu.', style: TextStyle(color: muted))
         else
-          MarkdownView(
-            source: description,
-            images: {for (final media in images) media['id'] as int: media},
-            imageBuilder: imageBuilder,
-            onOpenImage: (media) =>
-                _zoom(context, images, images.indexOf(media)),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
+            child: MarkdownView(
+              source: description,
+              images: {for (final media in images) media['id'] as int: media},
+              imageBuilder: imageBuilder,
+              onOpenImage: (media) =>
+                  _zoom(context, images, images.indexOf(media)),
+            ),
           ),
-        if (images.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          Text('Hình ảnh', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final (index, media) in images.indexed)
-                SizedBox(
-                  width: 200,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Tooltip(
-                        message: 'Phóng to',
+        if (images.length > 1) ...[
+          const SizedBox(height: 28),
+          Text(
+            'Thư viện hình ảnh (${images.length})',
+            style: serifHeading(theme.textTheme.titleMedium, fontSize: 19),
+          ),
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const gap = 16.0;
+              final cols = max(1, (constraints.maxWidth + gap) ~/ (280 + gap));
+              final cardWidth = (constraints.maxWidth - gap * (cols - 1)) / cols;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final (index, media) in images.indexed)
+                    SizedBox(
+                      width: cardWidth,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: dcsvSurfaceWarm,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: dcsvBorder),
+                        ),
+                        clipBehavior: Clip.antiAlias,
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(8),
                           onTap: () => _zoom(context, images, index),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: imageBuilder(media, 200, 140),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              imageBuilder(media, cardWidth, 185),
+                              Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if ('${media['title'] ?? ''}'.isNotEmpty) ...[
+                                      Text(
+                                        '${media['title']}',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w500,
+                                          color: dcsvInk,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                    ],
+                                    Text(
+                                      _credit(media),
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: muted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      if ('${media['title'] ?? ''}'.isNotEmpty)
-                        Text('${media['title']}'),
-                      Text(
-                        _credit(media),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: muted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
+                    ),
+                ],
+              );
+            },
           ),
         ],
         if (videos.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          Text('Video', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
+          const SizedBox(height: 28),
+          Text(
+            'Video',
+            style: serifHeading(theme.textTheme.titleMedium, fontSize: 19),
+          ),
+          const SizedBox(height: 12),
           Wrap(
-            spacing: 12,
-            runSpacing: 12,
+            spacing: 16,
+            runSpacing: 16,
             children: [for (final video in videos) _VideoCard(video)],
           ),
         ],
@@ -174,7 +385,8 @@ class ArtifactPublicView extends StatelessWidget {
   }
 }
 
-/// Thẻ video YouTube: ảnh thu nhỏ của YouTube, bấm mở video ở tab mới.
+/// Thẻ video YouTube: thiết kế khung tư liệu bảo tàng (không tải thumbnail
+/// ngoài để tránh lỗi CORS trên web), bấm mở video ở tab mới.
 class _VideoCard extends StatelessWidget {
   const _VideoCard(this.video);
 
@@ -185,49 +397,115 @@ class _VideoCard extends StatelessWidget {
     final theme = Theme.of(context);
     final id = '${video['youtubeId']}';
     final title = '${video['title'] ?? ''}';
-    final placeholder = Container(
-      width: 240,
-      height: 135,
-      color: theme.colorScheme.primary,
-    );
     return SizedBox(
-      width: 240,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: () =>
-            launchUrl(Uri.https('www.youtube.com', '/watch', {'v': id})),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Image.network(
-                    'https://img.youtube.com/vi/$id/hqdefault.jpg',
-                    width: 240,
-                    height: 135,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stack) => placeholder,
+      width: 300,
+      child: Container(
+        decoration: BoxDecoration(
+          color: dcsvSurfaceWarm,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: dcsvBorder),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () =>
+              launchUrl(Uri.https('www.youtube.com', '/watch', {'v': id})),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 300,
+                height: 162,
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [dcsvTimber, dcsvCrimsonDeep],
+                    ),
                   ),
-                  const Icon(
-                    Icons.play_circle_fill,
-                    color: Colors.white,
-                    size: 48,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      const Positioned(
+                        right: -24,
+                        bottom: -24,
+                        child: DongSonWatermark(size: 130, opacity: 0.14),
+                      ),
+                      Container(
+                        width: 58,
+                        height: 58,
+                        decoration: BoxDecoration(
+                          color: dcsvCrimson.withValues(alpha: 0.92),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: dcsvGoldLight, width: 1.5),
+                        ),
+                        child: const Icon(
+                          Icons.play_arrow_rounded,
+                          color: Colors.white,
+                          size: 36,
+                        ),
+                      ),
+                      Positioned(
+                        left: 10,
+                        bottom: 10,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.45),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.ondemand_video,
+                                size: 13,
+                                color: dcsvGoldLight,
+                              ),
+                              SizedBox(width: 5),
+                              Text(
+                                'Xem trên YouTube',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(title.isEmpty ? 'Video YouTube' : title),
-            Text(
-              _credit(video),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title.isEmpty ? 'Video YouTube' : title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: dcsvInk,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _credit(video),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
