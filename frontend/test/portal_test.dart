@@ -347,7 +347,8 @@ void main() {
       find.text('01/12/2026 – Bảo trì', findRichText: true),
       findsOneWidget,
     );
-    expect(find.text('1 Tràng Tiền, Hà Nội'), findsOneWidget);
+    expect(find.text('Hướng dẫn vào cổng'), findsOneWidget);
+    expect(find.text('Địa chỉ'), findsNothing);
   });
 
   testWidgets('màn 360px đến 1920px không tràn, menu gom vào ngăn kéo', (

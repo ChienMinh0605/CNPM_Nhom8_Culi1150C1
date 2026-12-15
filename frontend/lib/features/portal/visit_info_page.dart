@@ -44,7 +44,6 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
     final types = list('ticketTypes').where((t) => t['active'] != false);
     final slots = list('timeSlots');
     final closed = list('closedDays');
-    final address = info['address'] as String? ?? '';
 
     Widget block(String title, IconData icon, List<Widget> children) => Card(
       child: Column(
@@ -89,7 +88,8 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
         sectionTitle(
           context,
           'Thông tin tham quan',
-          subtitle: 'Giờ mở cửa, bảng giá vé, lịch đóng cửa và địa chỉ bảo tàng',
+          subtitle:
+              'Giờ mở cửa, bảng giá vé, lịch đóng cửa và hướng dẫn vào cổng',
           action: FilledButton.icon(
             onPressed: () => context.go('/mua-ve'),
             icon: const Icon(Icons.confirmation_number_outlined, size: 18),
@@ -198,18 +198,16 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
                   ),
                 ),
             ]),
-            block('Địa chỉ', Icons.place_outlined, [
-              Text(
-                address.isEmpty ? 'Đang cập nhật.' : address,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w500,
-                  height: 1.5,
-                ),
+            block('Hướng dẫn vào cổng', Icons.qr_code_2_outlined, [
+              const Text(
+                'Đặt vé trực tuyến và xuất trình mã QR điện tử ngay tại cổng '
+                'đón tiếp trong ngày tham quan.',
+                style: TextStyle(fontWeight: FontWeight.w500, height: 1.5),
               ),
               const SizedBox(height: 10),
               Text(
-                'Quý khách đặt vé trực tuyến để chọn trước khung giờ và xuất '
-                'trình mã QR điện tử ngay tại cổng đón tiếp.',
+                'Mỗi đơn vé có một mã QR duy nhất cho cả đoàn, chỉ soát một '
+                'lần hợp lệ đúng ngày đã đặt.',
                 style: muted.copyWith(fontSize: 13, height: 1.5),
               ),
             ]),

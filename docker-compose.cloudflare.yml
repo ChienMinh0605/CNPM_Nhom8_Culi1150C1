@@ -1,0 +1,25 @@
+# Mở rộng docker-compose.yml để public web + API qua Cloudflare Tunnel.
+# Cách chạy (từ thư mục DCSV_HoanThien):
+#   1) Build Flutter Web:
+#      cd frontend && flutter build web --release --pwa-strategy=none --dart-define=API_BASE_URL=https://dongchaysuvietcms.id.vn && cd ..
+#   2) Khởi chạy:
+#      docker compose -f docker-compose.yml -f docker-compose.cloudflare.yml up -d
+services:
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy run --config /etc/caddy/Caddyfile.tunnel --adapter caddyfile
+    ports:
+      - "127.0.0.1:8088:80"
+    volumes:
+      - ./deploy:/etc/caddy:ro
+      - ./frontend/build:/srv/build:ro
+    depends_on:
+      - backend
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?Chua dien CLOUDFLARE_TUNNEL_TOKEN trong file .env}
+    depends_on:
+      - web

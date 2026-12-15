@@ -38,8 +38,7 @@ drogon::Task<PublicHome> PublicService::home() {
 drogon::Task<VisitInfo> PublicService::visitInfo() {
   VisitInfo info;
   // Triển khai thực tế có thể cấu hình địa chỉ qua biến MUSEUM_ADDRESS trong .env.
-  info.address = env("MUSEUM_ADDRESS",
-                     "Số 18 phố Sử Việt, phường Hoàn Kiếm, Hà Nội");
+  info.address = env("MUSEUM_ADDRESS", "");
   info.ticketTypes = co_await TicketTypeRepository::findActive();
   info.timeSlots = co_await TimeSlotRepository::findAll();
   info.closedDays =
