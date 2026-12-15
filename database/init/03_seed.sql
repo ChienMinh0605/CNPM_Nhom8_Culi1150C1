@@ -10,12 +10,12 @@ INSERT INTO ticket_types (name, audience, price) VALUES
 -- Tài khoản mẫu theo từng vai trò (mật khẩu ghi trong database/README.md).
 -- CHỈ dùng khi phát triển/trình diễn, thay đổi khi triển khai thực tế.
 INSERT INTO accounts (full_name, email, phone, password_hash, role) VALUES
-  ('Nguyễn Hoàng Anh',    'quantri@gmail.com',     NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'ADMIN'),
-  ('Lê Minh Chiến',       'quanli@gmail.com',      NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'MANAGER'),
-  ('Lê Thị Thanh Hương',  'chuyenvien@gmail.com',  NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'CURATOR'),
-  ('Phạm Đức Duy',        'bientap@gmail.com',     NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'EDITOR'),
-  ('Vũ Ngọc Linh',        'nhanvien@gmail.com',    NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'TICKET_STAFF'),
-  ('Đỗ Quang Minh',       'thanhvien@gmail.com',   '0912345678', '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'MEMBER');
+  ('Nguyễn Đức Hải',  'quantri@gmail.com',     NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'ADMIN'),
+  ('Lê Minh Chiến',   'quanli@gmail.com',      NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'MANAGER'),
+  ('Đinh Tiến Trung', 'chuyenvien@gmail.com',  NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'CURATOR'),
+  ('Nguyễn Văn A',    'bientap@gmail.com',     NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'EDITOR'),
+  ('Lê Thị B',        'nhanvien@gmail.com',    NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'TICKET_STAFF'),
+  ('Đào Văn C',       'thanhvien@gmail.com',   '0912345678', '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'MEMBER');
 
 -- 4 khung giờ tham quan mặc định trong ngày (08:00 – 17:00, FR36).
 INSERT INTO time_slots (start_time, end_time, capacity) VALUES
