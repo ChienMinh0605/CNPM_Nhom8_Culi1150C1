@@ -339,45 +339,51 @@ class _AccountActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final account = defaultSession.account;
-    if (account == null) {
-      return Row(
-        children: [
-          TextButton(
-            onPressed: () => context.go('/dang-nhap'),
-            child: const Text('Đăng nhập'),
-          ),
-          const SizedBox(width: 4),
-          OutlinedButton(
-            onPressed: () => context.go('/dang-ky'),
-            child: const Text('Đăng ký'),
-          ),
-        ],
-      );
-    }
-    return PopupMenuButton<String>(
-      tooltip: 'Tài khoản',
-      icon: const Icon(Icons.account_circle_outlined, color: dcsvCrimson),
-      onSelected: (value) {
-        if (value == 'logout') {
-          logout();
-        } else if (value == 'tickets') {
-          context.go('/ve-cua-toi');
-        } else {
-          context.go(homeFor(defaultSession.role));
+    return ListenableBuilder(
+      listenable: defaultSession,
+      builder: (context, _) {
+        final account = defaultSession.account;
+        if (account == null) {
+          return Row(
+            children: [
+              TextButton(
+                onPressed: () => context.go('/dang-nhap'),
+                child: const Text('Đăng nhập'),
+              ),
+              const SizedBox(width: 4),
+              OutlinedButton(
+                onPressed: () => context.go('/dang-ky'),
+                child: const Text('Đăng ký'),
+              ),
+            ],
+          );
         }
+        return PopupMenuButton<String>(
+          tooltip: 'Tài khoản',
+          icon: const Icon(Icons.account_circle_outlined, color: dcsvCrimson),
+          onSelected: (value) async {
+            if (value == 'logout') {
+              await logout();
+              if (context.mounted) context.go('/');
+            } else if (value == 'tickets') {
+              context.go('/ve-cua-toi');
+            } else {
+              context.go(homeFor(defaultSession.role));
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              enabled: false,
+              child: Text('Xin chào, ${account['fullName']}'),
+            ),
+            if (defaultSession.role == 'MEMBER')
+              const PopupMenuItem(value: 'tickets', child: Text('Vé của tôi')),
+            if (defaultSession.isStaff)
+              PopupMenuItem(value: 'work', child: Text(_workLabel())),
+            const PopupMenuItem(value: 'logout', child: Text('Đăng xuất')),
+          ],
+        );
       },
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          enabled: false,
-          child: Text('Xin chào, ${account['fullName']}'),
-        ),
-        if (defaultSession.role == 'MEMBER')
-          const PopupMenuItem(value: 'tickets', child: Text('Vé của tôi')),
-        if (defaultSession.isStaff)
-          PopupMenuItem(value: 'work', child: Text(_workLabel())),
-        const PopupMenuItem(value: 'logout', child: Text('Đăng xuất')),
-      ],
     );
   }
 }
@@ -490,9 +496,10 @@ class _MenuDrawer extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.logout, color: dcsvInkMuted),
                   title: const Text('Đăng xuất'),
-                  onTap: () {
+                  onTap: () async {
                     Navigator.pop(context);
-                    logout();
+                    await logout();
+                    if (context.mounted) context.go('/');
                   },
                 ),
               ],
