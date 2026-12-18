@@ -95,15 +95,10 @@ class TicketOrder <<Đơn vé>> #FBECEC {
   - visitDate: Date
   - status: OrderStatus
   - totalAmount: Money
-  - qrCode: String
   - createdAt: DateTime
   - expiresAt: DateTime
   - paidAt: DateTime
   - checkedInAt: DateTime
-  + markPaid(): void
-  + checkIn(): void
-  + cancel(): void
-  + isExpired(now: DateTime): boolean
 }
 class OrderItem <<Dòng vé>> #FBECEC {
   - quantity: int
@@ -120,13 +115,6 @@ class TimeSlot <<Khung giờ>> #FBECEC {
   - endTime: Time
   - capacity: int
 }
-class Payment <<Giao dịch thanh toán>> #FBECEC {
-  - vnpTxnRef: String
-  - amount: Money
-  - responseCode: String
-  - status: String
-  - payDate: DateTime
-}
 class ClosedDay <<Ngày đóng cửa>> #FBECEC {
   - date: Date
   - reason: String
@@ -141,7 +129,7 @@ enum ContentStatus {
 }
 enum MediaType {
   IMAGE
-  YOUTUBE_VIDEO
+  VIDEO
 }
 enum Visibility {
   PUBLIC
@@ -156,7 +144,7 @@ enum Role {
   MEMBER
 }
 enum OrderStatus {
-  PENDING_PAYMENT
+  PENDING
   PAID
   USED
   CANCELLED
@@ -168,12 +156,11 @@ Content <|-- Artifact
 Content <|-- Exhibition
 ExhibitionZone "1" o-- "0..*" Artifact : thuộc <
 Artifact "1" *-- "0..*" MediaAsset
-Exhibition "1" *-- "1..*" ExhibitionItem
+Exhibition "1" *-- "0..*" ExhibitionItem
 ExhibitionItem "0..*" -- "1" Artifact : trưng bày >
 Account "1" -- "0..*" TicketOrder : đặt >
 TicketOrder "1" *-- "1..*" OrderItem
 OrderItem "0..*" -- "1" TicketType
-TicketOrder "1" -- "0..*" Payment
 TicketOrder "0..*" -- "1" TimeSlot
 
 note top of Content
@@ -183,7 +170,11 @@ note right of OrderItem
   unitPrice lưu giá tại thời điểm mua (NFR08).
 end note
 note bottom of TicketOrder
-  Vòng đời TicketOrder theo Hình 9.
+  Vòng đời TicketOrder theo Hình 9. Đổi trạng thái do
+  TicketOrderRepository làm bằng câu UPDATE có điều kiện
+  (markPaid, markUsed, cancelExpired), không qua phương thức
+  của thực thể. orderCode là mã giao dịch VNPay (vnp_TxnRef)
+  và cũng là nội dung mã QR; không lưu bảng giao dịch riêng.
 end note
 
 legend bottom left

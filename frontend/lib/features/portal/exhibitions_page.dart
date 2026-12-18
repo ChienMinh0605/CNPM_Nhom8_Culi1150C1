@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
+import '../../core/heritage_ornaments.dart';
 import 'exhibition_public_view.dart';
 import 'portal_shell.dart';
 
@@ -14,6 +15,7 @@ Widget exhibitionCard(BuildContext context, Map<String, dynamic> exhibition) =>
               final int id => '/media/$id/file',
               _ => null,
             },
+      fallbackVisual: const ZoneFallbackArtwork(code: 'RB'),
       title: exhibition['title'] as String? ?? '',
       lines: [
         exhibitionDates(exhibition),
@@ -45,7 +47,9 @@ class _ExhibitionsPageState extends State<ExhibitionsPage> {
     return PortalShell(
       body: Loaded(
         future: _exhibitions,
-        onRetry: () => setState(() { _exhibitions = _load(); }),
+        onRetry: () => setState(() {
+          _exhibitions = _load();
+        }),
         builder: (json) {
           final all = (json['items'] as List).cast<Map<String, dynamic>>();
           return Column(

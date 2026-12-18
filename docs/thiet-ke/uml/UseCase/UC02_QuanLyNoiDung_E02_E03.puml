@@ -37,7 +37,6 @@ skinparam note {
 actor "Chuyên viên sưu tập" as CVST
 actor "Biên tập viên" as BTV
 actor "Quản lý bảo tàng" as QLBT
-actor "Cloudinary" as CLOUD <<hệ thống>> #6B46A3;line:6B46A3
 
 rectangle "Phân hệ Quản lý nội dung và tài nguyên số (E02 + E03)" {
   ' ----- E02 · Hiện vật & tài nguyên số (xanh ngọc) -----
@@ -45,7 +44,7 @@ rectangle "Phân hệ Quản lý nội dung và tài nguyên số (E02 + E03)" {
   usecase "Cập nhật / xóa\nhồ sơ hiện vật" as UC_SUA #E6F4F1;line:1F7A6B;text:155E52
   usecase "Tìm kiếm & lọc hiện vật" as UC_TIM #E6F4F1;line:1F7A6B;text:155E52
   usecase "Gắn ảnh vào hiện vật" as UC_GAN #E6F4F1;line:1F7A6B;text:155E52
-  usecase "Quản lý khu trưng bày" as UC_KHU #E6F4F1;line:1F7A6B;text:155E52
+  usecase "Cập nhật / xóa khu trưng bày\n& ảnh bìa khu" as UC_KHU #E6F4F1;line:1F7A6B;text:155E52
   usecase "Sinh mã hiện vật\ntự động" as UC_MA #FFFFFF;line:1F7A6B;line.dashed;text:155E52
   usecase "Tải ảnh lên" as UC_TAI #FFFFFF;line:1F7A6B;line.dashed;text:155E52
   usecase "Nhúng video YouTube" as UC_VIDEO #FFFFFF;line:1F7A6B;line.dashed;text:155E52
@@ -74,7 +73,6 @@ BTV -- UC_GUI
 BTV -- UC_CUATOI
 UC_DUYET -- QLBT
 UC_GO -- QLBT
-UC_TAI -- CLOUD
 
 ' ---------- include / extend ----------
 UC_THEM ..> UC_MA : <<include>>
@@ -92,6 +90,12 @@ end note
 note right of UC_TAI
   Ảnh mặc định «Nội bộ»; chỉ ảnh «Công khai»
   hiển thị cho khách, kèm nguồn và giấy phép.
+  Ảnh lưu trên đĩa máy chủ (MediaStorage).
+end note
+
+note right of UC_KHU
+  Danh sách khu có sẵn từ dữ liệu khởi tạo;
+  hệ thống không có chức năng thêm khu.
 end note
 
 note right of UC_TUCHOI

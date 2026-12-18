@@ -140,7 +140,7 @@ drogon::Task<bool> ArtifactRepository::update(drogon::orm::DbClientPtr db,
                   "material = $4, dimensions = $5, discovery_place = $6, "
                   "conservation_status = $7, storage_location = $8, "
                   "expert_description = $9, ") +
-          EDITED + " WHERE id = $10",
+          EDITED + " WHERE id = $10 AND status <> 'PENDING'",
       request.zoneId, request.name, request.dating, request.material,
       request.dimensions, request.discoveryPlace, request.conservationStatus,
       request.storageLocation, request.expertDescription, id);
@@ -150,7 +150,9 @@ drogon::Task<bool> ArtifactRepository::update(drogon::orm::DbClientPtr db,
 drogon::Task<bool> ArtifactRepository::markEdited(drogon::orm::DbClientPtr db,
                                                   long id) {
   const auto result = co_await db->execSqlCoro(
-      std::string("UPDATE artifacts SET ") + EDITED + " WHERE id = $1", id);
+      std::string("UPDATE artifacts SET ") + EDITED +
+          " WHERE id = $1 AND status <> 'PENDING'",
+      id);
   co_return result.affectedRows() > 0;
 }
 

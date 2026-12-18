@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
+import '../../core/theme.dart';
 
 typedef Item = Map<String, dynamic>;
 
@@ -392,17 +393,22 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: active ? const Color(0xFFE6F4EA) : const Color(0xFFEEF0F3),
+        color: active
+            ? dcsvJade.withValues(alpha: 0.12)
+            : dcsvSurfaceWarm,
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: active ? dcsvJade.withValues(alpha: 0.3) : dcsvBorder,
+        ),
       ),
       child: Text(
         label,
         style: TextStyle(
           fontSize: 12,
-          fontWeight: FontWeight.w500,
-          color: active ? const Color(0xFF1B6E3C) : const Color(0xFF5B6270),
+          fontWeight: FontWeight.w600,
+          color: active ? dcsvJade : dcsvInkMuted,
         ),
       ),
     );

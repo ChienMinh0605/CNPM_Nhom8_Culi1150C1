@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/heritage_ornaments.dart';
 import '../../core/router.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
@@ -151,18 +152,7 @@ class AdminHomePage extends StatelessWidget {
                     padding: const EdgeInsets.all(24),
                     child: Row(
                       children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: dcsvNavy,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.account_balance,
-                            color: Colors.white,
-                          ),
-                        ),
+                        const DongSonEmblem(size: 48),
                         const SizedBox(width: 16),
                         Expanded(
                           child: Column(

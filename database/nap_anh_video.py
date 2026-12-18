@@ -22,9 +22,26 @@ import urllib.request
 import uuid
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "anh-hien-vat")
+ZONE_COVER_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "anh-bia-khu")
 
 
-def call(base, method, path, token=None, body=None, files=None):
+ZONE_COVERS = {
+    "KN": "KN.jpg",
+    "GT": "GT.jpg",
+    "RB": "RB.jpg",
+    "VN": "VN.jpg",
+    "HT": "HT.jpg",
+}
+
+EXHIBITION_COVERS = {
+    "Trống đồng – Tiếng vọng Đông Sơn": "DCSV-KN-0004-1.jpg",
+    "Báu vật cung đình Nguyễn": "DCSV-HT-0002-1.jpg",
+    "Ký ức trên đá – Văn bia qua các triều đại": "DCSV-VN-0001-1.jpg",
+    "Dấu ấn Phật giáo": "DCSV-VN-0005-1.jpg",
+}
+
+
+def call(base, method, path, token=None, body=None, files=None, field="files", base_dir=HERE):
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     data = None
     if files is not None:
@@ -32,9 +49,9 @@ def call(base, method, path, token=None, body=None, files=None):
         parts = []
         for name in files:
             ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
-            parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="files"; '
+            parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; '
                          f'filename="{name}"\r\nContent-Type: {ctype}\r\n\r\n'.encode())
-            parts.append(open(os.path.join(HERE, name), "rb").read() + b"\r\n")
+            parts.append(open(os.path.join(base_dir, name), "rb").read() + b"\r\n")
         parts.append(f"--{boundary}--\r\n".encode())
         data = b"".join(parts)
         headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
@@ -54,7 +71,7 @@ def login(base, email, password):
     return call(base, "POST", "/auth/login", body={"email": email, "password": password})["token"]
 
 
-def main(base):
+def main(base, force_zone_covers=False):
     images = json.load(open(os.path.join(HERE, "anh.json"), encoding="utf-8"))
     video_path = os.path.join(HERE, "video.json")
     videos = json.load(open(video_path, encoding="utf-8")) if os.path.exists(video_path) else []
@@ -96,8 +113,36 @@ def main(base):
         call(base, "POST", f"/contents/artifact/{aid}/approve", ql)
         done += 1
         print(f"{code}: {len(mine)} ảnh, {sum(v['code'] == code for v in videos)} video")
-    print(f"Xong: nạp {done} hiện vật, bỏ qua {skipped} hiện vật đã có tài nguyên.")
+    print(f"Xong hiện vật: nạp {done} hiện vật, bỏ qua {skipped} hiện vật đã có tài nguyên.")
+
+    zone_done = 0
+    for zone in call(base, "GET", "/zones", cv)["items"]:
+        cover = ZONE_COVERS.get(zone["code"])
+        if cover and (force_zone_covers or not zone.get("hasCover")):
+            call(base, "PUT", f"/zones/{zone['id']}/cover", cv, files=[cover], field="file", base_dir=ZONE_COVER_DIR)
+            zone_done += 1
+            print(f"Ảnh bìa khu {zone['code']}: {cover}")
+    print(f"Xong ảnh bìa khu trưng bày: nạp {zone_done} khu.")
+
+    ex_done = 0
+    for ex in call(base, "GET", "/exhibitions", btv)["items"]:
+        cover = EXHIBITION_COVERS.get(ex["title"])
+        if not cover or ex.get("hasCover"):
+            continue
+        eid = ex["id"]
+        was_published = ex.get("status") == "PUBLISHED"
+        if was_published:
+            call(base, "POST", f"/contents/exhibition/{eid}/unpublish", ql)
+        call(base, "PUT", f"/exhibitions/{eid}/cover", btv, files=[cover], field="file")
+        if was_published:
+            call(base, "POST", f"/contents/exhibition/{eid}/submit", btv)
+            call(base, "POST", f"/contents/exhibition/{eid}/approve", ql)
+        ex_done += 1
+        print(f"Ảnh bìa triển lãm #{eid}: {cover}")
+    print(f"Xong ảnh bìa triển lãm: nạp {ex_done} triển lãm.")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://localhost:8080")
+    args = [a for a in sys.argv[1:] if a != "--force-zone-covers"]
+    force = "--force-zone-covers" in sys.argv[1:]
+    main(args[0].rstrip("/") if args else "http://localhost:8080", force_zone_covers=force)

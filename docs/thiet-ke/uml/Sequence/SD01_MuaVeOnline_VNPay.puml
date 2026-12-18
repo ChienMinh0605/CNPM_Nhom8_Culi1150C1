@@ -20,86 +20,149 @@ boundary "Giao diện web" as UI #EAF2FD
 participant "VNPay Sandbox\n<size:10>«hệ thống ngoài»</size>" as VNP #F1EAF8
 participant "Controller đơn vé\n<size:10>:TicketOrderController</size>" as TOC #EAF2FD
 participant "Xử lý đơn vé\n<size:10>:TicketOrderService</size>" as TOS #E8EBF5
-participant "Dữ liệu khung giờ\n<size:10>:TimeSlotRepository</size>" as TSR #E6F4F1
 participant "Dữ liệu đơn vé\n<size:10>:TicketOrderRepository</size>" as TOR #E6F4F1
 participant "Cổng thanh toán\n<size:10>:VnpayGateway</size>" as VG #F1EAF8
+participant "Tạo mã QR\n<size:10>:QrPng</size>" as QR #F3F4F6
 participant "Gửi email\n<size:10>:EmailSender</size>" as ES #F1EAF8
 
-== ① Đặt vé và giữ chỗ ==
+== ① Đặt vé và giữ chỗ (một giao dịch CSDL) ==
 TV -> UI : Chọn ngày, khung giờ, loại vé, số lượng
-UI -> TOC : Gửi yêu cầu đặt vé\n<size:10><i>POST /orders</i></size>
+UI -> TOC : Gửi yêu cầu đặt vé\n<size:10><i>POST /api/v1/orders</i></size>
 activate TOC
-TOC -> TOS : Tạo đơn vé\n<size:10><i>createOrder(memberId, date, slotId, items)</i></size>
+TOC -> TOS : Tạo đơn vé\n<size:10><i>createOrder(request, clientIp)</i></size>
 activate TOS
-TOS -> TSR : Kiểm tra ngày đóng cửa\n<size:10><i>isClosedDay(date)</i></size>
-activate TSR
-TSR --> TOS : không đóng cửa
-deactivate TSR
-TOS -> TSR : Đếm số vé đã bán của khung giờ\n<size:10><i>countSoldSeats(slotId, date)</i></size>
-activate TSR
-TSR --> TOS : số vé đã bán
-deactivate TSR
+TOS -> TOR : Kiểm tra ngày trong 30 ngày tới và ngày đóng cửa\n<size:10><i>dayStatus(tx, date)</i></size>
+activate TOR
+TOR --> TOS : DayStatus (inRange, closed)
+deactivate TOR
 
-break số vé đã bán + số vé đặt > sức chứa
-  TOS --> TOC : báo hết chỗ
+break ngày ngoài 30 ngày tới hoặc là ngày đóng cửa
+  TOS --> TOC : OrderError DATE_OUT_OF_RANGE / CLOSED_DAY
+  TOC --> UI : lỗi 400
+  UI --> TV : báo không bán vé ngày này
+end
+
+TOS -> TOR : Khóa khung giờ rồi đếm chỗ còn lại\n<size:10><i>lockSlotAndCountRemaining(tx, slotId, date)</i></size>
+activate TOR
+note right of TOR
+  SELECT ... FOR UPDATE: hai người mua
+  cùng khung giờ phải xếp hàng (NFR07).
+end note
+TOR --> TOS : số chỗ còn lại (-1 nếu khung giờ không bán được)
+deactivate TOR
+
+break số vé đặt > số chỗ còn lại
+  TOS --> TOC : OrderError SOLD_OUT
   TOC --> UI : lỗi 409 – Hết chỗ
   UI --> TV : thông báo hết chỗ, chọn khung giờ khác
 end
 
-TOS -> TOR : Lưu đơn «Chờ thanh toán», giữ chỗ 15 phút\n<size:10><i>save(order)</i></size>
+TOS -> TOR : Lấy giá hiện tại của các loại vé đang bán\n<size:10><i>priceLines(tx, lines)</i></size>
 activate TOR
-TOR --> TOS : đơn vé
+TOR --> TOS : dòng vé kèm unitPrice
 deactivate TOR
-TOS -> VG : Tạo đường dẫn thanh toán\n<size:10><i>createPaymentUrl(order)</i></size>
+TOS -> TOR : Lưu đơn «Chờ thanh toán», giữ chỗ 15 phút\n<size:10><i>insert(tx, memberId, date, slotId, total, lines, HOLD_MINUTES)</i></size>
+activate TOR
+TOR --> TOS : đơn vé (code, expiresAt)
+deactivate TOR
+TOS -> VG : Tạo đường dẫn thanh toán\n<size:10><i>createUrl(code, total, clientIp, HOLD_MINUTES)</i></size>
 activate VG
+note right of VG
+  vnp_ExpireDate = hạn giữ chỗ − 2 phút,
+  để IPN về kịp trước khi đơn bị hủy.
+end note
 VG --> TOS : paymentUrl
 deactivate VG
-TOS --> TOC : paymentUrl
+TOS -> TOS : Chốt giao dịch\n<size:10><i>commit(tx)</i></size>
+TOS --> TOC : CreatedOrder (code, expiresAt, paymentUrl)
 deactivate TOS
-TOC --> UI : chuyển hướng sang VNPay (302)
+TOC --> UI : 201 Created + paymentUrl
 deactivate TOC
 
 == ② Thành viên thanh toán trên VNPay ==
-UI -> VNP : Mở trang thanh toán
+UI -> VNP : Mở trang thanh toán (paymentUrl)
 TV -> VNP : Nhập thẻ thử nghiệm, xác nhận thanh toán
 
-== ③ Hệ thống xác nhận kết quả ==
-VNP -> TOC : Gửi kết quả giao dịch\n<size:10><i>IPN callback (vnp_params)</i></size>
+== ③ Hệ thống xác nhận kết quả (IPN) ==
+VNP -> TOC : Gửi kết quả giao dịch\n<size:10><i>GET /api/v1/payment/ipn?vnp_*</i></size>
 activate TOC
 TOC -> TOS : Xác nhận thanh toán\n<size:10><i>confirmPayment(params)</i></size>
 activate TOS
-TOS -> VG : Kiểm tra chữ ký kết quả\n<size:10><i>verify(params)</i></size>
+TOS -> VG : Kiểm tra chữ ký kết quả\n<size:10><i>verifySignature(params)</i></size>
 activate VG
-VG --> TOS : kết quả hợp lệ / không hợp lệ
+VG --> TOS : hợp lệ / không hợp lệ
 deactivate VG
 
-alt chữ ký hợp lệ và thanh toán thành công
-  TOS -> TOR : Cập nhật đơn «Đã thanh toán», lưu mã QR\n<size:10><i>markPaid(), save(order)</i></size>
+alt chữ ký không hợp lệ
+  TOS -> TOS : RspCode «97»
+else chữ ký hợp lệ
+  TOS -> TOR : Tìm đơn theo mã giao dịch\n<size:10><i>findByCode(db, vnp_TxnRef)</i></size>
   activate TOR
-  TOR --> TOS : đã lưu
+  TOR --> TOS : đơn vé (hoặc không có)
   deactivate TOR
-  TOS ->> ES : Gửi email kèm vé QR\n<size:10><i>sendTicket(order, qr)</i></size>
-else thất bại hoặc sai chữ ký
-  TOS -> TOR : Ghi nhận thất bại, đơn vẫn «Chờ thanh toán»\n<size:10><i>save(payment)</i></size>
-  activate TOR
-  TOR --> TOS : đã lưu
-  deactivate TOR
+  alt không có đơn / vnp_Amount ≠ totalAmount × 100 / đơn đã thanh toán
+    TOS -> TOS : RspCode «01» / «04» / «02»
+  else VNPay báo giao dịch thất bại
+    TOS -> TOS : RspCode «00», đơn vẫn «Chờ thanh toán»\ntới khi hết giữ chỗ (không ghi gì)
+  else thanh toán thành công
+    TOS -> TOR : Chuyển đơn sang «Đã thanh toán»\n<size:10><i>markPaid(db, code)</i></size>
+    activate TOR
+    note right of TOR
+      UPDATE ... SET status = 'PAID', paid_at = now()
+      WHERE status = 'PENDING' AND expires_at > now()
+    end note
+    TOR --> TOS : true / false
+    deactivate TOR
+    alt đổi được (true)
+      TOS -> TOS : Gửi email vé\n<size:10><i>sendTicketMail(db, code, emailSender)</i></size>
+      activate TOS
+      TOS -> TOR : Lấy đơn và email, họ tên Thành viên\n<size:10><i>findByCode(db, code), findMemberContact(db, code)</i></size>
+      activate TOR
+      TOR --> TOS : đơn vé, (email, họ tên)
+      deactivate TOR
+      TOS -> QR : Tạo ảnh mã QR (nội dung là mã đơn)\n<size:10><i>ticketMail(order, ...) → qrPng(code)</i></size>
+      activate QR
+      QR --> TOS : ảnh PNG
+      deactivate QR
+      TOS -> ES : Gửi email kèm vé QR\n<size:10><i>send(mail)</i></size>
+      activate ES
+      ES --> TOS : đã gửi (lỗi chỉ ghi log)
+      deactivate ES
+      deactivate TOS
+      TOS -> TOS : RspCode «00»
+    else hết giữ chỗ hoặc đã hủy (false)
+      TOS -> TOS : Ghi log «Cần hoàn tiền», RspCode «02»
+    end
+  end
 end
-TOS --> TOC : kết quả xử lý
+TOS --> TOC : IpnReply (RspCode, Message)
 deactivate TOS
 TOC --> VNP : phản hồi IPN (RspCode)
 deactivate TOC
 
 == ④ Trả kết quả cho Thành viên ==
-VNP -> UI : Chuyển hướng về trang kết quả\n<size:10><i>returnUrl</i></size>
-UI -> TOC : Lấy kết quả thanh toán\n<size:10><i>GET /payment/return</i></size>
+VNP -> UI : Chuyển hướng về trang kết quả\n<size:10><i>returnUrl?vnp_*</i></size>
+UI -> TOC : Lấy kết quả thanh toán\n<size:10><i>GET /api/v1/payment/return?vnp_*</i></size>
 activate TOC
-TOC --> UI : trang kết quả + mã QR
+TOC -> TOS : Xem kết quả (không đổi trạng thái đơn)\n<size:10><i>paymentResult(params)</i></size>
+activate TOS
+TOS -> VG : Kiểm tra chữ ký\n<size:10><i>verifySignature(params)</i></size>
+activate VG
+VG --> TOS : hợp lệ
+deactivate VG
+TOS -> TOR : Tìm đơn\n<size:10><i>findByCode(db, vnp_TxnRef)</i></size>
+activate TOR
+TOR --> TOS : đơn vé
+deactivate TOR
+TOS --> TOC : PaymentResult (đơn, responseCode)
+deactivate TOS
+TOC --> UI : 200 – đơn vé + mã phản hồi VNPay
 deactivate TOC
 UI --> TV : hiển thị kết quả và vé QR
 
 note over TOC, TOR
-  Nếu sau 15 phút đơn vẫn «Chờ thanh toán», ExpiredOrderJob tự hủy đơn
-  và trả lại chỗ (FR41, Hình 6, Hình 9).
+  Đơn quá hạn giữ chỗ (15 phút) vẫn «Chờ thanh toán»: ExpiredOrderJob chạy mỗi 60 giây
+  gọi cancelExpired() (UPDATE ... SET status = 'CANCELLED' WHERE status = 'PENDING'
+  AND expires_at <= now()) để hủy đơn và trả lại chỗ (FR41, Hình 6, Hình 9).
 end note
 @enduml

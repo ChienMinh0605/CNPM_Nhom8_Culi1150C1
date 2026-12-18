@@ -17,9 +17,16 @@ namespace {
 
 const char *ARTIFACT_NOT_FOUND = "Không tìm thấy hồ sơ hiện vật";
 
+ArtifactError pendingLocked() {
+  return ArtifactError("CONTENT_LOCKED",
+                       "Hiện vật đang chờ duyệt, chưa sửa được hồ sơ, ảnh và video");
+}
+
 drogon::Task<> markEditedOrThrow(drogon::orm::DbClientPtr db, long artifactId) {
-  const bool found = co_await ArtifactRepository::markEdited(db, artifactId);
-  if (!found) throw ArtifactError("NOT_FOUND", ARTIFACT_NOT_FOUND);
+  if (co_await ArtifactRepository::markEdited(db, artifactId)) co_return;
+  // Câu UPDATE bỏ qua hồ sơ Chờ duyệt: còn hồ sơ nghĩa là đang bị khóa.
+  if (co_await ArtifactRepository::exists(db, artifactId)) throw pendingLocked();
+  throw ArtifactError("NOT_FOUND", ARTIFACT_NOT_FOUND);
 }
 
 drogon::Task<MediaAsset> findOrThrow(drogon::orm::DbClientPtr db, long id) {

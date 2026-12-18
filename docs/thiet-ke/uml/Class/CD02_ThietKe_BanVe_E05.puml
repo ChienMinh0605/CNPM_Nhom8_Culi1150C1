@@ -35,11 +35,9 @@ class TicketTypeController <<controller>> #EAF2FD {
   + remove(req: HttpRequestPtr, id: long): Task<HttpResponsePtr>
 }
 class CheckInController <<controller>> #EAF2FD {
-  - checkInService: CheckInService
   + checkIn(req: HttpRequestPtr): drogon::Task<HttpResponsePtr>
 }
 class TicketOrderController <<controller>> #EAF2FD {
-  - orderService: const TicketOrderService&
   + ticketTypes(req: HttpRequestPtr): Task<HttpResponsePtr>
   + availability(req: HttpRequestPtr): Task<HttpResponsePtr>
   + create(req: HttpRequestPtr): Task<HttpResponsePtr>
@@ -69,7 +67,6 @@ class TicketTypeService <<service>> #E8EBF5 {
   + remove(id: long): drogon::Task<>
 }
 class CheckInService <<service>> #E8EBF5 {
-  - orderRepo: TicketOrderRepository
   + checkIn(code: std::string): drogon::Task<CheckInResult>
   - invalidReason(order: std::optional<TicketOrder>): std::string
 }
@@ -129,6 +126,7 @@ class TicketOrderRepository <<repository>> #E6F4F1 {
   + insert(db: DbClientPtr, memberId: long, date: std::string, slotId: long, total: int, ...): drogon::Task<CreatedOrder>
   + findByCode(db: DbClientPtr, code: std::string): drogon::Task<std::optional<TicketOrder>>
   + findByMember(db: DbClientPtr, memberId: long): drogon::Task<std::vector<TicketOrder>>
+  + findMemberContact(db: DbClientPtr, code: std::string): drogon::Task<std::optional<std::pair<std::string, std::string>>>
   + markPaid(db: DbClientPtr, code: std::string): drogon::Task<bool>
   + markUsed(db: DbClientPtr, code: std::string): drogon::Task<bool>
   + cancelExpired(db: DbClientPtr): drogon::Task<int>
@@ -156,21 +154,21 @@ class Mailer <<SmtpEmailSender>> #F1EAF8 {
 }
 
 ' ---------- Quan hệ chuẩn MVC: Controller -> Service -> Repository ----------
+' Controller không giữ thuộc tính, gọi hàm static của Service; Service gọi hàm static của Repository
+' nên các quan hệ này là phụ thuộc (..>), không phải tập hợp.
 TimeSlotController ..> TimeSlotService
 TicketTypeController ..> TicketTypeService
-CheckInController o-- CheckInService
-TicketOrderController o-- TicketOrderService
+CheckInController ..> CheckInService
+TicketOrderController ..> TicketOrderService
 TicketOrderController ..> TicketTypeService
 ExpiredOrderJob ..> TicketOrderService
 
-TimeSlotService o-- TimeSlotRepository
-TicketTypeService o-- TicketTypeRepository
-CheckInService o-- TicketOrderRepository
+TimeSlotService ..> TimeSlotRepository
+TicketTypeService ..> TicketTypeRepository
+CheckInService ..> TicketOrderRepository
 CheckInService ..> CheckInResult : <<create>>
 
-TicketOrderService o-- TicketOrderRepository
-TicketOrderService o-- TimeSlotRepository
-TicketOrderService o-- TicketTypeRepository
+TicketOrderService ..> TicketOrderRepository
 TicketOrderService o-- PaymentGateway
 TicketOrderService o-- EmailSender
 TicketOrderService ..> QrPng : <<use>>
@@ -183,9 +181,11 @@ PaymentGateway <|.. VnpayGateway
 EmailSender <|.. Mailer
 
 note "Chuẩn MVC phân lớp: mọi Controller chỉ gọi Service,\nKHÔNG gọi thẳng Repository.\nĐơn quá HOLD_MINUTES chưa thanh toán bị hủy và trả chỗ (FR41)." as N_MVC
+note "OrderPaymentNotifier: lớp minh họa mẫu Template/DI,\nchỉ unit test (tests/OopDesignTest.cc) dùng.\nLuồng IPN thật nằm ở TicketOrderService::confirmPayment\n(xem Hình 12)." as N_OPN
+N_OPN .. OrderPaymentNotifier
 note "Lớp thực thể TicketOrder, OrderItem, TicketType,\nTimeSlot, ClosedDay: xem Hình 10.\nKiểu dữ liệu bám sát mã nguồn C++20 + Drogon." as N1
 
 legend bottom left
-  **Chú thích:**  ◇── Tập hợp / Tiêm phụ thuộc (aggregation)   |   - - -> Phụ thuộc   |   - - ▷ Hiện thực interface
+  **Chú thích:**  ◇── Tập hợp / Tiêm phụ thuộc (aggregation, giữ tham chiếu const&)   |   - - -> Phụ thuộc «use» (gọi hàm static)   |   - - ▷ Hiện thực interface
 endlegend
 @enduml

@@ -136,7 +136,8 @@ drogon::Task<IpnReply> TicketOrderService::confirmPaymentCoro(
   const bool paid = co_await TicketOrderRepository::markPaid(db, code);
   if (!paid) {
     // shortcut: khách đã bị trừ tiền nhưng đơn đã hết giữ chỗ hoặc đã hủy thì
-    // chỉ ghi log để hoàn tiền tay; VNPay chặn bằng vnp_ExpireDate nên hiếm.
+    // chỉ ghi log để hoàn tiền tay; VNPay đóng giao dịch trước hạn giữ chỗ 2
+    // phút (vnp_ExpireDate) nên chỉ xảy ra khi IPN trễ hơn 2 phút.
     LOG_ERROR << "Cần hoàn tiền: đơn " << code << " đã trả "
               << order->totalAmount << " đồng (giao dịch VNPay "
               << params["vnp_TransactionNo"] << ") nhưng đã hết giữ chỗ";
@@ -172,10 +173,27 @@ drogon::Task<PaymentResult> TicketOrderService::paymentResultCoro(
   if (!paymentGateway_.verifySignature(params)) {
     throw OrderError("INVALID_SIGNATURE", "Kết quả thanh toán không hợp lệ");
   }
-  const std::optional<TicketOrder> order =
-      co_await TicketOrderRepository::findByCode(drogon::app().getDbClient(),
-                                                 params["vnp_TxnRef"]);
+  const auto db = drogon::app().getDbClient();
+  const std::string code = params["vnp_TxnRef"];
+  std::optional<TicketOrder> order =
+      co_await TicketOrderRepository::findByCode(db, code);
   if (!order) throw OrderError("NOT_FOUND", "Không tìm thấy đơn vé");
+  // Môi trường devreg Sandbox mới không cấp trang cấu hình IPN URL; khi bật
+  // VNPAY_CONFIRM_ON_RETURN=true, xác nhận luôn từ chữ ký HMAC-SHA512 hợp lệ
+  // do VNPay trả về (vẫn giữ nguyên tính lũy đẳng với /api/v1/payment/ipn).
+  if (order->status == OrderStatus::Pending &&
+      env("VNPAY_CONFIRM_ON_RETURN") == "true" &&
+      params["vnp_ResponseCode"] == "00" &&
+      (params["vnp_TransactionStatus"].empty() ||
+       params["vnp_TransactionStatus"] == "00")) {
+    VnpayParams ipnParams = params;
+    if (ipnParams["vnp_TransactionStatus"].empty()) {
+      ipnParams["vnp_TransactionStatus"] = "00";
+    }
+    co_await confirmPaymentCoro(std::move(ipnParams));
+    order = co_await TicketOrderRepository::findByCode(db, code);
+    if (!order) throw OrderError("NOT_FOUND", "Không tìm thấy đơn vé");
+  }
   co_return PaymentResult{*order, params["vnp_ResponseCode"]};
 }
 

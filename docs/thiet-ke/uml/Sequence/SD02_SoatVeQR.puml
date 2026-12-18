@@ -28,24 +28,32 @@ opt không quét được mã QR
 end
 
 == ② Kiểm tra vé ==
-UI -> CIC : Gửi mã vé\n<size:10><i>POST /check-in {code}</i></size>
+UI -> CIC : Gửi mã vé\n<size:10><i>POST /api/v1/check-in {code}</i></size>
 activate CIC
-CIC -> CIS : Soát vé\n<size:10><i>checkIn(code, staffId)</i></size>
+CIC -> CIC : Bỏ khoảng trắng, viết hoa mã\n<size:10><i>normalizeCode(code)</i></size>
+CIC -> CIS : Soát vé\n<size:10><i>checkIn(code)</i></size>
 activate CIS
-CIS -> TOR : Tìm đơn theo mã\n<size:10><i>findByCode(code)</i></size>
+CIS -> TOR : Chuyển vé sang «Đã sử dụng» và ghi giờ vào\nnếu đã thanh toán và đúng ngày tham quan\n<size:10><i>markUsed(db, code)</i></size>
+activate TOR
+note right of TOR
+  Một câu UPDATE nguyên tử:
+  SET status = 'USED', checked_in_at = now()
+  WHERE code = $1 AND status = 'PAID'
+  AND visit_date = hôm nay (giờ Asia/Ho_Chi_Minh).
+  Hai cổng quét cùng một vé thì chỉ một cổng thành công.
+end note
+TOR --> CIS : true / false
+deactivate TOR
+CIS -> TOR : Đọc lại đơn theo mã (trạng thái mới nhất)\n<size:10><i>findByCode(db, code)</i></size>
 activate TOR
 TOR --> CIS : đơn vé (hoặc không có)
 deactivate TOR
-CIS -> CIS : Kiểm tra 4 điều kiện: tồn tại, đã thanh toán,\nđúng ngày, chưa sử dụng\n<size:10><i>validate(order, today)</i></size>
-opt vé hợp lệ
-  CIS -> TOR : Cập nhật vé «Đã sử dụng», ghi giờ vào\n<size:10><i>order.checkIn(), save(order)</i></size>
-  activate TOR
-  TOR --> CIS : đã lưu
-  deactivate TOR
+opt markUsed trả false
+  CIS -> CIS : Xác định lý do không hợp lệ\n<size:10><i>invalidReason(order)</i></size>
 end
-CIS --> CIC : kết quả soát vé
+CIS --> CIC : CheckInResult (valid, reason, order)
 deactivate CIS
-CIC --> UI : hợp lệ / không hợp lệ + lý do + số khách
+CIC --> UI : 200 – hợp lệ / không hợp lệ + lý do + đơn (số khách)
 deactivate CIC
 
 == ③ Hiển thị kết quả ==
@@ -58,7 +66,8 @@ else không hợp lệ
 end
 
 note over UI, CIS
-  Lý do không hợp lệ: mã không tồn tại, chưa thanh toán, sai ngày tham quan,
-  đã sử dụng (FR44). Mỗi đơn có 1 mã QR, soát 1 lần cho cả đoàn.
+  Lý do không hợp lệ (FR44): mã không tồn tại, chưa thanh toán, đơn đã hủy vì quá hạn
+  thanh toán, đã sử dụng lúc ..., vé dành cho ngày khác. Mỗi đơn có 1 mã QR,
+  soát 1 lần cho cả đoàn.
 end note
 @enduml

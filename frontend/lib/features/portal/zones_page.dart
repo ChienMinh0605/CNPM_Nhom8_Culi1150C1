@@ -2,19 +2,26 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
+import '../../core/heritage_ornaments.dart';
+import '../../core/theme.dart';
 import 'artifact_search_page.dart';
 import 'portal_shell.dart';
 
-/// Thẻ khu trưng bày, bấm sang trang khu.
-Widget zoneCard(BuildContext context, Map<String, dynamic> zone) => PortalCard(
-  imagePath: zone['hasCover'] == true ? '/zones/${zone['id']}/cover' : null,
-  title: zone['name'] as String? ?? '',
-  lines: [
-    zone['periodRange'] as String? ?? '',
-    '${zone['artifactCount'] ?? 0} hiện vật',
-  ],
-  onTap: () => context.go('/khu-trung-bay/${zone['id']}'),
-);
+/// Thẻ khu trưng bày mang bản sắc từng thời kỳ lịch sử (KN, GT, RB, VN, HT).
+Widget zoneCard(BuildContext context, Map<String, dynamic> zone) {
+  final code = '${zone['code'] ?? ''}';
+  return PortalCard(
+    imagePath: zone['hasCover'] == true ? '/zones/${zone['id']}/cover' : null,
+    fallbackVisual: ZoneFallbackArtwork(code: code),
+    badge: code.isEmpty ? null : EraSealBadge(code: code),
+    title: zone['name'] as String? ?? '',
+    lines: [
+      zone['periodRange'] as String? ?? '',
+      '${zone['artifactCount'] ?? 0} hiện vật',
+    ],
+    onTap: () => context.go('/khu-trung-bay/${zone['id']}'),
+  );
+}
 
 /// Các khu trưng bày theo dòng thời gian (FR30).
 class PublicZonesPage extends StatefulWidget {
@@ -38,10 +45,17 @@ class _PublicZonesPageState extends State<PublicZonesPage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          sectionTitle(context, 'Khu trưng bày'),
+          sectionTitle(
+            context,
+            'Khu trưng bày',
+            subtitle:
+                '5 không gian trưng bày theo dòng lịch sử dân tộc Việt Nam',
+          ),
           Loaded(
             future: _zones,
-            onRetry: () => setState(() { _zones = _load(); }),
+            onRetry: () => setState(() {
+              _zones = _load();
+            }),
             builder: (json) => CardGrid(
               minWidth: 260,
               children: [
@@ -80,7 +94,9 @@ class _PublicZonePageState extends State<PublicZonePage> {
     return PortalShell(
       body: Loaded(
         future: _zones,
-        onRetry: () => setState(() { _zones = _load(); }),
+        onRetry: () => setState(() {
+          _zones = _load();
+        }),
         builder: (json) {
           final zone = (json['items'] as List)
               .cast<Map<String, dynamic>>()
@@ -89,7 +105,9 @@ class _PublicZonePageState extends State<PublicZonePage> {
           if (zone == null) {
             return const NotFoundMessage('Không tìm thấy khu trưng bày');
           }
+          final code = '${zone['code'] ?? ''}';
           final description = zone['description'] as String? ?? '';
+          final eraColor = eraColorFor(code);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -101,21 +119,58 @@ class _PublicZonePageState extends State<PublicZonePage> {
                   label: const Text('Các khu trưng bày'),
                 ),
               ),
-              Text(
-                zone['name'] as String? ?? '',
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: dcsvSurfaceWarm,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: dcsvBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (code.isNotEmpty) EraSealBadge(code: code),
+                        Text(
+                          zone['periodRange'] as String? ?? '',
+                          style: TextStyle(
+                            color: eraColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      zone['name'] as String? ?? '',
+                      style: serifHeading(
+                        theme.textTheme.headlineMedium,
+                        color: dcsvInk,
+                      ),
+                    ),
+                    if (description.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 820),
+                        child: Text(
+                          description,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            height: 1.55,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              Text(
-                zone['periodRange'] as String? ?? '',
-                style: TextStyle(color: theme.colorScheme.secondary),
-              ),
-              if (description.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(description, style: theme.textTheme.bodyLarge),
-              ],
               const SizedBox(height: 24),
+              const HeritageDivider(),
+              const SizedBox(height: 20),
               ArtifactResults(
                 api: _api,
                 zoneId: widget.id,

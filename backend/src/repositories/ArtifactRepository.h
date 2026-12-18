@@ -33,13 +33,14 @@ class ArtifactRepository {
                                    long createdBy);
 
   // Sửa thông tin (mã giữ nguyên) và tính là một lần sửa (markEdited). Trả
-  // false nếu không có hồ sơ. Ném lỗi khóa ngoại nếu khu mới không tồn tại.
+  // false nếu không có hồ sơ hoặc hồ sơ đang Chờ duyệt (FR19). Ném lỗi khóa ngoại nếu khu mới không tồn tại.
   static drogon::Task<bool> update(drogon::orm::DbClientPtr db, long id,
                                    ArtifactRequest request);
 
   // Ghi nhận hồ sơ vừa được sửa (kể cả sửa ảnh/video): Đã xuất bản hoặc Đã
   // gỡ thì về Nháp (FR11), cập nhật updated_at, và khóa dòng tới hết giao
-  // dịch để các thao tác ảnh cùng lúc xếp hàng. Trả false nếu không có hồ sơ.
+  // dịch để các thao tác ảnh cùng lúc xếp hàng. Trả false nếu không có hồ sơ
+  // hoặc hồ sơ đang Chờ duyệt (bản Quản lý duyệt phải đúng bản đã gửi, FR19).
   static drogon::Task<bool> markEdited(drogon::orm::DbClientPtr db, long id);
 
   // Xóa hồ sơ nếu đang Nháp (ảnh/video xóa theo). Trả khóa các file ảnh để
