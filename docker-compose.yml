@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-dcsv}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Chưa có file .env, hãy chép từ .env.example}
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
       - ./database/init:/docker-entrypoint-initdb.d:ro
@@ -29,7 +29,7 @@ services:
       # Thư gửi vào Mailpit khi phát triển; triển khai thì đặt SMTP_URL trong .env.
       SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
     ports:
-      - "${BACKEND_PORT:-8080}:8080"
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
     volumes:
       - media_data:/data/media   # kho ảnh hiện vật và ảnh bìa khu (MEDIA_DIR)
     depends_on:
@@ -44,7 +44,7 @@ services:
     image: axllent/mailpit:v1.27.0
     restart: unless-stopped
     ports:
-      - "${MAILPIT_UI_PORT:-8025}:8025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
 
 volumes:
   db_data:
