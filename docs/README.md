@@ -7,7 +7,7 @@
 | [kiem-thu/](kiem-thu/) | [VModel_DCSV.png](kiem-thu/VModel_DCSV.png), [Kế hoạch kiểm thử V-Model](kiem-thu/ke-hoach-kiem-thu-v-model.md), [Ma trận truy vết RTM & Test Case](kiem-thu/ma-tran-truy-vet-va-test-case.md), script kiểm chứng tự động [kiem-chung-he-thong-va-nfr.py](kiem-thu/kiem-chung-he-thong-va-nfr.py) |
 | [du-lieu/](du-lieu/) | [nguon-hien-vat.md](du-lieu/nguon-hien-vat.md) (nguồn, ảnh và giấy phép của 36 hiện vật thật trong 5 khu) |
 | [quan-ly/](quan-ly/) | [Backlog theo sprint](quan-ly/backlog.md) (trạng thái hoàn thiện E01–E06), [Quản lý rủi ro](quan-ly/quan-ly-rui-ro.md) |
-| [bao-cao/](bao-cao/) | Dàn slide và hình dùng cho buổi báo cáo tiến độ 13/11/2026 |
+| [bao-cao/](bao-cao/) | [Báo cáo cuối kỳ](bao-cao/bao-cao-cuoi-ky.pdf) và [slide cuối kỳ](bao-cao/slide-cuoi-ky.pdf) (PDF, đã lược mã số sinh viên) |
 
 ---
 

@@ -31,8 +31,8 @@ docs: bổ sung ERD
 
 1. Đẩy nhánh lên GitHub và mở Pull Request vào `main`.
 2. Điền mẫu PR: mã US/Task, đã làm gì, cách kiểm tra.
-3. Cần **ít nhất 1 thành viên khác** xem và đồng ý trước khi gộp.
-4. Gộp bằng **Squash and merge**, sau đó xóa nhánh.
+3. Cần **cả 3 job CI chạy xanh** trước khi gộp.
+4. Gộp vào `main`, sau đó xóa nhánh.
 
 ## Việc cần làm (Issues)
 
@@ -61,4 +61,4 @@ docs: bổ sung ERD
 **Chung**
 
 - Không commit file `.env`, khóa API hay mật khẩu.
-- Ảnh hiện vật không đưa vào repo (lưu trên Cloudinary); luôn ghi nguồn và giấy phép (NFR13).
+- Ảnh mẫu của hiện vật nằm ở `database/anh-hien-vat/`; ảnh tải lên khi chạy lưu trong volume `media_data`, không commit. Luôn ghi nguồn và giấy phép (NFR13).

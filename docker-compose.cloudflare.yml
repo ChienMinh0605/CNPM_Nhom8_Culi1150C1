@@ -1,5 +1,5 @@
 # Mở rộng docker-compose.yml để public web + API qua Cloudflare Tunnel.
-# Cách chạy (từ thư mục DCSV_HoanThien):
+# Cách chạy (từ thư mục gốc của dự án):
 #   1) Build Flutter Web:
 #      cd frontend && flutter build web --release --pwa-strategy=none --dart-define=API_BASE_URL=https://dongchaysuvietcms.id.vn && cd ..
 #   2) Khởi chạy:
