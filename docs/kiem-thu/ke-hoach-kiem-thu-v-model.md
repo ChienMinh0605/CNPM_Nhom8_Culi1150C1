@@ -49,7 +49,7 @@ Dự án áp dụng **kiểm tra tĩnh không cần chạy hệ thống** ở 4 
 4. **Trình biên dịch tĩnh, Linter & CI/CD**:
    - Backend khóa chuẩn `CMAKE_CXX_STANDARD 20`, `CMAKE_CXX_EXTENSIONS OFF` trong [CMakeLists.txt](../../backend/CMakeLists.txt) để phát hiện lỗi kiểu và cú pháp ngay khi biên dịch.
    - Frontend chạy `flutter analyze` với [analysis_options.yaml](../../frontend/analysis_options.yaml) (`flutter_lints`, `prefer_single_quotes`, `require_trailing_commas`) và quy ước dùng `package:material_ui/material_ui.dart` trong [CONTRIBUTING.md](../../CONTRIBUTING.md).
-   - Workflow [ci.yml](../../.github/workflows/ci.yml) tự động chạy 3 job (`backend-tests`, `backend-image`, `frontend`) trên mọi `push` vào `main` và mọi `pull_request`; quy trình Pull Request yêu cầu hoàn thành checklist tại [pull_request_template.md](../../.github/pull_request_template.md) và tối thiểu 1 người duyệt trước khi Squash & Merge.
+   - Workflow [ci.yml](../../.github/workflows/ci.yml) tự động chạy 3 job (`backend-tests`, `backend-image`, `frontend`) trên mọi `push` vào `main` và mọi `pull_request`; quy trình Pull Request yêu cầu hoàn thành checklist tại [pull_request_template.md](../../.github/pull_request_template.md) và 3 job CI chạy xanh trước khi gộp.
 
 ### 2.2. Dynamic Verification (Kiểm thử động tự động mức đơn vị & tích hợp)
 

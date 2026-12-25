@@ -4,7 +4,7 @@ Nguồn: [Tài liệu đặc tả yêu cầu](../yeu-cau/DacTaYeuCau_DCSV_Digita
 
 ## Phân công theo mảng
 
-Mỗi người làm trọn mảng của mình: bảng dữ liệu, API C++, màn hình Flutter và test.
+Mỗi người làm trọn mảng của mình: bảng dữ liệu, API C++, màn hình Flutter và kiểm thử (backend lẫn frontend). Chiến điều phối thêm phần tích hợp, triển khai và kiểm thử tích hợp.
 
 | Người | Mảng | User Story | Số FR |
 |---|---|---|---|
@@ -71,6 +71,6 @@ Hoàn tất trang triển lãm tái sử dụng quy trình duyệt `ContentServi
 
 ## Quy ước phối hợp
 
-- Duyệt PR chéo: Trung duyệt PR của Hải, Hải duyệt PR của Chiến, Chiến duyệt PR của Trung.
+- Mọi thay đổi gộp vào `main` qua Pull Request và được CI kiểm tra tự động.
 - File dùng chung (`backend/src/main.cc`, `frontend/lib/core/router.dart`, file schema): sửa nhỏ, báo nhóm trước khi sửa.
 - Mỗi nhánh kiểm tra xanh CI (`.github/workflows/ci.yml`: `backend-tests`, `backend-image`, `frontend`) trước khi gộp vào `main`.
