@@ -2,7 +2,7 @@
 
 **Phần mềm quản lý nội dung và tài nguyên số bảo tàng tích hợp (Museum Digital CMS)**, áp dụng cho **Bảo tàng Dòng chảy Sử Việt (DCSV)** – một bảo tàng lịch sử Việt Nam giả định, trưng bày theo 5 khu: Khởi nguồn (`KN`), Giao thoa (`GT`), Rồng bay (`RB`), Vững nền (`VN`), Hoàng triều (`HT`).
 
-Đồ án môn Công nghệ phần mềm – Nhóm 8 (`Culi1150C1`).
+Đồ án môn Công nghệ phần mềm – Nhóm 8 (`Culi1150C1`). Bản chạy thật: <https://dongchaysuvietcms.id.vn>.
 
 > **Trạng thái:** Đã hoàn thiện toàn bộ **6 Epics (`E01`–`E06`)**, **22 User Stories (`US01`–`US22`)**, **46 yêu cầu chức năng (`FR01`–`FR46`)** và **13 yêu cầu phi chức năng (`NFR01`–`NFR13`)**, kèm kiến trúc 4+1, ERD 12 bảng PostgreSQL 17, bộ dữ liệu mẫu thật và hệ thống kiểm thử V-Model 3 lớp.
 
@@ -36,7 +36,7 @@ Tác nhân: Quản trị viên (`ADMIN`), Quản lý bảo tàng (`MANAGER`), Ch
 | **Backend** | C++20 + Drogon REST API (`dcsv_core`, `dcsv_models`, `dcsv_server`), `libqrencode`, OpenSSL HMAC, bcrypt (`libxcrypt`), `ExpiredOrderJob` |
 | **CSDL** | PostgreSQL 17 (`postgres:17-alpine`, extension `unaccent`, kiểu `timerange`) |
 | **Hạ tầng Docker** | `docker-compose.yml` gồm **3 containers**: `db` (`:5432`), `backend` (`:8080`, volume `media_data:/data/media`), `mailpit` (`:8025` Web UI / `:1025` SMTP) |
-| **Tích hợp ngoài** | `PaymentGateway` → `VnpayGateway` (VNPay Sandbox), `EmailSender` → `Mailer` (SMTP qua `libcurl`: Mailpit dev / Brevo prod), `ImageStorage` → `MediaStorage` |
+| **Tích hợp ngoài** | `PaymentGateway` → `VnpayGateway` (VNPay Sandbox), `EmailSender` → `Mailer` (SMTP qua `libcurl`: Mailpit khi phát triển / Gmail SMTP khi triển khai), `ImageStorage` → `MediaStorage` |
 | **Kiểm thử (V&V)** | 3 lớp: **12 file GoogleTest C++** (`backend/tests`), **13 file Flutter test** (`frontend/test`), **System & NFR Python script** (`docs/kiem-thu/kiem-chung-he-thong-va-nfr.py`) |
 
 ---
@@ -61,9 +61,12 @@ frontend/           Giao diện Flutter Web
 database/           Tài nguyên CSDL & dữ liệu mẫu
   init/             01_extensions.sql .. 05_seed_trien_lam.sql (36 hiện vật, 4 triển lãm, 4 loại vé, 6 tài khoản)
   anh-hien-vat/     57 ảnh & video.json (24 video YouTube)
+  anh-bia-khu/      5 ảnh bìa khu trưng bày & nguon.json (nguồn, giấy phép)
   nap_anh_video.py  Script nạp ảnh và video vào backend qua API
-docs/               Tài liệu đặc tả, kiến trúc 4+1, ERD, API, UML, V-Model, RTM & backlog
+docs/               Tài liệu đặc tả, kiến trúc 4+1, ERD, API, UML, V-Model, RTM, backlog, báo cáo & slide
+deploy/             Caddyfile.tunnel: phục vụ Flutter Web và chuyển tiếp /api/* khi triển khai
 docker-compose.yml  3 containers: db (PostgreSQL 17) + backend (:8080) + mailpit (:8025)
+docker-compose.cloudflare.yml  Thêm web (Caddy) + cloudflared để chạy HTTPS
 ```
 
 ---
@@ -115,10 +118,23 @@ Email do backend gửi (đặt lại mật khẩu, email vé kèm QR) được c
 ```bash
 cd frontend
 flutter pub get
-flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080
+flutter run -d chrome --web-port 5180 --dart-define=API_BASE_URL=http://localhost:8080
 ```
 
+Giữ cổng `5180` vì `VNPAY_RETURN_URL` và `FRONTEND_URL` mặc định trong `.env.example` trỏ về cổng này.
+
 Nếu Flutter báo thiếu tệp nền tảng web, chạy `flutter create --platforms web .` một lần trong `frontend/`.
+
+### 4. Triển khai công khai qua HTTPS (tùy chọn)
+
+Tạo một Cloudflare Tunnel trỏ tên miền về `http://web:80`, rồi điền vào `.env`: `CLOUDFLARE_TUNNEL_TOKEN`, `FRONTEND_URL`, `CORS_ALLOWED_ORIGIN`, `VNPAY_RETURN_URL` theo tên miền của bạn và các biến `SMTP_*`. Sau đó chạy:
+
+```bash
+cd frontend && flutter build web --release --pwa-strategy=none --dart-define=API_BASE_URL=https://<ten-mien> && cd ..
+docker compose -f docker-compose.yml -f docker-compose.cloudflare.yml up --build -d
+```
+
+Trước khi mở cho người ngoài, phải đổi mật khẩu hoặc xóa 6 tài khoản thử (xem [database/README.md](database/README.md)).
 
 ---
 
@@ -163,10 +179,12 @@ Chi tiết chiến lược V-Model và 33 ca kiểm thử hệ thống xem tại
 | [Đặc tả REST API chính thức](docs/thiet-ke/api.md) | Toàn bộ endpoint E01–E06, payload JSON và mã lỗi |
 | [Danh mục tài liệu & Sơ đồ UML](docs/README.md) | Tổng hợp sơ đồ tổng quan (Hình 1), 12 sơ đồ UML (Hình 2–13), ERD (Hình 14), V-Model (Hình 15) |
 | [Kế hoạch kiểm thử V-Model](docs/kiem-thu/ke-hoach-kiem-thu-v-model.md) | Ánh xạ V-Model, phân biệt Verification/Validation, thiết kế ca kiểm thử EP/BVA/State |
-| [Ma trận truy vết & Test Case (RTM)](docs/kiem-thu/ma-tran-truy-vet-va-test-case.md) | Phủ 100% 22 US / 46 FR / 13 NFR và 24 kịch bản kiểm thử trọng yếu |
+| [Ma trận truy vết & Test Case (RTM)](docs/kiem-thu/ma-tran-truy-vet-va-test-case.md) | Phủ 100% 22 US / 46 FR / 13 NFR và 33 ca kiểm thử trọng yếu |
 | [Nguồn dữ liệu hiện vật](docs/du-lieu/nguon-hien-vat.md) | Nguồn khảo cổ, hình ảnh, giấy phép của 36 hiện vật trong 5 khu |
 | [Backlog theo sprint](docs/quan-ly/backlog.md) | Tiến độ hoàn thiện 3 sprint và phân công thành viên |
-| [Quy ước làm việc của nhóm](CONTRIBUTING.md) | Quy trình Git, quy chuẩn mã nguồn C++/Flutter và kiểm duyệt PR |
+| [Quản lý rủi ro](docs/quan-ly/quan-ly-rui-ro.md) | 10 rủi ro chính, xác suất, hậu quả và biện pháp |
+| [Báo cáo cuối kỳ](docs/bao-cao/bao-cao-cuoi-ky.pdf) · [Slide](docs/bao-cao/slide-cuoi-ky.pdf) | Bản PDF nộp cuối kỳ, đã lược mã số sinh viên |
+| [Quy ước làm việc của nhóm](CONTRIBUTING.md) | Quy trình Git, quy chuẩn mã nguồn C++/Flutter và Pull Request |
 
 ---
 
@@ -175,8 +193,8 @@ Chi tiết chiến lược V-Model và 33 ca kiểm thử hệ thống xem tại
 Nhóm 8 – `Culi1150C1`, môn Công nghệ phần mềm, Khoa Điện tử và Trí tuệ nhân tạo,
 Trường Đại học Bách khoa – Đại học Đà Nẵng.
 
-- **Lê Minh Chiến** — Bán vé, soát vé (`E05`) & hạ tầng kiểm thử/tích hợp
-- **Nguyễn Đức Hải** — Hiện vật, biên tập, duyệt nội dung & báo cáo (`E02`, `E03`, `E06`)
-- **Đinh Tiến Trung** — Tài khoản, phân quyền, cổng công khai & triển lãm (`E01`, `E03`, `E04`)
+- **Lê Minh Chiến** — Bán vé, soát vé (`E05`) & kiểm thử phân hệ; tích hợp, triển khai, điều phối kiểm thử tích hợp
+- **Nguyễn Đức Hải** — Hiện vật, biên tập, duyệt nội dung, báo cáo (`E02`, `E03`, `E06`) & kiểm thử phân hệ
+- **Đinh Tiến Trung** — Tài khoản, phân quyền, cổng công khai, triển lãm (`E01`, `E03`, `E04`) & kiểm thử phân hệ
 
 Giảng viên hướng dẫn: **TS. Đào Duy Tuấn**

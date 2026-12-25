@@ -15,6 +15,7 @@
   - `anh-hien-vat/`: 57 ảnh và danh sách 24 video YouTube của bộ hiện vật trên. Ảnh không nằm trong
     file SQL: sau khi backend chạy, nạp bằng `python3 database/nap_anh_video.py http://localhost:8080`
     (cần mật khẩu tài khoản thử; chạy lại nhiều lần vẫn an toàn).
+  - `anh-bia-khu/`: 5 ảnh bìa khu trưng bày kèm `nguon.json` (nguồn, giấy phép), cùng script trên nạp.
 
 Các file trong `init/` chỉ chạy khi volume dữ liệu còn trống. Muốn chạy lại thì dừng các
 container và xóa volume `db_data` (lệnh `docker compose down` kèm tùy chọn `-v`); thao tác này
@@ -27,4 +28,4 @@ sưu tập), `bientap@gmail.com` (Biên tập viên), `nhanvien@gmail.com` (Nhâ
 `thanhvien@gmail.com` (Thành viên). Cùng mật khẩu: `123456789` (cố ý đơn giản cho dễ thao tác, không đạt NFR02 nên chỉ tạo được bằng seed, không đặt được qua giao diện).
 
 Phải xóa các tài khoản này trong `03_seed.sql` trước khi triển khai thật: địa chỉ `@gmail.com` có thể là
-hộp thư thật của người khác, hiện chỉ an toàn vì mọi thư đều vào Mailpit.
+hộp thư thật của người khác, chỉ an toàn khi mọi thư đều vào Mailpit; mật khẩu lại công khai ngay trong file này.

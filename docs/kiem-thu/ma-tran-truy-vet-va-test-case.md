@@ -108,7 +108,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 
 ---
 
-## 4. Đặc tả chi tiết 24 Ca Kiểm thử Hệ thống & Chấp nhận Trọng yếu
+## 4. Đặc tả chi tiết 33 Ca Kiểm thử Hệ thống & Chấp nhận Trọng yếu
 
 ### 4.1. Epic E01 — Quản lý người dùng
 

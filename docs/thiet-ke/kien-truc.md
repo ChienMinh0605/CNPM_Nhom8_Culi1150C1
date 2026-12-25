@@ -17,7 +17,7 @@ Trình duyệt (Flutter Web)  ──HTTP/JSON (REST)──▶  Backend (C++20 + 
   · Màn hình soát vé QR (E05)                       · ExpiredOrderJob (mỗi 60s)
                                                            │
                                                            ├──▶ VNPay Sandbox (PaymentGateway / VnpayGateway)
-                                                           ├──▶ SMTP: Mailpit :8025 (dev) / Brevo (prod) (Mailer)
+                                                           ├──▶ SMTP: Mailpit :8025 (dev) / Gmail (prod) (Mailer)
                                                            └──▶ Kho ảnh: volume media_data /data/media (MediaStorage)
 ```
 
@@ -157,7 +157,7 @@ Góc nhìn Kịch bản (+1) liên kết 4 góc nhìn trên với các luồng s
 
 ### 6.2. Môi trường gửi thư (`Mailpit` phát triển vs SMTP thật)
 - `EmailSender` ([EmailSender.h](../../backend/src/integrations/EmailSender.h)) được hiện thực bởi `Mailer` (`SmtpEmailSender`, [Mailer.h](../../backend/src/integrations/Mailer.h)) dùng `libcurl` SMTP (bắt buộc `CURLUSESSL_ALL` khi có `SMTP_USER`).
-- Trong `docker-compose.yml`, mặc định `SMTP_URL=smtp://mailpit:1025` để mọi email từ tài khoản thử (`@gmail.com` trong `03_seed.sql`) đi vào hộp thư giả `mailpit:8025`, tránh phát tán email ra hộp thư thật bên ngoài khi thử nghiệm; khi lên môi trường thật chỉ cần cấu hình `SMTP_URL`, `SMTP_USER`, `SMTP_PASSWORD` (ví dụ Brevo SMTP Relay cổng `587`) trong `.env`.
+- Trong `docker-compose.yml`, mặc định `SMTP_URL=smtp://mailpit:1025` để mọi email từ tài khoản thử (`@gmail.com` trong `03_seed.sql`) đi vào hộp thư giả `mailpit:8025`, tránh phát tán email ra hộp thư thật bên ngoài khi thử nghiệm; khi lên môi trường thật chỉ cần cấu hình `SMTP_URL`, `SMTP_USER`, `SMTP_PASSWORD` (nhóm dùng Gmail SMTP cổng `587`) trong `.env`.
 
 ### 6.3. Tiến hóa thiết kế từ bài tập mô hình hóa cá nhân đến triển khai cuối (`CD01`, `CD02`, `02_schema.sql`)
 Trong giai đoạn khởi đầu tìm hiểu UML (bài tập cá nhân *Aggregation và Composition trong UML*), mô hình thử nghiệm ban đầu từng đề xuất `Artifact ◇ DigitalAsset` (tài nguyên số sống độc lập trong kho và gắn nhiều-nhiều qua bảng trung gian `artifact_asset`) cùng `Artifact ◆ ArtifactMetadata` (tách riêng bảng siêu dữ liệu 1–1). Khi đi vào thiết kế chi tiết hệ thống (`CD01`, `CD02` và `02_schema.sql`), nhóm đã tinh chỉnh thiết kế qua 3 bước có chủ đích:
