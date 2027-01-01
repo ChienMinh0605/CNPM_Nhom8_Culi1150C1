@@ -23,7 +23,7 @@
   - `thuyet-minh/`: 60 file MP3 `{mã hiện vật}.mp3`, tạo trên máy bằng `tao_thuyet_minh.py` (model mã nguồn mở
     VieNeu-TTS v3 Turbo, Apache 2.0, không cần khóa API), nạp bằng
     `python3 database/nap_thuyet_minh.py http://localhost:8080` sau khi nạp ảnh.
-  - `anh-hien-vat/`: 84 ảnh và danh sách 24 video YouTube của 60 hiện vật trên. Ảnh không nằm trong
+  - `anh-hien-vat/`: 93 ảnh và danh sách 24 video YouTube của 60 hiện vật trên. Ảnh không nằm trong
     file SQL: sau khi backend chạy, nạp bằng `python3 database/nap_anh_video.py http://localhost:8080`
     (cần mật khẩu tài khoản thử; chạy lại nhiều lần vẫn an toàn).
   - `anh-bia-khu/`: 5 ảnh bìa khu trưng bày kèm `nguon.json` (nguồn, giấy phép), cùng script trên nạp.
