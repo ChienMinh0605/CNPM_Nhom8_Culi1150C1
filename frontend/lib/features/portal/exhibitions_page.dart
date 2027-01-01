@@ -2,20 +2,23 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
-import '../../core/heritage_ornaments.dart';
+import '../../core/portal_theme.dart';
 import 'exhibition_public_view.dart';
 import 'portal_shell.dart';
 
-/// Thẻ triển lãm, bấm sang trang triển lãm.
+/// Ảnh đại diện của triển lãm: ảnh bìa riêng, không có thì ảnh hiện vật đầu tiên.
+String? exhibitionCover(Map<String, dynamic> exhibition) =>
+    exhibition['hasCover'] == true
+    ? '/exhibitions/${exhibition['id']}/cover'
+    : switch (exhibition['artifactCoverMediaId']) {
+        final int id => '/media/$id/file',
+        _ => null,
+      };
+
+/// Triển lãm, bấm sang trang triển lãm.
 Widget exhibitionCard(BuildContext context, Map<String, dynamic> exhibition) =>
     PortalCard(
-      imagePath: exhibition['hasCover'] == true
-          ? '/exhibitions/${exhibition['id']}/cover'
-          : switch (exhibition['artifactCoverMediaId']) {
-              final int id => '/media/$id/file',
-              _ => null,
-            },
-      fallbackVisual: const ZoneFallbackArtwork(code: 'RB'),
+      imagePath: exhibitionCover(exhibition),
       title: exhibition['title'] as String? ?? '',
       lines: [
         exhibitionDates(exhibition),
@@ -43,7 +46,6 @@ class _ExhibitionsPageState extends State<ExhibitionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return PortalShell(
       body: Loaded(
         future: _exhibitions,
@@ -61,16 +63,16 @@ class _ExhibitionsPageState extends State<ExhibitionsPage> {
                 switch (all.where((e) => e['phase'] == phase).toList()) {
                   [] => Text(
                     'Không có triển lãm nào.',
-                    style: TextStyle(color: muted),
+                    style: TextStyle(color: eggshellMuted),
                   ),
                   final group => CardGrid(
-                    minWidth: 300,
+                    minWidth: 360,
                     children: [
                       for (final e in group) exhibitionCard(context, e),
                     ],
                   ),
                 },
-                const SizedBox(height: 24),
+                const SizedBox(height: 88),
               ],
             ],
           );

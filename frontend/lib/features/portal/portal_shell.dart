@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../core/heritage_ornaments.dart';
 import '../../core/html_shield.dart';
+import '../../core/portal_theme.dart';
 import '../../core/session.dart';
-import '../../core/theme.dart';
 import '../auth/auth_card.dart';
 import 'assistant_panel.dart';
 import 'public_image.dart';
@@ -23,16 +23,68 @@ const _menu = [
   ('Tìm kiếm', '/tim-kiem', Icons.search),
 ];
 
-/// Khung chung của cổng công khai: thanh tiện ích, điều hướng di sản,
-/// tùy chọn [fullWidthTop] cho banner toàn chiều ngang, nội dung căn giữa
-/// tối đa 1200px (NFR09) và chân trang bảo tàng.
+/// Lề hai bên của cổng công khai.
+double portalGutter(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < 700 ? 20 : 48;
+
+/// Nội dung căn giữa, rộng tối đa 1360px (NFR09), chừa lề hai bên.
+class PortalWidth extends StatelessWidget {
+  const PortalWidth({
+    super.key,
+    required this.child,
+    this.top = 0,
+    this.bottom = 0,
+  });
+
+  final Widget child;
+  final double top;
+  final double bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    final gutter = portalGutter(context);
+    return Align(
+      alignment: Alignment.topCenter,
+      heightFactor: 1,
+      child: Container(
+        width: double.infinity,
+        constraints: BoxConstraints(maxWidth: 1360 + gutter * 2),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(gutter, top, gutter, bottom),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Dải nền giấy trên trang nền then, cho phần cần đọc lâu.
+class PaperSheet extends StatelessWidget {
+  const PaperSheet({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Theme(
+    data: paperTheme,
+    child: Material(color: eggshell, child: child),
+  );
+}
+
+/// Khung chung của cổng công khai: thanh điều hướng, nội dung, chân trang và lớp
+/// trợ lý. [paper] là trang nền giấy (vé, tham quan); [bleed] là trang tự lo lề để
+/// có phần trải hết chiều ngang.
 class PortalShell extends StatelessWidget {
-  const PortalShell({super.key, required this.body, this.fullWidthTop});
+  const PortalShell({
+    super.key,
+    required this.body,
+    this.paper = false,
+    this.bleed = false,
+  });
 
   final Widget body;
-
-  /// Khối toàn chiều ngang phía trên vùng nội dung 1200px (ví dụ Hero trang chủ).
-  final Widget? fullWidthTop;
+  final bool paper;
+  final bool bleed;
 
   String _currentPath(BuildContext context) {
     try {
@@ -42,116 +94,92 @@ class PortalShell extends StatelessWidget {
     }
   }
 
-  bool _isActive(String current, String target) {
-    if (target == '/') return current == '/';
-    return current == target || current.startsWith('$target/');
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final wide = width >= 1200;
+  Widget build(BuildContext context) => Theme(
+    data: lacquerTheme,
+    child: Builder(builder: _scaffold),
+  );
+
+  Widget _scaffold(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= 1200;
     final current = _currentPath(context);
-    final navBar = AppBar(
-      backgroundColor: dcsvCardWhite,
-      foregroundColor: dcsvInk,
-      titleSpacing: wide ? 24 : 0,
-      title: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: () => context.go('/'),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const DongSonEmblem(size: 36),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      museumName,
-                      overflow: TextOverflow.ellipsis,
-                      style: serifHeading(
-                        Theme.of(context).textTheme.titleMedium,
-                        color: dcsvCrimson,
-                        fontSize: wide ? 18 : 16,
-                      ),
-                    ),
-                    if (wide)
-                      const Text(
-                        'Di sản Lịch sử & Văn hóa Dân tộc',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: dcsvInkMuted,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                  ],
+    final content = bleed
+        ? body
+        : PortalWidth(
+            top: size.width < 700 ? 28 : 56,
+            bottom: size.width < 700 ? 56 : 96,
+            child: body,
+          );
+    return Scaffold(
+      appBar: AppBar(
+        toolbarHeight: wide ? 80 : 64,
+        backgroundColor: lacquer,
+        foregroundColor: eggshell,
+        scrolledUnderElevation: 0,
+        automaticallyImplyLeading: !wide,
+        titleSpacing: wide ? portalGutter(context) : 0,
+        title: InkWell(
+          onTap: () => context.go('/'),
+          // Màn hẹp thì thu nhỏ cả cụm, không cắt cụt tên bảo tàng.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              children: [
+                const DongSonEmblem(size: 34),
+                const SizedBox(width: 12),
+                Text(
+                  museumName,
+                  style: galleryHeading(
+                    null,
+                    color: eggshell,
+                    fontSize: wide ? 21 : 18,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-      actions: wide
-          ? [
-              // Thanh ngang hẹp: logo đã về trang chủ, tìm kiếm thu thành biểu tượng.
-              for (final (label, path, icon) in _menu)
-                if (path == '/tim-kiem')
-                  IconButton(
-                    tooltip: label,
-                    color: _isActive(current, path) ? dcsvCrimson : dcsvInk,
-                    icon: Icon(icon),
-                    onPressed: () => context.go(path),
-                  )
-                else if (path != '/')
-                  _NavLink(
-                    label: label,
-                    active: _isActive(current, path),
-                    onTap: () => context.go(path),
+        actions: wide
+            ? [
+                // Thanh ngang hẹp: logo đã về trang chủ, tìm kiếm thu thành biểu
+                // tượng.
+                for (final (label, path, icon) in _menu)
+                  if (path == '/tim-kiem')
+                    IconButton(
+                      tooltip: label,
+                      color: current == path ? goldLeaf : eggshell,
+                      icon: Icon(icon),
+                      onPressed: () => context.go(path),
+                    )
+                  else if (path != '/')
+                    _NavLink(
+                      label: label,
+                      active: current == path || current.startsWith('$path/'),
+                      onTap: () => context.go(path),
+                    ),
+                const SizedBox(width: 8),
+                const _AccountActions(),
+                const SizedBox(width: 12),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: cinnabar,
+                    foregroundColor: Colors.white,
                   ),
-              const SizedBox(width: 10),
-              FilledButton(
-                onPressed: () => context.go('/mua-ve'),
-                child: const Text('Mua vé'),
-              ),
-              const SizedBox(width: 8),
-              ListenableBuilder(
-                listenable: defaultSession,
-                builder: (context, _) => const _AccountActions(),
-              ),
-              const SizedBox(width: 16),
-            ]
-          : [
-              IconButton(
-                tooltip: 'Mua vé',
-                color: dcsvCrimson,
-                icon: const Icon(Icons.confirmation_number_outlined),
-                onPressed: () => context.go('/mua-ve'),
-              ),
-            ],
-      bottom: const PreferredSize(
-        preferredSize: Size.fromHeight(2),
-        child: ColoredBox(
-          color: dcsvCrimson,
-          child: SizedBox(height: 2, width: double.infinity),
-        ),
-      ),
-    );
-
-    return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(kToolbarHeight + 2 + (wide ? 32 : 0)),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (wide) const _UtilityBar(),
-            SizedBox(height: kToolbarHeight + 2, child: navBar),
-          ],
-        ),
+                  onPressed: () => context.go('/mua-ve'),
+                  child: const Text('Mua vé'),
+                ),
+                SizedBox(width: portalGutter(context)),
+              ]
+            : [
+                IconButton(
+                  tooltip: 'Mua vé',
+                  color: goldLeaf,
+                  icon: const Icon(Icons.confirmation_number_outlined),
+                  onPressed: () => context.go('/mua-ve'),
+                ),
+                const SizedBox(width: 8),
+              ],
       ),
       drawer: wide ? null : const HtmlShield(child: _MenuDrawer()),
       body: Stack(
@@ -161,60 +189,16 @@ class PortalShell extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ?fullWidthTop,
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1200),
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        width < 600 ? 16 : 24,
-                        fullWidthTop == null ? (width < 600 ? 20 : 28) : 28,
-                        width < 600 ? 16 : 24,
-                        40,
-                      ),
-                      child: body,
-                    ),
-                  ),
+                // Trang ngắn vẫn đẩy chân trang xuống đáy màn hình.
+                ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: size.height * 0.7),
+                  child: paper ? PaperSheet(child: content) : content,
                 ),
                 const _PortalFooter(),
               ],
             ),
           ),
           Positioned.fill(child: AssistantDock(path: current)),
-        ],
-      ),
-    );
-  }
-}
-
-class _UtilityBar extends StatelessWidget {
-  const _UtilityBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 32,
-      color: dcsvCrimsonDeep,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Row(
-        children: [
-          const Icon(Icons.schedule, size: 14, color: dcsvGoldLight),
-          const SizedBox(width: 6),
-          const Text(
-            'Mở cửa: 08:00 – 17:00 hằng ngày · Không gian lưu giữ lịch sử dân tộc Việt Nam',
-            style: TextStyle(fontSize: 11.5, color: Color(0xFFF3E7D4)),
-          ),
-          const Spacer(),
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: dcsvGoldLight,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              minimumSize: const Size(0, 28),
-              textStyle: const TextStyle(fontSize: 11.5),
-            ),
-            onPressed: () => context.go('/tham-quan'),
-            child: const Text('Giờ mở cửa & Giá vé'),
-          ),
         ],
       ),
     );
@@ -235,14 +219,13 @@ class _NavLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(6),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: active ? dcsvGold : Colors.transparent,
+              color: active ? cinnabar : Colors.transparent,
               width: 2,
             ),
           ),
@@ -250,9 +233,9 @@ class _NavLink extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 14,
-            fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-            color: active ? dcsvCrimson : dcsvInk,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: active ? eggshell : eggshellMuted,
           ),
         ),
       ),
@@ -265,87 +248,58 @@ class _PortalFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final narrow = MediaQuery.sizeOf(context).width < 700;
-    return Container(
-      decoration: const BoxDecoration(
-        color: dcsvTimber,
-        border: Border(top: BorderSide(color: dcsvGold, width: 3)),
+    Widget link(String label, String path) => InkWell(
+      onTap: () => context.go(path),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Text(label, style: const TextStyle(color: eggshell)),
       ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: narrow ? 16 : 24,
-              vertical: 28,
+    );
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: lacquer,
+        border: Border(top: BorderSide(color: lacquerLine)),
+      ),
+      child: PortalWidth(
+        top: 48,
+        bottom: 96,
+        child: Wrap(
+          spacing: 72,
+          runSpacing: 32,
+          alignment: WrapAlignment.spaceBetween,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    museumName,
+                    style: galleryHeading(null, color: eggshell, fontSize: 24),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Mở cửa hằng ngày, 08:00 – 17:00. Xem trực tuyến lúc nào cũng '
+                    'được.',
+                    style: TextStyle(color: eggshellMuted, height: 1.6),
+                  ),
+                ],
+              ),
             ),
-            child: Wrap(
-              spacing: 32,
-              runSpacing: 20,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            Wrap(
+              spacing: 48,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const DongSonEmblem(
-                      size: 40,
-                      backgroundColor: dcsvCrimsonDeep,
-                    ),
-                    const SizedBox(width: 12),
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            museumName,
-                            style: serifHeading(
-                              const TextStyle(fontSize: 16),
-                              color: const Color(0xFFF6EFE2),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          const Text(
-                            'Lưu giữ và lan tỏa di sản lịch sử dân tộc Việt Nam',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFFCBBBA7),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 8,
-                  children: [
-                    _footerLink(context, 'Khám phá hiện vật', '/tim-kiem'),
-                    _footerLink(context, 'Chuyên đề triển lãm', '/trien-lam'),
-                    _footerLink(context, 'Đặt vé trực tuyến', '/mua-ve'),
-                    _footerLink(context, 'Hướng dẫn tham quan', '/tham-quan'),
-                  ],
-                ),
+                link('Khám phá hiện vật', '/tim-kiem'),
+                link('Triển lãm', '/trien-lam'),
+                link('Giá vé và giờ vào cửa', '/tham-quan'),
+                link('Mua vé', '/mua-ve'),
               ],
             ),
-          ),
+          ],
         ),
       ),
     );
   }
-
-  Widget _footerLink(BuildContext context, String label, String path) =>
-      InkWell(
-        onTap: () => context.go(path),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Text(
-            label,
-            style: const TextStyle(fontSize: 12.5, color: dcsvGoldLight),
-          ),
-        ),
-      );
 }
 
 /// Khách thấy Đăng nhập, Đăng ký; người đã đăng nhập thấy lời chào, đường
@@ -360,23 +314,15 @@ class _AccountActions extends StatelessWidget {
       builder: (context, _) {
         final account = defaultSession.account;
         if (account == null) {
-          return Row(
-            children: [
-              TextButton(
-                onPressed: () => context.go('/dang-nhap'),
-                child: const Text('Đăng nhập'),
-              ),
-              const SizedBox(width: 4),
-              OutlinedButton(
-                onPressed: () => context.go('/dang-ky'),
-                child: const Text('Đăng ký'),
-              ),
-            ],
+          // Trang đăng nhập có sẵn lối sang đăng ký.
+          return TextButton(
+            onPressed: () => context.go('/dang-nhap'),
+            child: const Text('Đăng nhập'),
           );
         }
         return PopupMenuButton<String>(
           tooltip: 'Tài khoản',
-          icon: const Icon(Icons.account_circle_outlined, color: dcsvCrimson),
+          icon: const Icon(Icons.account_circle_outlined, color: eggshell),
           onSelected: (value) async {
             if (value == 'logout') {
               await logout();
@@ -418,7 +364,8 @@ class _MenuDrawer extends StatelessWidget {
     }
 
     return Drawer(
-      backgroundColor: dcsvCardWhite,
+      backgroundColor: lacquerRaised,
+      shape: const RoundedRectangleBorder(),
       child: ListenableBuilder(
         listenable: defaultSession,
         builder: (context, _) {
@@ -426,53 +373,29 @@ class _MenuDrawer extends StatelessWidget {
           return ListView(
             padding: EdgeInsets.zero,
             children: [
-              DrawerHeader(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [dcsvCrimson, dcsvCrimsonDeep],
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    const DongSonEmblem(
-                      size: 40,
-                      backgroundColor: dcsvCrimsonDeep,
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      museumName,
-                      style: serifHeading(
-                        const TextStyle(fontSize: 17),
-                        color: Colors.white,
-                      ),
-                    ),
-                    const Text(
-                      'Di sản Lịch sử & Văn hóa Dân tộc',
-                      style: TextStyle(fontSize: 11.5, color: dcsvGoldLight),
-                    ),
-                  ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
+                child: Text(
+                  museumName,
+                  style: galleryHeading(null, color: eggshell, fontSize: 24),
                 ),
               ),
               for (final (label, path, icon) in _menu)
                 ListTile(
-                  leading: Icon(icon, color: dcsvCrimson),
+                  leading: Icon(icon, color: goldLeaf),
                   title: Text(label),
                   onTap: () => open(path),
                 ),
               ListTile(
                 leading: const Icon(
                   Icons.confirmation_number_outlined,
-                  color: dcsvGold,
+                  color: goldLeaf,
                 ),
                 title: const Text(
                   'Mua vé',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: dcsvCrimson,
+                    color: goldLeaf,
                   ),
                 ),
                 onTap: () => open('/mua-ve'),
@@ -480,14 +403,14 @@ class _MenuDrawer extends StatelessWidget {
               const Divider(),
               if (account == null) ...[
                 ListTile(
-                  leading: const Icon(Icons.login, color: dcsvInkMuted),
+                  leading: const Icon(Icons.login, color: eggshellMuted),
                   title: const Text('Đăng nhập'),
                   onTap: () => open('/dang-nhap'),
                 ),
                 ListTile(
                   leading: const Icon(
                     Icons.person_add_outlined,
-                    color: dcsvInkMuted,
+                    color: eggshellMuted,
                   ),
                   title: const Text('Đăng ký'),
                   onTap: () => open('/dang-ky'),
@@ -496,7 +419,7 @@ class _MenuDrawer extends StatelessWidget {
                 ListTile(title: Text('Xin chào, ${account['fullName']}')),
                 if (defaultSession.role == 'MEMBER')
                   ListTile(
-                    leading: const Icon(Icons.qr_code_2, color: dcsvCrimson),
+                    leading: const Icon(Icons.qr_code_2, color: goldLeaf),
                     title: const Text('Vé của tôi'),
                     onTap: () => open('/ve-cua-toi'),
                   ),
@@ -504,13 +427,13 @@ class _MenuDrawer extends StatelessWidget {
                   ListTile(
                     leading: const Icon(
                       Icons.dashboard_outlined,
-                      color: dcsvCrimson,
+                      color: goldLeaf,
                     ),
                     title: Text(_workLabel()),
                     onTap: () => open(homeFor(defaultSession.role)),
                   ),
                 ListTile(
-                  leading: const Icon(Icons.logout, color: dcsvInkMuted),
+                  leading: const Icon(Icons.logout, color: eggshellMuted),
                   title: const Text('Đăng xuất'),
                   onTap: () async {
                     Navigator.pop(context);
@@ -588,7 +511,7 @@ class NotFoundMessage extends StatelessWidget {
       padding: const EdgeInsets.all(48),
       child: Column(
         children: [
-          const DongSonEmblem(size: 48, backgroundColor: dcsvCrimsonDeep),
+          const DongSonEmblem(size: 48),
           const SizedBox(height: 16),
           Text(
             text,
@@ -606,63 +529,74 @@ class NotFoundMessage extends StatelessWidget {
   }
 }
 
-/// Tiêu đề một mục mang phong cách di sản: chữ Serif kèm điểm nhấn vàng đồng.
+/// Tiêu đề một mục, kèm lời dẫn và nút ở bên phải. Lấy theme ngay tại chỗ đặt vì
+/// [context] của trang nằm ngoài theme do [PortalShell] đặt.
 Widget sectionTitle(
   BuildContext context,
   String title, {
   String? subtitle,
   Widget? action,
-}) => Padding(
-  padding: const EdgeInsets.only(top: 8, bottom: 16),
-  child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Transform.rotate(
-            angle: pi / 4,
-            child: Container(width: 7, height: 7, color: dcsvGold),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              title,
-              style: serifHeading(
-                Theme.of(context).textTheme.headlineSmall,
-                color: dcsvInk,
-                fontSize: 22,
+}) {
+  return Builder(
+    builder: (context) {
+      final theme = Theme.of(context);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 32),
+        child: Wrap(
+          spacing: 24,
+          runSpacing: 12,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: galleryHeading(
+                        theme.textTheme.headlineMedium,
+                        color: theme.colorScheme.onSurface,
+                        fontSize: MediaQuery.sizeOf(context).width < 700
+                            ? 32
+                            : 46,
+                      ),
+                    ),
+                  ),
+                  if (subtitle != null && subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-          ),
-          ?action,
-        ],
-      ),
-      if (subtitle != null && subtitle.isNotEmpty) ...[
-        const SizedBox(height: 4),
-        Padding(
-          padding: const EdgeInsets.only(left: 17),
-          child: Text(
-            subtitle,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: dcsvInkMuted),
-          ),
+            ?action,
+          ],
         ),
-      ],
-    ],
-  ),
-);
+      );
+    },
+  );
+}
 
 /// Lưới thẻ tự chia cột theo bề rộng (mỗi thẻ rộng ít nhất [minWidth]).
 class CardGrid extends StatelessWidget {
-  const CardGrid({super.key, required this.children, this.minWidth = 240});
+  const CardGrid({super.key, required this.children, this.minWidth = 270});
 
   final List<Widget> children;
   final double minWidth;
 
   @override
   Widget build(BuildContext context) {
-    const gap = 16.0;
+    const gap = 32.0;
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = max(
@@ -672,7 +606,7 @@ class CardGrid extends StatelessWidget {
         final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
         return Wrap(
           spacing: gap,
-          runSpacing: gap,
+          runSpacing: 48,
           children: [
             for (final child in children) SizedBox(width: width, child: child),
           ],
@@ -682,120 +616,84 @@ class CardGrid extends StatelessWidget {
   }
 }
 
-/// Thẻ di sản: ảnh hoặc hình vẽ thay thế [fallbackVisual], phù hiệu [badge],
-/// tiêu đề chữ Serif và các dòng thông tin phụ.
+/// Một ảnh treo tường: ảnh, tên và vài dòng thông tin, không khung thẻ. [artifact] là
+/// ảnh hiện vật: khung đứng cùng khổ, cùng tông; trang hiện vật mới hiện trọn ảnh.
 class PortalCard extends StatelessWidget {
   const PortalCard({
     super.key,
     required this.imagePath,
     required this.title,
     this.lines = const [],
-    this.eyebrow,
-    this.eyebrowColor,
-    this.badge,
-    this.fallbackVisual,
+    this.artifact = false,
     this.onTap,
   });
 
   final String? imagePath;
   final String title;
   final List<String> lines;
-  final String? eyebrow;
-  final Color? eyebrowColor;
-  final Widget? badge;
-  final Widget? fallbackVisual;
+  final bool artifact;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(
-              aspectRatio: 3 / 2,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (imagePath != null)
-                    publicImage(imagePath!)
-                  else
-                    fallbackVisual ?? const ImagePlaceholder(),
-                  if (badge != null)
-                    Positioned(top: 10, left: 10, child: badge!),
-                ],
-              ),
+    return InkWell(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AspectRatio(
+            aspectRatio: artifact ? 4 / 5 : 3 / 2,
+            child: imagePath != null
+                ? publicImage(
+                    imagePath!,
+                    toned: artifact,
+                    // Tượng, bia thường có phần đầu sát mép trên nên cắt bớt ở dưới.
+                    alignment: artifact
+                        ? const Alignment(0, -0.4)
+                        : Alignment.center,
+                  )
+                : const ImagePlaceholder(),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: galleryHeading(
+              theme.textTheme.titleMedium,
+              color: theme.colorScheme.onSurface,
+              fontSize: 20,
             ),
+          ),
+          for (final line in lines.where((l) => l.isNotEmpty))
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (eyebrow != null && eyebrow!.isNotEmpty) ...[
-                    Text(
-                      eyebrow!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: eyebrowColor ?? dcsvGold,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                  ],
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: serifHeading(
-                      theme.textTheme.titleSmall,
-                      fontSize: 15.5,
-                      height: 1.3,
-                    ),
-                  ),
-                  if (lines.any((l) => l.isNotEmpty)) const SizedBox(height: 5),
-                  for (final line in lines.where((l) => l.isNotEmpty))
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        line,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: dcsvInkMuted,
-                          height: 1.35,
-                        ),
-                      ),
-                    ),
-                ],
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                line,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
 }
 
-/// Thẻ hiện vật, bấm sang trang chi tiết.
+/// Hiện vật treo tường, bấm sang trang chi tiết.
 Widget artifactCard(BuildContext context, Map<String, dynamic> artifact) {
-  final zoneName = '${artifact['zoneName'] ?? ''}';
-  final dating = '${artifact['dating'] ?? ''}';
   final code = '${artifact['code'] ?? ''}';
-  final zoneCode = code.split('-').length >= 2 ? code.split('-')[1] : null;
-  final meta = [zoneName, dating].where((v) => v.isNotEmpty).join(' · ');
   return PortalCard(
     imagePath: artifact['coverMediaId'] == null
         ? null
         : '/media/${artifact['coverMediaId']}/file',
-    eyebrow: code.isEmpty ? null : code,
-    eyebrowColor: eraColorFor(zoneCode),
+    artifact: true,
     title: artifact['name'] as String? ?? '',
-    lines: [if (meta.isNotEmpty) meta],
+    lines: ['${artifact['dating'] ?? ''}'],
     onTap: () => context.go('/hien-vat/$code'),
   );
 }
@@ -823,7 +721,6 @@ class Pager extends StatelessWidget {
         children: [
           IconButton(
             tooltip: 'Trang trước',
-            color: dcsvCrimson,
             icon: const Icon(Icons.chevron_left),
             onPressed: page > 1 ? () => onPage(page - 1) : null,
           ),
@@ -833,7 +730,6 @@ class Pager extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Trang sau',
-            color: dcsvCrimson,
             icon: const Icon(Icons.chevron_right),
             onPressed: page < pages ? () => onPage(page + 1) : null,
           ),

@@ -4,7 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
-import '../../core/heritage_ornaments.dart';
+import '../../core/portal_theme.dart';
 import '../../core/theme.dart';
 import 'portal_shell.dart';
 
@@ -37,6 +37,7 @@ class _PaymentResultPageState extends State<PaymentResultPage> {
   @override
   Widget build(BuildContext context) {
     return PortalShell(
+      paper: true,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 580),
@@ -181,19 +182,17 @@ class _Outcome extends StatelessWidget {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: serifHeading(
-            theme.textTheme.headlineSmall,
-            color: dcsvInk,
-          ),
+          style: galleryHeading(theme.textTheme.headlineSmall, color: dcsvInk),
         ),
         const SizedBox(height: 8),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: TextStyle(color: theme.colorScheme.onSurfaceVariant, height: 1.5),
+          style: TextStyle(
+            color: theme.colorScheme.onSurfaceVariant,
+            height: 1.5,
+          ),
         ),
-        const SizedBox(height: 16),
-        const HeritageDivider(),
         const SizedBox(height: 16),
         ...children,
         const SizedBox(height: 20),
@@ -243,7 +242,7 @@ class OrderDetails extends StatelessWidget {
         line(
           'Tổng cộng',
           formatVnd(order['totalAmount'] as int),
-          style: const TextStyle(fontWeight: FontWeight.w600, color: dcsvNavy),
+          style: const TextStyle(fontWeight: FontWeight.w600, color: cinnabar),
         ),
       ],
     );

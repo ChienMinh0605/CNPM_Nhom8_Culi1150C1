@@ -228,11 +228,11 @@ void main() {
     expect(find.text('Ánh sáng Đông Sơn'), findsOneWidget);
     expect(find.text('Khởi nguồn'), findsOneWidget);
     expect(find.text('Tiền sử – 179 TCN'), findsOneWidget);
-    expect(find.text('12 hiện vật'), findsOneWidget);
     expect(find.text('Bắc thuộc'), findsOneWidget);
     expect(find.text('Hiện vật 2'), findsOneWidget);
     expect(find.textContaining('kết nối backend'), findsNothing);
 
+    await tester.ensureVisible(find.text('Hiện vật 2'));
     await tester.tap(find.text('Hiện vật 2'));
     await tester.pumpAndSettle();
     expect(_location(router), '/hien-vat/DCSV-KN-0002');
@@ -443,8 +443,7 @@ void main() {
       ),
     );
     expect(find.text('Sắc màu gốm Việt'), findsOneWidget);
-    expect(find.text('Sắp diễn ra'), findsOneWidget);
-    expect(find.text('01/11/2026 – 31/12/2026'), findsOneWidget);
+    expect(find.text('Sắp diễn ra, 01/11/2026 – 31/12/2026'), findsOneWidget);
     expect(find.text('Lời ngỏ'), findsOneWidget);
     expect(
       _top(tester, 'Lời dẫn thứ nhất'),

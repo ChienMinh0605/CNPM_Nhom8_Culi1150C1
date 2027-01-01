@@ -123,6 +123,13 @@ Cấu trúc thư mục `frontend/lib/`:
 | `lib/features/admin/` | Trang quản trị (`/quan-tri`, `/quan-tri/hien-vat*`, `/quan-tri/noi-dung`, `/quan-tri/duyet*`, `/quan-tri/trien-lam*`, `/quan-tri/khu-trung-bay`, `/quan-tri/ve`, `/quan-tri/bao-cao`, `/quan-tri/tai-khoan`) |
 | `lib/features/checkin/` | Màn hình soát vé QR `/soat-ve` cho Nhân viên quầy vé (`mobile_scanner` + nhập tay) |
 
+### 3.3. Hai bộ giao diện: cổng công khai và quản trị
+
+- **Cổng công khai** dùng giao diện sơn mài trong `core/portal_theme.dart`: `lacquerTheme` (nền nâu cánh gián để hiện vật nổi bật) cho trang chủ, khu, hiện vật, dòng thời gian, triển lãm; `paperTheme` (nền vỏ trứng) cho bài đọc dài, hiện vật hôm nay ở trang chủ, mua vé, tham quan và khung trợ lý. Đỏ son chỉ dùng cho việc mua vé và hỏi trợ lý. Tiêu đề dùng phông Trirong (SIL OFL).
+- Ở lưới hiện vật và dòng thời gian, ảnh cắt cùng khổ và qua `lacquerTone` để cùng tông; trang hiện vật mới hiện trọn ảnh gốc.
+- `PortalShell` tự đặt theme, nên trang công khai muốn lấy màu theo theme thì dùng `context` nằm **trong** `PortalShell`, không dùng `context` của trang.
+- **Quản trị và soát vé** giữ `buildTheme()` trong `core/theme.dart`. `ArtifactPublicView` và `ExhibitionPublicView` dùng chung cho cả hai bên (bản xem trước), vì vậy chỉ lấy màu từ `Theme.of(context)`.
+
 ---
 
 ## 4. Physical View (Góc nhìn Vật lý & Triển khai)

@@ -192,7 +192,10 @@ class _Sidebar extends StatelessWidget {
                         ),
                         const Text(
                           'Quản trị di sản CMS',
-                          style: TextStyle(color: dcsvGoldLight, fontSize: 11.5),
+                          style: TextStyle(
+                            color: dcsvGoldLight,
+                            fontSize: 11.5,
+                          ),
                         ),
                       ],
                     ),
@@ -252,11 +255,7 @@ class _NavItem extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
-                Icon(
-                  icon,
-                  size: 20,
-                  color: selected ? dcsvGoldLight : color,
-                ),
+                Icon(icon, size: 20, color: selected ? dcsvGoldLight : color),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

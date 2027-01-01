@@ -301,7 +301,10 @@ class _MediaSectionState extends State<MediaSection> {
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text('Ảnh, video và thuyết minh', style: theme.textTheme.titleMedium),
+                Text(
+                  'Ảnh, video và thuyết minh',
+                  style: theme.textTheme.titleMedium,
+                ),
                 if (widget.canEdit) ...[
                   const SizedBox(width: 8),
                   OutlinedButton.icon(

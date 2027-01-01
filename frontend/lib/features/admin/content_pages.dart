@@ -294,8 +294,9 @@ class _ReviewPageState extends State<ReviewPage> {
                   Text(errorText(snapshot.error!)),
                   const SizedBox(height: 16),
                   OutlinedButton(
-                    onPressed: () =>
-                        setState(() { _content = _api.getJson(_path); }),
+                    onPressed: () => setState(() {
+                      _content = _api.getJson(_path);
+                    }),
                     child: const Text('Thử lại'),
                   ),
                 ],
@@ -411,8 +412,10 @@ class _ReviewPageState extends State<ReviewPage> {
                           : ArtifactPublicView(
                               artifact: content,
                               imageBuilder: authImageBuilder(_api),
-                              audioBuilder: (media) =>
-                                  AuthAudio(api: _api, mediaId: media['id'] as int),
+                              audioBuilder: (media) => AuthAudio(
+                                api: _api,
+                                mediaId: media['id'] as int,
+                              ),
                             ),
                     ),
                   ),

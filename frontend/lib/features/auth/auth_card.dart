@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../core/heritage_ornaments.dart';
+import '../../core/portal_theme.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 
@@ -21,63 +22,55 @@ class AuthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = paperTheme;
     return Scaffold(
-      backgroundColor: dcsvParchment,
+      backgroundColor: lacquer,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.home_outlined, color: dcsvCrimson),
+          icon: const Icon(Icons.home_outlined, color: eggshell),
           tooltip: 'Trang chủ',
           onPressed: () => context.go('/'),
         ),
       ),
       body: Stack(
         children: [
-          const Positioned(
-            right: -90,
-            bottom: -90,
-            child: DongSonWatermark(
-              size: 360,
-              color: dcsvGold,
-              opacity: 0.14,
-            ),
-          ),
           Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(28, 32, 28, 24),
-                    child: AutofillGroup(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const Center(
-                            child: DongSonEmblem(size: 52),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            title,
-                            textAlign: TextAlign.center,
-                            style: serifHeading(
-                              theme.textTheme.headlineSmall,
-                              color: dcsvCrimson,
+                child: Theme(
+                  data: theme,
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(28, 32, 28, 24),
+                      child: AutofillGroup(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Center(child: DongSonEmblem(size: 52)),
+                            const SizedBox(height: 16),
+                            Text(
+                              title,
+                              textAlign: TextAlign.center,
+                              style: galleryHeading(
+                                theme.textTheme.headlineSmall,
+                                color: dcsvInk,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            subtitle,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: theme.colorScheme.onSurfaceVariant,
+                            const SizedBox(height: 4),
+                            Text(
+                              subtitle,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 24),
-                          ...children,
-                        ],
+                            const SizedBox(height: 24),
+                            ...children,
+                          ],
+                        ),
                       ),
                     ),
                   ),

@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
-import '../../core/heritage_ornaments.dart';
 import '../../core/html_shield.dart';
+import '../../core/portal_theme.dart';
 import '../../core/speech.dart';
 import '../../core/theme.dart';
 import 'artifact_public_view.dart';
@@ -44,6 +44,9 @@ final ValueNotifier<int> _answered = ValueNotifier(0);
 /// trang để khung vẫn mở khi khách bấm sang bài khác.
 final ValueNotifier<bool> assistantOpen = ValueNotifier(false);
 final ValueNotifier<bool> assistantLarge = ValueNotifier(false);
+
+/// Câu hỏi gửi từ ô khác trên trang (trang chủ); đặt giá trị thì khung mở ra và hỏi.
+final ValueNotifier<String?> assistantQuestion = ValueNotifier(null);
 
 /// Câu gợi ý lúc mở khung, theo trang khách đang xem.
 List<String> assistantSuggestions(String path) => switch (path.split('/')[1]) {
@@ -90,6 +93,28 @@ class _AssistantDockState extends State<AssistantDock> {
   /// Chỉ tự đặt con trỏ khi khách vừa bấm mở, không cướp con trỏ của trang mới.
   bool _justOpened = false;
 
+  @override
+  void initState() {
+    super.initState();
+    assistantQuestion.addListener(_onQuestion);
+  }
+
+  @override
+  void dispose() {
+    assistantQuestion.removeListener(_onQuestion);
+    super.dispose();
+  }
+
+  /// Khung tự lấy câu hỏi khi mở; ở đây chỉ lo mở khung.
+  void _onQuestion() {
+    if (assistantQuestion.value == null) return;
+    if (MediaQuery.sizeOf(context).width >= 700) {
+      assistantOpen.value = true;
+    } else {
+      _openFullScreen();
+    }
+  }
+
   void _openFullScreen() {
     final router = GoRouter.of(context);
     showDialog<void>(
@@ -134,7 +159,7 @@ class _AssistantDockState extends State<AssistantDock> {
                       elevation: 8,
                       clipBehavior: Clip.antiAlias,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.zero,
                         side: const BorderSide(color: dcsvBorder),
                       ),
                       child: AssistantPanel(
@@ -151,8 +176,9 @@ class _AssistantDockState extends State<AssistantDock> {
                 // Màn hẹp chỉ hiện biểu tượng để không che bài đang đọc.
                 : FloatingActionButton.extended(
                     tooltip: 'Hỏi trợ lý',
-                    backgroundColor: dcsvCrimson,
+                    backgroundColor: cinnabar,
                     foregroundColor: Colors.white,
+                    shape: const RoundedRectangleBorder(),
                     isExtended: wide,
                     icon: const Icon(Icons.chat_outlined),
                     label: const Text('Hỏi trợ lý'),
@@ -220,6 +246,8 @@ class _AssistantPanelState extends State<AssistantPanel> {
     for (final turn in assistantTurns) {
       turn.revealed = turn.answer != null;
     }
+    assistantQuestion.addListener(_takeQuestion);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _takeQuestion());
     canSpeak; // Gọi sớm để trình duyệt tải danh sách giọng đọc.
     if (assistantTurns.isNotEmpty) _showFromStart(assistantTurns.last);
   }
@@ -227,6 +255,7 @@ class _AssistantPanelState extends State<AssistantPanel> {
   @override
   void dispose() {
     _answered.removeListener(_refresh);
+    assistantQuestion.removeListener(_takeQuestion);
     stopSpeaking();
     _input.dispose();
     _focus.dispose();
@@ -235,6 +264,13 @@ class _AssistantPanelState extends State<AssistantPanel> {
   }
 
   void _refresh() => setState(() {});
+
+  void _takeQuestion() {
+    final question = assistantQuestion.value;
+    if (!mounted || question == null) return;
+    assistantQuestion.value = null;
+    _ask(question);
+  }
 
   /// Cuộn để câu hỏi của [turn] nằm trên cùng: câu trả lời dài được đọc từ đầu.
   void _showFromStart(AssistantTurn turn) =>
@@ -329,8 +365,15 @@ class _AssistantPanelState extends State<AssistantPanel> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget build(BuildContext context) => Theme(
+    data: paperTheme,
+    child: Material(
+      color: dcsvCardWhite,
+      child: Builder(builder: (context) => _panel(Theme.of(context))),
+    ),
+  );
+
+  Widget _panel(ThemeData theme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -341,9 +384,9 @@ class _AssistantPanelState extends State<AssistantPanel> {
               Expanded(
                 child: Text(
                   'Trợ lý bảo tàng',
-                  style: serifHeading(
-                    theme.textTheme.titleMedium,
-                    color: dcsvCrimson,
+                  style: galleryHeading(
+                    theme.textTheme.titleLarge,
+                    color: cinnabar,
                   ),
                 ),
               ),
@@ -412,13 +455,13 @@ class _AssistantPanelState extends State<AssistantPanel> {
               if (canListen)
                 IconButton(
                   tooltip: _listening ? 'Đang nghe…' : 'Hỏi bằng giọng nói',
-                  color: _listening ? dcsvGold : dcsvCrimson,
+                  color: _listening ? dcsvGold : cinnabar,
                   icon: Icon(_listening ? Icons.hearing : Icons.mic_none),
                   onPressed: _listening || _waiting ? null : _listen,
                 ),
               IconButton(
                 tooltip: 'Gửi',
-                color: dcsvCrimson,
+                color: cinnabar,
                 icon: const Icon(Icons.send),
                 onPressed: _waiting ? null : () => _ask(_input.text),
               ),
@@ -580,7 +623,7 @@ class _AssistantPanelState extends State<AssistantPanel> {
             isSelected: turn.helpful == value,
             color: dcsvInkMuted,
             icon: Icon(icon),
-            selectedIcon: Icon(selectedIcon, color: dcsvCrimson),
+            selectedIcon: Icon(selectedIcon, color: cinnabar),
             onPressed: () => _rate(turn, value),
           ),
     ],
@@ -601,9 +644,7 @@ class _AssistantPanelState extends State<AssistantPanel> {
                 width: 84,
                 height: 64,
                 child: cover == null
-                    ? ZoneFallbackArtwork(
-                        code: code.split('-').elementAtOrNull(1) ?? '',
-                      )
+                    ? const ImagePlaceholder()
                     : publicImage('/media/$cover/file'),
               ),
               const SizedBox(width: 12),
@@ -615,7 +656,10 @@ class _AssistantPanelState extends State<AssistantPanel> {
                       '${source['name']}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: serifHeading(theme.textTheme.titleSmall),
+                      style: galleryHeading(
+                        theme.textTheme.titleSmall,
+                        fontSize: 16,
+                      ),
                     ),
                     Text(
                       '${source['dating'] ?? ''}',

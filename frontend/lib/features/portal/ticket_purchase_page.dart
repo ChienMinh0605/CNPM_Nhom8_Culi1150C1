@@ -6,8 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
-import '../../core/heritage_ornaments.dart';
 import '../../core/session.dart';
+import '../../core/portal_theme.dart';
 import '../../core/theme.dart';
 import 'portal_shell.dart';
 
@@ -219,25 +219,17 @@ class _TicketPurchasePageState extends State<TicketPurchasePage> {
     );
 
     return PortalShell(
+      paper: true,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          sectionTitle(
+            context,
             'Mua vé tham quan',
-            style: serifHeading(
-              Theme.of(context).textTheme.headlineMedium,
-              color: dcsvInk,
-            ),
+            subtitle:
+                'Chọn ngày, khung giờ vào cửa và số lượng vé. Mã QR điện tử '
+                'được cấp ngay sau khi thanh toán thành công.',
           ),
-          const SizedBox(height: 6),
-          const Text(
-            'Chọn ngày, khung giờ vào cửa và số lượng vé. Mã QR điện tử sẽ được '
-            'cấp ngay sau khi thanh toán thành công.',
-            style: TextStyle(color: dcsvInkMuted, height: 1.5),
-          ),
-          const SizedBox(height: 16),
-          const HeritageDivider(),
-          const SizedBox(height: 24),
           if (wide)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -418,7 +410,7 @@ class _TicketPurchasePageState extends State<TicketPurchasePage> {
                         Text(
                           formatVnd(type['price'] as int),
                           style: const TextStyle(
-                            color: dcsvAmber,
+                            color: cinnabar,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -462,7 +454,7 @@ class _Step extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 14,
-                backgroundColor: dcsvCrimson,
+                backgroundColor: cinnabar,
                 foregroundColor: Colors.white,
                 child: Text(
                   '$number',
@@ -475,7 +467,7 @@ class _Step extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 title,
-                style: serifHeading(
+                style: galleryHeading(
                   Theme.of(context).textTheme.titleMedium,
                   fontSize: 18,
                 ),
@@ -510,11 +502,11 @@ class _SelectBox extends StatelessWidget {
     return SizedBox(
       width: width,
       child: Material(
-        color: selected ? dcsvCrimson : dcsvCardWhite,
+        color: selected ? cinnabar : dcsvCardWhite,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.zero,
           side: BorderSide(
-            color: selected ? dcsvCrimson : dcsvBorder,
+            color: selected ? cinnabar : dcsvBorder,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -633,12 +625,12 @@ class _Summary extends StatelessWidget {
                 const Icon(
                   Icons.confirmation_number_outlined,
                   size: 18,
-                  color: dcsvCrimson,
+                  color: cinnabar,
                 ),
                 const SizedBox(width: 8),
                 Text(
                   'Đơn của bạn',
-                  style: serifHeading(
+                  style: galleryHeading(
                     theme.textTheme.titleMedium,
                     fontSize: 18,
                   ),
@@ -670,26 +662,28 @@ class _Summary extends StatelessWidget {
                   if ((quantities[type['id']] ?? 0) > 0)
                     line(
                       '${quantities[type['id']]} × ${type['name']}',
-                      formatVnd((type['price'] as int) * quantities[type['id']]!),
+                      formatVnd(
+                        (type['price'] as int) * quantities[type['id']]!,
+                      ),
                     ),
                 const Divider(height: 24),
                 line(
                   'Tổng cộng',
                   formatVnd(total),
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: dcsvCrimson,
-                  ),
+                  style: theme.textTheme.titleLarge?.copyWith(color: cinnabar),
                 ),
                 const SizedBox(height: 16),
                 if (error != null) ...[
-                  Text(error!, style: TextStyle(color: theme.colorScheme.error)),
+                  Text(
+                    error!,
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
                   const SizedBox(height: 12),
                 ],
                 FilledButton(
                   onPressed: onPay,
                   style: FilledButton.styleFrom(
-                    backgroundColor: dcsvCrimson,
+                    backgroundColor: cinnabar,
                     foregroundColor: Colors.white,
                     minimumSize: const Size.fromHeight(48),
                   ),
