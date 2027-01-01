@@ -69,6 +69,24 @@ drogon::Task<std::pair<std::string, std::string>> PublicService::mediaFile(
   co_return *file;
 }
 
+drogon::Task<std::string> PublicService::qrLabels(long zoneId) {
+  ArtifactQuery query;
+  query.zoneId = zoneId;
+  query.pageSize = ArtifactQuery::MAX_PAGE_SIZE;
+  std::vector<Artifact> artifacts;
+  for (;; ++query.page) {
+    const ArtifactPage page =
+        co_await PublicRepository::findArtifactPage(db(), query);
+    artifacts.insert(artifacts.end(), page.items.begin(), page.items.end());
+    if (page.items.empty() ||
+        static_cast<long>(artifacts.size()) >= page.total) {
+      break;
+    }
+  }
+  co_return qrLabelsHtml(artifacts,
+                         env("FRONTEND_URL", "http://localhost:5180"));
+}
+
 drogon::Task<PublicExhibitionList> PublicService::exhibitions(
     ExhibitionPhaseQuery query) {
   PublicExhibitionList list;

@@ -8,14 +8,15 @@
 
 namespace dcsv {
 
-// Ảnh hoặc video YouTube của hiện vật (FR13–FR15; Hình 10). Ảnh mới tải lên
+// Ảnh, video YouTube (FR13–FR15; Hình 10) hoặc bản thuyết minh giọng nói (FR49)
+// của hiện vật. Ảnh mới tải lên
 // là Nội bộ; chỉ ảnh Công khai mới hiện ở cổng công khai và với Biên tập viên.
 struct MediaAsset {
   long id = 0;
   long artifactId = 0;
-  std::string type = "IMAGE";  // IMAGE hoặc VIDEO
-  std::string fileKey;         // ảnh: khóa trong kho ảnh, không trả cho giao diện
-  std::string contentType;     // ảnh
+  std::string type = "IMAGE";  // IMAGE, VIDEO hoặc AUDIO
+  std::string fileKey;         // ảnh, thuyết minh: khóa trong kho file, không trả cho giao diện
+  std::string contentType;     // ảnh, thuyết minh
   std::string youtubeId;       // video
   std::string title;
   std::string source;
@@ -25,10 +26,12 @@ struct MediaAsset {
   bool isCover = false;
 
   bool isImage() const { return type == "IMAGE"; }
+  bool isAudio() const { return type == "AUDIO"; }
+  bool hasFile() const { return isImage() || isAudio(); }
   bool isPublic() const { return visibility == "PUBLIC"; }
 
   // { id, type, title, source, license, visibility, sortOrder, isCover },
-  // thêm contentType với ảnh, youtubeId với video.
+  // thêm contentType với ảnh và thuyết minh, youtubeId với video.
   Json::Value toJson() const;
 };
 

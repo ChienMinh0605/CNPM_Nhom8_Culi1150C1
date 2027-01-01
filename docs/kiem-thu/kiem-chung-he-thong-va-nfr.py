@@ -14,6 +14,7 @@ Kiểm tra trực tiếp các endpoint thực tế của backend C++20/Drogon đ
      nếu truyền --vnpay-secret, kiểm chứng sai số tiền ("04"), xác nhận IPN ("00"),
      idempotency ("02"), và FR44/FR45 soát vé QR 1 lần (Hợp lệ -> Đã sử dụng).
   7. NFR07 Stress test đồng thời (20 luồng ThreadPoolExecutor) chống bán quá chỗ.
+  8. FR47 Trang in nhãn QR; FR49/FR50 thuyết minh giọng nói (tải lên, duyệt, phát từng đoạn).
 
 Ví dụ chạy:
   python3 docs/kiem-thu/kiem-chung-he-thong-va-nfr.py --base-url http://localhost:8080
@@ -213,7 +214,7 @@ def check_rbac_nfr03(
     st, body, _ = suite.request(
         "POST",
         "/api/v1/auth/login",
-        json_body={"email": "thanhvien@gmail.com", "password": password + "_sai"},
+        json_body={"email": "quantri@gmail.com", "password": password + "_sai"},
     )
     suite.record(
         "FR01 Từ chối sai mật khẩu (401)",
@@ -688,6 +689,116 @@ def check_ticketing_nfr06_nfr07_fr44(
         )
 
 
+def check_qr_labels(suite: VerificationSuite) -> None:
+    print("\n=== 5. Nhãn QR hiện vật (FR47) ===")
+    _, page, _ = suite.request("GET", "/api/v1/public/artifacts?pageSize=1")
+    total = page.get("total", 0) if isinstance(page, dict) else 0
+    st, body, _ = suite.request("GET", "/api/v1/public/qr-labels")
+    html = body.decode("utf-8") if isinstance(body, bytes) else str(body)
+    count = html.count("data:image/png;base64,")
+    suite.record(
+        "FR47 Trang in nhãn có đủ mã QR cho hiện vật đã xuất bản",
+        st == 200 and total > 0 and count == total,
+        f"HTTP {st}, {count}/{total} mã QR",
+    )
+
+
+def check_narration(suite: VerificationSuite, tokens: Dict[str, str]) -> None:
+    """Hồ sơ tạm đi hết quy trình: tải thuyết minh, duyệt, phát, sửa bài, gỡ và xóa."""
+    print("\n=== 6. Thuyết minh giọng nói (FR49, FR50) ===")
+    curator, editor, manager = tokens["CURATOR"], tokens["EDITOR"], tokens["MANAGER"]
+    _, zones, _ = suite.request("GET", "/api/v1/zones", token=curator)
+    st, created, _ = suite.request(
+        "POST",
+        "/api/v1/artifacts",
+        token=curator,
+        json_body={
+            "zoneId": zones["items"][0]["id"],
+            "name": f"Hien vat thuyet minh QA {uuid.uuid4().hex[:8]}",
+            "dating": "Thế kỷ 15",
+            "material": "Gốm",
+        },
+    )
+    if st != 201:
+        suite.record("FR49 Tạo hồ sơ tạm để thử thuyết minh", False, f"HTTP {st}")
+        return
+    art_id = created["id"]
+    try:
+        path = f"/api/v1/artifacts/{art_id}/narration"
+        mp3 = b"ID3\x04" + bytes(range(256)) * 4
+        st_bad, _, _ = suite.request(
+            "POST", path, token=curator, multipart_files=[("file", "a.mp3", TINY_PNG, "audio/mpeg")]
+        )
+        st_role, _, _ = suite.request(
+            "POST", path, token=editor, multipart_files=[("file", "a.mp3", mp3, "audio/mpeg")]
+        )
+        suite.record(
+            "FR49 Từ chối file không phải MP3 (400) và người không phải Chuyên viên (403)",
+            st_bad == 400 and st_role == 403,
+            f"HTTP {st_bad}, {st_role}",
+        )
+        suite.request("POST", path, token=curator, multipart_files=[("file", "a.mp3", mp3[:500], "audio/mpeg")])
+        st, audio, _ = suite.request(
+            "POST", path, token=curator, multipart_files=[("file", "a.mp3", mp3, "audio/mpeg")]
+        )
+        _, detail, _ = suite.request("GET", f"/api/v1/artifacts/{art_id}", token=curator)
+        suite.record(
+            "FR49 Tải lần hai thay bản cũ, mặc định INTERNAL",
+            st == 201 and audio["visibility"] == "INTERNAL" and [m["id"] for m in detail["media"]] == [audio["id"]],
+            f"HTTP {st}, {len(detail['media'])} tài nguyên",
+        )
+        suite.request(
+            "PUT",
+            f"/api/v1/media/{audio['id']}",
+            token=curator,
+            json_body={"title": "", "source": "QA", "license": "QA", "visibility": "PUBLIC"},
+        )
+        text = {"summary": "Tóm tắt", "publicDescription": "Bài giới thiệu"}
+        text_path = f"/api/v1/artifacts/{art_id}/public-description"
+        st_text, _, _ = suite.request("PUT", text_path, token=editor, json_body=text)
+        suite.request("POST", f"/api/v1/contents/artifact/{art_id}/submit", token=editor)
+        st_app, _, _ = suite.request("POST", f"/api/v1/contents/artifact/{art_id}/approve", token=manager)
+
+        # Lưu bài lần đầu cũng là đổi chữ, nên thuyết minh đã về Nội bộ.
+        file_path = f"/api/v1/public/media/{audio['id']}/file"
+        st_hidden, _, _ = suite.request("GET", file_path)
+        suite.record(
+            "FR49 Sửa bài giới thiệu thì thuyết minh về Nội bộ, khách không nghe được bản cũ",
+            st_text == 200 and st_app == 200 and st_hidden == 404,
+            f"HTTP {st_text}, {st_app}, {st_hidden}",
+        )
+        suite.request(
+            "PUT",
+            f"/api/v1/media/{audio['id']}",
+            token=curator,
+            json_body={"title": "", "source": "QA", "license": "QA", "visibility": "PUBLIC"},
+        )
+        suite.request("PUT", text_path, token=editor, json_body=text)  # lưu lại y nguyên
+        suite.request("POST", f"/api/v1/contents/artifact/{art_id}/submit", token=editor)
+        suite.request("POST", f"/api/v1/contents/artifact/{art_id}/approve", token=manager)
+        st_full, body, _ = suite.request("GET", file_path)
+        suite.record(
+            "FR50 Khách nghe được thuyết minh sau khi duyệt",
+            st_full == 200 and body == mp3,
+            f"HTTP {st_full}, {len(body or b'')}/{len(mp3)} byte",
+        )
+        req = urllib.request.Request(suite.base_url + file_path, headers={"Range": "bytes=2-5"})
+        with urllib.request.urlopen(req, timeout=suite.timeout) as resp:
+            part, rng = resp.read(), resp.headers.get("Content-Range", "")
+            suite.record(
+                "FR50 Trả đúng từng đoạn khi trình duyệt tua (206)",
+                resp.status == 206 and part == mp3[2:6] and rng == f"bytes 2-5/{len(mp3)}",
+                f"HTTP {resp.status}, {rng}",
+            )
+    finally:
+        # Đưa về Nháp mới xóa được: sửa thông tin thuyết minh là một thay đổi hồ sơ (FR11).
+        _, detail, _ = suite.request("GET", f"/api/v1/artifacts/{art_id}", token=curator)
+        for media in detail.get("media", []):
+            suite.request("DELETE", f"/api/v1/media/{media['id']}", token=curator)
+        st_del, _, _ = suite.request("DELETE", f"/api/v1/artifacts/{art_id}", token=curator)
+        suite.record("FR11 Dọn dẹp xóa hồ sơ tạm của phần thuyết minh", st_del == 204, f"HTTP {st_del}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Kiểm chứng hệ thống & NFR cho DCSV Digital CMS"
@@ -711,7 +822,7 @@ def main() -> int:
     parser.add_argument(
         "--password",
         default=os.environ.get("DCSV_PASSWORD", "123456789"),
-        help="Mật khẩu các tài khoản thử trong 03_seed.sql (mặc định: 123456789)",
+        help="Mật khẩu 5 tài khoản nội bộ trong 03_seed.sql (mặc định: 123456789)",
     )
     parser.add_argument(
         "--timeout",
@@ -733,7 +844,6 @@ def main() -> int:
         "CURATOR": "chuyenvien@gmail.com",
         "EDITOR": "bientap@gmail.com",
         "TICKET_STAFF": "nhanvien@gmail.com",
-        "MEMBER": "thanhvien@gmail.com",
     }
     tokens: Dict[str, str] = {}
     for role, email in seed_accounts.items():
@@ -743,10 +853,28 @@ def main() -> int:
         except Exception as exc:
             suite.record(f"Đăng nhập {role} ({email})", False, str(exc))
 
-    if len(tokens) == len(seed_accounts):
+    # Seed không có Thành viên: đăng ký mới mỗi lần chạy, tên miền .test không
+    # nhận thư nên không làm phiền ai.
+    status, body, _ = suite.request(
+        "POST",
+        "/api/v1/auth/register",
+        json_body={
+            "fullName": "Thành viên kiểm thử",
+            "email": f"kiemthu{time.time_ns()}@dcsv.test",
+            "phone": "0912345678",
+            "password": "kiemthu123",
+        },
+    )
+    if status == 201 and isinstance(body, dict) and "token" in body:
+        tokens["MEMBER"] = str(body["token"])
+    suite.record("FR08 Đăng ký Thành viên mới (201)", "MEMBER" in tokens, f"HTTP {status}")
+
+    if len(tokens) == len(seed_accounts) + 1:
         check_rbac_nfr03(suite, tokens, args.password)
         check_nfr04_and_content_workflow(suite, tokens)
         check_ticketing_nfr06_nfr07_fr44(suite, tokens, args.vnpay_secret, args.threads)
+        check_qr_labels(suite)
+        check_narration(suite, tokens)
     else:
         print("[ABORT] Thiếu token đăng nhập hạt giống, dừng các kiểm tra phía sau.")
 

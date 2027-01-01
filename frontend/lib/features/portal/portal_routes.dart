@@ -5,6 +5,7 @@ import 'artifact_detail_page.dart';
 import 'artifact_search_page.dart';
 import 'exhibition_page.dart';
 import 'exhibitions_page.dart';
+import 'scan_page.dart';
 import 'visit_info_page.dart';
 import 'zones_page.dart';
 
@@ -41,6 +42,7 @@ final List<RouteBase> portalRoutes = [
       code: state.pathParameters['code']!,
     ),
   ),
+  GoRoute(path: '/quet-ma', builder: (context, state) => const ScanPage()),
   GoRoute(
     path: '/trien-lam',
     builder: (context, state) => const ExhibitionsPage(),

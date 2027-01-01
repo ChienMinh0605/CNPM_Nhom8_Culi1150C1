@@ -5,12 +5,18 @@ import 'package:web/web.dart' as web;
 
 import 'api_client.dart';
 
-/// Dùng thẻ input file ẩn thay cho gói file_picker: chỉ cần chọn ảnh trên web.
-Future<List<PickedFile>> pickImages({bool multiple = false}) {
+Future<List<PickedFile>> pickImages({bool multiple = false}) =>
+    _pick('.jpg,.jpeg,.png,.webp', multiple);
+
+Future<List<PickedFile>> pickAudio({bool multiple = false}) =>
+    _pick('.mp3', multiple);
+
+/// Dùng thẻ input file ẩn thay cho gói file_picker: chỉ cần chọn file trên web.
+Future<List<PickedFile>> _pick(String accept, bool multiple) {
   final done = Completer<List<PickedFile>>();
   final input = web.HTMLInputElement()
     ..type = 'file'
-    ..accept = '.jpg,.jpeg,.png,.webp'
+    ..accept = accept
     ..multiple = multiple;
   input.onchange = (web.Event _) {
     final list = input.files;

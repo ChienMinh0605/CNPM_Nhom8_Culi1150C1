@@ -411,6 +411,8 @@ class _ReviewPageState extends State<ReviewPage> {
                           : ArtifactPublicView(
                               artifact: content,
                               imageBuilder: authImageBuilder(_api),
+                              audioBuilder: (media) =>
+                                  AuthAudio(api: _api, mediaId: media['id'] as int),
                             ),
                     ),
                   ),

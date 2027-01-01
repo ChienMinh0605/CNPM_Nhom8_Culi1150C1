@@ -185,14 +185,22 @@ drogon::Task<bool> ArtifactRepository::savePublicDescription(
     drogon::orm::DbClientPtr db, long id, long editorId, std::string summary,
     std::string publicDescription) {
   // Một câu UPDATE: hai BTV lưu cùng lúc thì chỉ người đầu nhận hiện vật.
-  const auto result = co_await db->execSqlCoro(
-      std::string("UPDATE artifacts SET summary = $1, public_description = $2, "
+  // Chữ thay đổi thì bản thuyết minh không còn khớp nên về Nội bộ (FR49); mọi
+  // phần của câu WITH đọc dữ liệu trước khi sửa nên so được với chữ cũ.
+  const auto rows = co_await db->execSqlCoro(
+      std::string("WITH saved AS (UPDATE artifacts SET summary = $1, "
+                  "public_description = $2, "
                   "editor_id = COALESCE(editor_id, $3), ") +
           EDITED +
           " WHERE id = $4 AND status <> 'PENDING' "
-          "AND (editor_id IS NULL OR editor_id = $3)",
+          "AND (editor_id IS NULL OR editor_id = $3) RETURNING id), "
+          "stale AS (UPDATE media_assets m SET visibility = 'INTERNAL' "
+          "FROM saved s JOIN artifacts a ON a.id = s.id "
+          "WHERE m.artifact_id = s.id AND m.type = 'AUDIO' "
+          "AND (a.summary <> $1 OR a.public_description <> $2)) "
+          "SELECT id FROM saved",
       summary, publicDescription, editorId, id);
-  co_return result.affectedRows() > 0;
+  co_return !rows.empty();
 }
 
 drogon::Task<bool> ArtifactRepository::allPublicImages(

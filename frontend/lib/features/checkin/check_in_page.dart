@@ -119,14 +119,14 @@ class _CheckInPageState extends State<CheckInPage> {
                         MobileScanner(
                           controller: scanner,
                           onDetect: _onDetect,
-                          errorBuilder: (context, error) => const _CameraOff(
+                          errorBuilder: (context, error) => const CameraOff(
                             text:
                                 'Không mở được camera. Bạn cho phép trình '
                                 'duyệt dùng camera, hoặc nhập mã vé ở dưới.',
                           ),
                         )
                       else
-                        const _CameraOff(text: 'Camera đang tắt.'),
+                        const CameraOff(text: 'Camera đang tắt.'),
                       if (result != null)
                         _ResultPanel(result: result, onNext: _next)
                       else if (_checking)
@@ -188,8 +188,10 @@ class _CheckInPageState extends State<CheckInPage> {
   }
 }
 
-class _CameraOff extends StatelessWidget {
-  const _CameraOff({required this.text});
+/// Khung thay camera khi không mở được, kèm lời hướng dẫn. Trang quét mã hiện
+/// vật dùng lại.
+class CameraOff extends StatelessWidget {
+  const CameraOff({super.key, required this.text});
 
   final String text;
 

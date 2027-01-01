@@ -258,7 +258,7 @@ void main() {
     });
     // Đã lưu: hiện mã máy chủ cấp và khu ảnh.
     expect(find.text('KN-0001'), findsOneWidget);
-    expect(find.text('Chưa có ảnh hoặc video.'), findsOneWidget);
+    expect(find.text('Chưa có ảnh, video hoặc thuyết minh.'), findsOneWidget);
   });
 
   testWidgets(
@@ -304,6 +304,9 @@ void main() {
           ),
           session: me,
           pickFiles: ({bool multiple = false}) async => picked,
+          pickNarration: ({bool multiple = false}) async => [
+            (name: 'KN-0001.mp3', bytes: Uint8List(4)),
+          ],
         ),
       );
       // Ảnh quản trị tải kèm token.
@@ -321,6 +324,10 @@ void main() {
       await tester.tap(find.text('Lưu và về Nháp'));
       await tester.pumpAndSettle();
       expect(sent.where((r) => r.method == 'PUT').single.url.path, '$_p/5');
+
+      await tester.tap(find.text('Tải thuyết minh lên'));
+      await tester.pumpAndSettle();
+      expect(sent.any((r) => r.url.path == '$_p/5/narration'), isTrue);
 
       picked = [
         (name: 'mat.jpg', bytes: Uint8List(4)),

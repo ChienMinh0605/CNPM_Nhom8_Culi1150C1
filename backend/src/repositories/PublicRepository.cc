@@ -130,7 +130,7 @@ PublicRepository::findMediaFile(drogon::orm::DbClientPtr db, long mediaId) {
   const auto rows = co_await db->execSqlCoro(
       "SELECT m.file_key, m.content_type FROM media_assets m "
       "JOIN artifacts a ON a.id = m.artifact_id WHERE m.id = $1 "
-      "AND m.type = 'IMAGE' AND m.visibility = 'PUBLIC' "
+      "AND m.type <> 'VIDEO' AND m.visibility = 'PUBLIC' "
       "AND a.status = 'PUBLISHED'",
       mediaId);
   if (rows.empty()) co_return std::nullopt;

@@ -83,7 +83,7 @@ CREATE INDEX artifacts_editor ON artifacts (editor_id);
 CREATE TABLE media_assets (
   id           BIGSERIAL PRIMARY KEY,
   artifact_id  BIGINT  NOT NULL REFERENCES artifacts (id) ON DELETE CASCADE,
-  type         TEXT    NOT NULL CHECK (type IN ('IMAGE', 'VIDEO')),
+  type         TEXT    NOT NULL CHECK (type IN ('IMAGE', 'VIDEO')),  -- 07 thêm AUDIO
   file_key     TEXT,                               -- ảnh: khóa file trong kho ảnh
   content_type TEXT,                               -- ảnh
   youtube_id   TEXT,                               -- video

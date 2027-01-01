@@ -7,15 +7,15 @@ INSERT INTO ticket_types (name, audience, price) VALUES
   ('Trẻ em',         'Trẻ em từ 6 đến 15 tuổi',       10000),
   ('Người cao tuổi', 'Khách từ 60 tuổi',              20000);
 
--- Tài khoản mẫu theo từng vai trò (mật khẩu ghi trong database/README.md).
+-- Tài khoản mẫu cho 5 vai trò nội bộ (mật khẩu ghi trong database/README.md);
+-- Thành viên thì tự đăng ký bằng email trên web.
 -- CHỈ dùng khi phát triển/trình diễn, thay đổi khi triển khai thực tế.
 INSERT INTO accounts (full_name, email, phone, password_hash, role) VALUES
   ('Nguyễn Đức Hải',  'quantri@gmail.com',     NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'ADMIN'),
   ('Lê Minh Chiến',   'quanli@gmail.com',      NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'MANAGER'),
   ('Đinh Tiến Trung', 'chuyenvien@gmail.com',  NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'CURATOR'),
   ('Nguyễn Văn A',    'bientap@gmail.com',     NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'EDITOR'),
-  ('Lê Thị B',        'nhanvien@gmail.com',    NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'TICKET_STAFF'),
-  ('Đào Văn C',       'thanhvien@gmail.com',   '0912345678', '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'MEMBER');
+  ('Lê Thị B',        'nhanvien@gmail.com',    NULL,         '$2b$12$0tuU/lktwhrrRNa2rv46/ulT7PI/Qp4gDyTOxQdg9jtk54PsHzzZ2', 'TICKET_STAFF');
 
 -- 4 khung giờ tham quan mặc định trong ngày (08:00 – 17:00, FR36).
 INSERT INTO time_slots (start_time, end_time, capacity) VALUES

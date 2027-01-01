@@ -27,9 +27,10 @@ HttpResponsePtr json(const Json::Value &body) {
 
 // Ảnh công khai được trình duyệt giữ ngắn hạn; gỡ xuất bản thì tối đa một
 // phút sau ảnh hết hiện.
-HttpResponsePtr publicFile(const std::pair<std::string, std::string> &file) {
-  auto resp = dcsv::MediaStorage::response(file.first, file.second);
-  if (resp->statusCode() == drogon::k200OK) {
+HttpResponsePtr publicFile(const std::pair<std::string, std::string> &file,
+                           const std::string &range = "") {
+  auto resp = dcsv::MediaStorage::response(file.first, file.second, range);
+  if (resp->statusCode() != drogon::k404NotFound) {
     resp->addHeader("Cache-Control", "public, max-age=60");
   }
   return resp;
@@ -67,14 +68,24 @@ Task<HttpResponsePtr> PublicController::artifact(HttpRequestPtr,
   co_return json(artifact.toPublicDetailJson());
 }
 
-Task<HttpResponsePtr> PublicController::mediaFile(HttpRequestPtr, long id) {
+Task<HttpResponsePtr> PublicController::qrLabels(HttpRequestPtr req) {
+  std::string error;
+  const auto query = dcsv::ArtifactQuery::fromParams(paramsOf(req), &error);
+  if (!query) co_return dcsv::invalidInput(error);
+  auto resp = HttpResponse::newHttpResponse();
+  resp->setContentTypeCode(drogon::CT_TEXT_HTML);
+  resp->setBody(co_await PublicService::qrLabels(query->zoneId));
+  co_return resp;
+}
+
+Task<HttpResponsePtr> PublicController::mediaFile(HttpRequestPtr req, long id) {
   std::pair<std::string, std::string> file;
   try {
     file = co_await PublicService::mediaFile(id);
   } catch (const ArtifactError &e) {
     co_return dcsv::artifactErrorResponse(e);
   }
-  co_return publicFile(file);
+  co_return publicFile(file, req->getHeader("range"));
 }
 
 Task<HttpResponsePtr> PublicController::exhibitions(HttpRequestPtr req) {

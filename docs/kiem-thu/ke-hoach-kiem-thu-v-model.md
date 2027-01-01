@@ -17,9 +17,9 @@ Quy trình V-Model liên kết trực tiếp từng pha phân tích/thiết kế
 
 | Tầng | Nhánh trái (Xây dựng & Chi tiết hóa) | Tạo tác thực tế nhánh trái | Nhánh phải (Kiểm chứng & Thẩm định – V&V) | Tạo tác / Công cụ kiểm thử thực tế |
 |---|---|---|---|---|
-| **1 ↔ 1'** | Phân tích yêu cầu người dùng (*User Requirements*) | 6 Epics (`E01`–`E06`), 22 User Stories (`US01`–`US22`), 7 tác nhân (`UC01`–`UC03`), [DacTaYeuCau_DCSV_DigitalCMS.docx](../yeu-cau/DacTaYeuCau_DCSV_DigitalCMS.docx) | **Kiểm thử chấp nhận (Acceptance Testing / UAT)** *(Validation)* | Kịch bản UAT theo 7 tác nhân trên dữ liệu thật: 36 hiện vật (`04_seed_hien_vat.sql`), 57 ảnh, 24 video (`nap_anh_video.py`), 4 triển lãm (`05_seed_trien_lam.sql`), 4 loại vé (`03_seed.sql`), vé QR qua Mailpit |
+| **1 ↔ 1'** | Phân tích yêu cầu người dùng (*User Requirements*) | 6 Epics (`E01`–`E06`), 22 User Stories (`US01`–`US22`), 7 tác nhân (`UC01`–`UC03`), [DacTaYeuCau_DCSV_DigitalCMS.docx](../yeu-cau/DacTaYeuCau_DCSV_DigitalCMS.docx) | **Kiểm thử chấp nhận (Acceptance Testing / UAT)** *(Validation)* | Kịch bản UAT theo 7 tác nhân trên dữ liệu thật: 60 hiện vật (`04_seed_hien_vat.sql`, `06_seed_hien_vat_bo_sung.sql`), 84 ảnh, 24 video (`nap_anh_video.py`), 4 triển lãm (`05_seed_trien_lam.sql`), 4 loại vé (`03_seed.sql`), vé QR qua email |
 | **2 ↔ 2'** | Đặc tả yêu cầu phần mềm (*System / Software Specification*) | 46 FR (`FR01`–`FR46`), 13 NFR (`NFR01`–`NFR13`), [MaTranPhanQuyen_DCSV_DigitalCMS_v10.docx](../yeu-cau/MaTranPhanQuyen_DCSV_DigitalCMS_v10.docx), `AD01`–`AD03`, `SM01`–`SM02` | **Kiểm thử hệ thống & NFR (System Testing)** *(Validation)* | Script tự động [kiem-chung-he-thong-va-nfr.py](kiem-chung-he-thong-va-nfr.py) đo hiệu năng `NFR01`, kiểm chứng phân quyền `NFR03`, bảo mật dữ liệu nội bộ `NFR04`, VNPay IPN `NFR06`, stress test 20 luồng đồng thời `NFR07` |
-| **3 ↔ 3'** | Thiết kế kiến trúc hệ thống (*Architectural Design*) | Kiến trúc 4+1, MVC + Layered + Repository ([kien-truc.md](../thiet-ke/kien-truc.md)), ERD 12 bảng PostgreSQL 17 ([02_schema.sql](../../database/init/02_schema.sql)), [api.md](../thiet-ke/api.md), `SD01`–`SD02`, [docker-compose.yml](../../docker-compose.yml) | **Kiểm thử tích hợp & API (Sub-system / Integration Testing)** *(Verification)* | Kiểm thử giao dịch PostgreSQL (`SELECT ... FOR UPDATE`, `EXCLUDE USING gist`, `unaccent`), bộ lọc `AuthFilters` (401/403), VNPay HMAC-SHA512 IPN (`VnpayGateway`), `Mailer` + Mailpit SMTP, `MediaStorage`, `ExpiredOrderJob` |
+| **3 ↔ 3'** | Thiết kế kiến trúc hệ thống (*Architectural Design*) | Kiến trúc 4+1, MVC + Layered + Repository ([kien-truc.md](../thiet-ke/kien-truc.md)), ERD 12 bảng PostgreSQL 17 ([02_schema.sql](../../database/init/02_schema.sql)), [api.md](../thiet-ke/api.md), `SD01`–`SD02`, [docker-compose.yml](../../docker-compose.yml) | **Kiểm thử tích hợp & API (Sub-system / Integration Testing)** *(Verification)* | Kiểm thử giao dịch PostgreSQL (`SELECT ... FOR UPDATE`, `EXCLUDE USING gist`, `unaccent`), bộ lọc `AuthFilters` (401/403), VNPay HMAC-SHA512 IPN (`VnpayGateway`), `Mailer` (SMTP), `MediaStorage`, `ExpiredOrderJob` |
 | **4 ↔ 4'** | Thiết kế chi tiết lớp & thành phần (*Detailed Component Design*) | `CD01` (lớp trừu tượng `Content`, Composition/Aggregation `Artifact`–`MediaAsset`, `Exhibition`–`ExhibitionItem`, `TicketOrder`–`OrderItem`), `CD02` (DI `PaymentGateway`, `EmailSender`, `ImageStorage`), thư viện `dcsv_core` & `dcsv_models`, `frontend/lib/core` | **Kiểm thử đơn vị (Unit Testing)** *(Verification)* | **11 file GoogleTest C++** hiện có (`AuthUtilsTest.cc`, `ArtifactCodeTest.cc`, `ArtifactModelsTest.cc`, `ContentModelsTest.cc`, `ContentRulesTest.cc`, `DateTimeTest.cc`, `EmailReportTest.cc`, `ExhibitionModelsTest.cc`, `MediaRulesTest.cc`, `ModelsTest.cc`, `VnpaySignatureTest.cc`) + `OopDesignTest.cc` (bổ sung kiểm thử `CD01`/`CD02`) và **13 file Flutter unit/widget test** (`frontend/test/*.dart`) |
 | **5 (Đáy)** | Hiện thực hóa & Kiểm tra tĩnh (*Implementation & Static Checks*) | Mã nguồn Backend C++20 (Drogon), Frontend Flutter Web, PostgreSQL 17 (`01_extensions.sql`, `02_schema.sql`) | **Kiểm tra tĩnh & Thanh tra mã nguồn** *(Static Verification)* | Biên dịch nghiêm ngặt `-std=c++20` (`CMAKE_CXX_EXTENSIONS OFF`), `flutter analyze` (`flutter_lints`), GitHub Actions CI ([ci.yml](../../.github/workflows/ci.yml)), mẫu PR ([pull_request_template.md](../../.github/pull_request_template.md)), thanh tra SRS/UML/SQL |
 
@@ -69,12 +69,12 @@ Dự án áp dụng **kiểm tra tĩnh không cần chạy hệ thống** ở 4 
     12. `OopDesignTest.cc` *(bổ sung ở Task 1)*: kiểm thử thiết kế hướng đối tượng `CD01` (đa hình `Content`) và `CD02` (Dependency Injection với `PaymentGateway`, `EmailSender`, `ImageStorage`).
   - **Frontend Flutter (`frontend/test/`)**: **13 file test** dùng `http/testing.dart` (`MockClient`) kiểm tra đầy đủ: `auth_test.dart`, `password_reset_test.dart`, `artifacts_test.dart`, `contents_test.dart`, `exhibitions_test.dart`, `portal_test.dart`, `ticket_settings_page_test.dart`, `ticket_purchase_page_test.dart`, `payment_result_page_test.dart`, `my_tickets_test.dart`, `check_in_page_test.dart`, `reports_test.dart`, `formatters_test.dart` (bao gồm kiểm tra `guard()` phân quyền từng route, định dạng tiền/ngày `NFR10`, responsive không tràn màn hình `360px`–`1920px` theo `NFR09`).
 - **API & Integration Testing**:
-  - Xác minh chuỗi Controller → `AuthFilters` → Service → Repository → PostgreSQL 17 đối với truy vấn tìm kiếm không dấu `unaccent`, khóa bi quan `SELECT ... FOR UPDATE`, `EXCLUDE USING gist`, xử lý giao dịch khi VNPay IPN gọi về, gửi thư SMTP qua Mailpit (`8025`), lưu/xóa tệp ảnh trong `MediaStorage` (`/data/media`) và job nền `ExpiredOrderJob` (`runEvery(60.0)`).
+  - Xác minh chuỗi Controller → `AuthFilters` → Service → Repository → PostgreSQL 17 đối với truy vấn tìm kiếm không dấu `unaccent`, khóa bi quan `SELECT ... FOR UPDATE`, `EXCLUDE USING gist`, xử lý giao dịch khi VNPay IPN gọi về, gửi thư SMTP qua `Mailer`, lưu/xóa tệp ảnh trong `MediaStorage` (`/data/media`) và job nền `ExpiredOrderJob` (`runEvery(60.0)`).
 
 ### 2.3. Validation (Thẩm định sản phẩm trên nghiệp vụ & dữ liệu thật)
 
 - Kiểm thử hệ thống & NFR bằng [kiem-chung-he-thong-va-nfr.py](kiem-chung-he-thong-va-nfr.py) kết hợp kiểm thử chấp nhận UAT theo kịch bản của 7 tác nhân trên dữ liệu bảo tàng thật:
-  - **36 hiện vật lịch sử Việt Nam** phân bổ trên 5 khu (`KN`, `GT`, `RB`, `VN`, `HT`) trong [04_seed_hien_vat.sql](../../database/init/04_seed_hien_vat.sql), kèm **57 ảnh** và **24 video YouTube** nạp qua [nap_anh_video.py](../../database/nap_anh_video.py).
+  - **60 hiện vật lịch sử Việt Nam** phân bổ trên 5 khu (`KN`, `GT`, `RB`, `VN`, `HT`) trong [04_seed_hien_vat.sql](../../database/init/04_seed_hien_vat.sql) & [06_seed_hien_vat_bo_sung.sql](../../database/init/06_seed_hien_vat_bo_sung.sql), kèm **84 ảnh** và **24 video YouTube** nạp qua [nap_anh_video.py](../../database/nap_anh_video.py).
   - **4 triển lãm mẫu** thuộc đủ 3 giai đoạn `CURRENT` (2), `UPCOMING` (1), `PAST` (1) trong [05_seed_trien_lam.sql](../../database/init/05_seed_trien_lam.sql).
   - Thẩm định các ràng buộc cốt lõi: (i) ẩn tuyệt đối `conservationStatus`, `storageLocation`, `expertDescription` và ảnh `INTERNAL` đối với Biên tập viên & Khách tham quan (`NFR04`); (ii) quy trình BTV gửi duyệt → Quản lý bảo tàng duyệt (một cấp duyệt) và tự thu hồi về `DRAFT` khi sửa nội dung đã công bố (`FR11`, `FR20`, `SM01`); (iii) giữ chỗ vé `15` phút và hủy trả chỗ tự động (`FR39`, `FR41`); (iv) không bán quá sức chứa dưới tải đồng thời (`NFR07`); (v) soát mã QR một lần duy nhất cho cả đoàn đúng ngày (`FR44`, `FR45`).
 
@@ -205,7 +205,7 @@ Dự án áp dụng **kiểm tra tĩnh không cần chạy hệ thống** ở 4 
    - Kịch bản stress test (tự động hóa trong `kiem-chung-he-thong-va-nfr.py`): tạo một khung giờ có sức chứa nhỏ (hoặc kiểm tra `remaining` thực tế), đồng thời bắn `N = 20` luồng `POST /api/v1/orders` mua vé vào cùng ngày và khung giờ đó. Kỳ vọng: tổng số vé của các đơn `201 Created` **tuyệt đối `<= remaining`**, các luồng dư nhận `409 SOLD_OUT`.
 2. **Xác nhận IPN & Idempotency (`SD01` – `FR40`, `NFR06`)**:
    - VNPay chuyển trình duyệt về `/api/v1/payment/return` chỉ để hiển thị trạng thái (không đổi DB); chỉ `/api/v1/payment/ipn` (có kiểm HMAC-SHA512 và số tiền `totalAmount * 100`) mới gọi `TicketOrderRepository::markPaid`.
-   - Gọi IPN 2 lần liên tiếp cho cùng 1 đơn: lần 1 trả `RspCode: "00"` và gửi đúng 1 email vào Mailpit; lần 2 trả `RspCode: "02"` và không gửi trùng email.
+   - Gọi IPN 2 lần liên tiếp cho cùng 1 đơn: lần 1 trả `RspCode: "00"` và gửi đúng 1 email tới người đặt; lần 2 trả `RspCode: "02"` và không gửi trùng email.
 3. **Soát vé QR đồng thời (`SD02` – `FR44`, `FR45`)**:
    - `TicketOrderRepository::markUsed` thực hiện câu `UPDATE` nguyên tử kèm điều kiện `status = 'PAID' AND visit_date = VN_NOW::date`. Khi 2 thiết bị quầy vé gửi `POST /api/v1/check-in` cùng một mã QR trong cùng một mili-giây, chỉ duy nhất 1 request cập nhật được `affectedRows() == 1` (`valid: true`), request thứ hai nhận `valid: false` với lý do đã sử dụng.
 
@@ -218,8 +218,8 @@ Dự án áp dụng **kiểm tra tĩnh không cần chạy hệ thống** ở 4 
 | Cổng kiểm soát | Tiêu chí Vào (Entry Criteria) | Tiêu chí Ra (Exit Criteria) |
 |---|---|---|
 | **Mức Đơn vị (Unit)** | Mã nguồn C++20 biên dịch sạch không lỗi; `flutter analyze` không có error | 100% test cases trong `backend/tests/*.cc` và `frontend/test/*.dart` PASS; CI workflow xanh |
-| **Mức Tích hợp & Hệ thống** | Stack Docker (`db`, `backend`, `mailpit`) khởi động thành công; `/api/health` và `/api/health/db` trả `200 OK`; đã chạy seed `01`–`05` và nạp ảnh/video nếu kiểm tra cổng công khai | `kiem-chung-he-thong-va-nfr.py` thoát mã `0` (100% kiểm tra NFR01, NFR03, NFR04, NFR06, NFR07, FR31, FR44 PASS) |
-| **Mức Chấp nhận (UAT)** | Hoàn tất System Test không còn lỗi mức Blocker/Critical; giao diện Flutter Web kết nối được Backend & Mailpit | Toàn bộ 22/22 US, 46/46 FR, 13/13 NFR trong [ma-tran-truy-vet-va-test-case.md](ma-tran-truy-vet-va-test-case.md) được nghiệm thu PASS bởi đại diện 7 tác nhân |
+| **Mức Tích hợp & Hệ thống** | Stack Docker (`db`, `backend`) khởi động thành công; `/api/health` và `/api/health/db` trả `200 OK`; đã chạy seed `01`–`06` và nạp ảnh/video nếu kiểm tra cổng công khai | `kiem-chung-he-thong-va-nfr.py` thoát mã `0` (100% kiểm tra NFR01, NFR03, NFR04, NFR06, NFR07, FR31, FR44 PASS) |
+| **Mức Chấp nhận (UAT)** | Hoàn tất System Test không còn lỗi mức Blocker/Critical; giao diện Flutter Web kết nối được Backend | Toàn bộ 22/22 US, 46/46 FR, 13/13 NFR trong [ma-tran-truy-vet-va-test-case.md](ma-tran-truy-vet-va-test-case.md) được nghiệm thu PASS bởi đại diện 7 tác nhân |
 
 ### 4.2. Hướng dẫn chạy toàn bộ bộ kiểm thử (Linux / Docker)
 
@@ -249,9 +249,10 @@ docker compose up --build -d
 curl -fsS http://localhost:8080/api/health
 curl -fsS http://localhost:8080/api/health/db
 
-# (Tùy chọn lần đầu) Nạp 57 ảnh và 24 video cho 36 hiện vật thật
+# (Tùy chọn lần đầu) Nạp 84 ảnh và 24 video cho 60 hiện vật thật
 DCSV_PASSWORD=123456789 python3 database/nap_anh_video.py http://localhost:8080
 
+# Script tự đăng ký một Thành viên mới (email @dcsv.test) để đặt vé; nên để trống SMTP_URL khi chạy
 # Chạy kiểm chứng hệ thống & NFR tự động (chế độ cơ bản)
 python3 docs/kiem-thu/kiem-chung-he-thong-va-nfr.py --base-url http://localhost:8080
 
@@ -259,9 +260,9 @@ python3 docs/kiem-thu/kiem-chung-he-thong-va-nfr.py --base-url http://localhost:
 python3 docs/kiem-thu/kiem-chung-he-thong-va-nfr.py --base-url http://localhost:8080 --vnpay-secret "<VNPAY_HASH_SECRET>" --threads 20
 ```
 
-#### Bước 4: Kiểm tra Frontend Web & Hộp thư giả Mailpit
+#### Bước 4: Kiểm tra Frontend Web & email
 ```bash
 cd frontend
 flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080
 ```
-Mở Mailpit tại `http://localhost:8025` để xác minh email đặt lại mật khẩu (`FR04`) và email vé kèm ảnh QR (`FR40`).
+Điền `SMTP_*` trong `.env`, đăng ký một Thành viên bằng email của chính mình rồi xác minh email đặt lại mật khẩu (`FR04`) và email vé kèm ảnh QR (`FR40`) trong hộp thư đó.

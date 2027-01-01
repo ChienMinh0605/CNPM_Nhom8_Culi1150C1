@@ -34,6 +34,12 @@ class MediaAssetRepository {
                                               std::string youtubeId,
                                               std::string title);
 
+  // Bản thuyết minh Nội bộ, thay bản cũ nếu có (mỗi hiện vật một bản).
+  static drogon::Task<MediaAsset> replaceAudio(drogon::orm::DbClientPtr db,
+                                               long artifactId,
+                                               std::string fileKey,
+                                               std::string contentType);
+
   static drogon::Task<MediaAsset> update(drogon::orm::DbClientPtr db, long id,
                                          MediaUpdateRequest request);
 

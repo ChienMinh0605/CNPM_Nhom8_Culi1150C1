@@ -1,4 +1,4 @@
-/// Chọn ảnh từ máy người dùng. Trên web mở hộp chọn file của trình duyệt;
+/// Chọn ảnh hoặc file thuyết minh từ máy người dùng. Trên web mở hộp chọn file của trình duyệt;
 /// nơi khác (test trên VM) không có, trang nhận hàm giả thay vào.
 library;
 

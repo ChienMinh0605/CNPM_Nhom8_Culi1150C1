@@ -521,6 +521,8 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
                     'publicDescription': _body.text,
                   },
                   imageBuilder: authImageBuilder(_api),
+                  audioBuilder: (media) =>
+                      AuthAudio(api: _api, mediaId: media['id'] as int),
                 ),
               if (canEdit) ...[
                 if (_error != null) ...[

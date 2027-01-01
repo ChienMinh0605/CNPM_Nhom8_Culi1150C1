@@ -5,6 +5,8 @@
 Đồ án môn Công nghệ phần mềm – Nhóm 8 (`Culi1150C1`). Bản chạy thật: <https://dongchaysuvietcms.id.vn>.
 
 > **Trạng thái:** Đã hoàn thiện toàn bộ **6 Epics (`E01`–`E06`)**, **22 User Stories (`US01`–`US22`)**, **46 yêu cầu chức năng (`FR01`–`FR46`)** và **13 yêu cầu phi chức năng (`NFR01`–`NFR13`)**, kèm kiến trúc 4+1, ERD 12 bảng PostgreSQL 17, bộ dữ liệu mẫu thật và hệ thống kiểm thử V-Model 3 lớp.
+>
+> **Mở rộng sau bảo vệ (E07):** nhãn QR cạnh hiện vật (`US23`) và thuyết minh giọng nói (`US25`).
 
 ---
 
@@ -28,16 +30,16 @@ Tác nhân: Quản trị viên (`ADMIN`), Quản lý bảo tàng (`MANAGER`), Ch
 ## Kiến trúc tổng quan & Công nghệ
 
 - **Kiến trúc:** Tách biệt Frontend – Backend qua REST API (`NFR12`), tổ chức theo Mô hình 4+1 (`docs/thiet-ke/kien-truc.md`), Backend phân tầng một chiều `Controller → Service → Repository → Model / Integration / Utils`, Frontend dùng Observer Pattern (`Session extends ChangeNotifier`, `ListenableBuilder`, `GoRouter`).
-- **CSDL & Dữ liệu thật:** PostgreSQL 17 (`postgres:17-alpine`, 12 bảng vật lý, `unaccent`, `EXCLUDE USING gist`, `SELECT ... FOR UPDATE`), nạp sẵn **5 khu trưng bày**, **36 hiện vật lịch sử Việt Nam**, **57 ảnh**, **24 video YouTube**, **4 triển lãm** (`2 CURRENT`, `1 UPCOMING`, `1 PAST`), **4 loại vé** và **6 tài khoản thử** (đủ 6 vai trò).
+- **CSDL & Dữ liệu thật:** PostgreSQL 17 (`postgres:17-alpine`, 12 bảng vật lý, `unaccent`, `EXCLUDE USING gist`, `SELECT ... FOR UPDATE`), nạp sẵn **5 khu trưng bày**, **60 hiện vật lịch sử Việt Nam**, **84 ảnh**, **24 video YouTube**, **4 triển lãm** (`2 CURRENT`, `1 UPCOMING`, `1 PAST`), **4 loại vé** và **5 tài khoản thử** cho 5 vai trò nội bộ (Thành viên tự đăng ký bằng email).
 
 | Thành phần | Công nghệ / Triển khai |
 |---|---|
 | **Giao diện** | Flutter Web (`>= 3.47.0` / Dart `^3.13.0`): cổng công khai, trang quản trị, màn hình soát vé (`mobile_scanner`, `qr_flutter`, `go_router`) |
 | **Backend** | C++20 + Drogon REST API (`dcsv_core`, `dcsv_models`, `dcsv_server`), `libqrencode`, OpenSSL HMAC, bcrypt (`libxcrypt`), `ExpiredOrderJob` |
 | **CSDL** | PostgreSQL 17 (`postgres:17-alpine`, extension `unaccent`, kiểu `timerange`) |
-| **Hạ tầng Docker** | `docker-compose.yml` gồm **3 containers**: `db` (`:5432`), `backend` (`:8080`, volume `media_data:/data/media`), `mailpit` (`:8025` Web UI / `:1025` SMTP) |
-| **Tích hợp ngoài** | `PaymentGateway` → `VnpayGateway` (VNPay Sandbox), `EmailSender` → `Mailer` (SMTP qua `libcurl`: Mailpit khi phát triển / Gmail SMTP khi triển khai), `ImageStorage` → `MediaStorage` |
-| **Kiểm thử (V&V)** | 3 lớp: **12 file GoogleTest C++** (`backend/tests`), **13 file Flutter test** (`frontend/test`), **System & NFR Python script** (`docs/kiem-thu/kiem-chung-he-thong-va-nfr.py`) |
+| **Hạ tầng Docker** | `docker-compose.yml` gồm **2 containers**: `db` (`:5432`), `backend` (`:8080`, volume `media_data:/data/media`) |
+| **Tích hợp ngoài** | `PaymentGateway` → `VnpayGateway` (VNPay Sandbox), `EmailSender` → `Mailer` (Gmail SMTP qua `libcurl`), `ImageStorage` → `MediaStorage` |
+| **Kiểm thử (V&V)** | 3 lớp: **13 file GoogleTest C++** (`backend/tests`), **14 file Flutter test** (`frontend/test`), **System & NFR Python script** (`docs/kiem-thu/kiem-chung-he-thong-va-nfr.py`) |
 
 ---
 
@@ -57,15 +59,16 @@ backend/            Máy chủ REST C++20 + Drogon
 frontend/           Giao diện Flutter Web
   lib/core          Cấu hình, ApiClient, Session (ChangeNotifier), GoRouter, Theme, Formatters
   lib/features      portal (cổng công khai & mua vé), auth, admin, checkin
-  test              13 bộ Unit & Widget Test (flutter test)
+  test              14 bộ Unit & Widget Test (flutter test)
 database/           Tài nguyên CSDL & dữ liệu mẫu
-  init/             01_extensions.sql .. 05_seed_trien_lam.sql (36 hiện vật, 4 triển lãm, 4 loại vé, 6 tài khoản)
-  anh-hien-vat/     57 ảnh & video.json (24 video YouTube)
+  init/             01_extensions.sql .. 07_thuyet_minh.sql (60 hiện vật, 4 triển lãm, 4 loại vé, 5 tài khoản nội bộ)
+  anh-hien-vat/     84 ảnh & video.json (24 video YouTube)
   anh-bia-khu/      5 ảnh bìa khu trưng bày & nguon.json (nguồn, giấy phép)
   nap_anh_video.py  Script nạp ảnh và video vào backend qua API
+  tao_thuyet_minh.py, nap_thuyet_minh.py  Tạo file thuyết minh bằng VieNeu-TTS rồi nạp qua API
 docs/               Tài liệu đặc tả, kiến trúc 4+1, ERD, API, UML, V-Model, RTM, backlog, báo cáo & slide
 deploy/             Caddyfile.tunnel: phục vụ Flutter Web và chuyển tiếp /api/* khi triển khai
-docker-compose.yml  3 containers: db (PostgreSQL 17) + backend (:8080) + mailpit (:8025)
+docker-compose.yml  2 containers: db (PostgreSQL 17) + backend (:8080)
 docker-compose.cloudflare.yml  Thêm web (Caddy) + cloudflared để chạy HTTPS
 ```
 
@@ -90,7 +93,7 @@ cp .env.example .env
 
 Mở `.env` và đổi `POSTGRES_PASSWORD`, `JWT_SECRET` (cùng `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` nếu chạy thanh toán VNPay Sandbox).
 
-### 2. Khởi động CSDL, Backend, Mailpit và nạp ảnh/video
+### 2. Khởi động CSDL, Backend và nạp ảnh/video
 
 ```bash
 docker compose up --build -d
@@ -105,13 +108,14 @@ curl http://localhost:8080/api/health/db
 
 Kết quả mong đợi: `{"service":"dcsv-backend","status":"ok"}` và `{"database":"ok"}`.
 
-Nạp **57 ảnh** và **24 video YouTube** cho 36 hiện vật thật (lần đầu khi volume còn trống; chạy lại nhiều lần vẫn an toàn):
+Nạp **84 ảnh**, **24 video YouTube** và **60 bài thuyết minh** cho 60 hiện vật thật (lần đầu khi volume còn trống; chạy lại nhiều lần vẫn an toàn):
 
 ```bash
 DCSV_PASSWORD=123456789 python3 database/nap_anh_video.py http://localhost:8080
+DCSV_PASSWORD=123456789 python3 database/nap_thuyet_minh.py http://localhost:8080
 ```
 
-Email do backend gửi (đặt lại mật khẩu, email vé kèm QR) được chuyển vào Mailpit khi phát triển, xem tại `http://localhost:8025`.
+Muốn nhận email (đặt lại mật khẩu, vé kèm QR) thì điền các biến `SMTP_*` trong `.env` rồi thử bằng tài khoản đăng ký với email của chính bạn. Để trống `SMTP_URL` thì backend không gửi thư, chỉ ghi lỗi vào log.
 
 ### 3. Chạy Frontend (Flutter Web)
 
@@ -134,7 +138,7 @@ cd frontend && flutter build web --release --pwa-strategy=none --dart-define=API
 docker compose -f docker-compose.yml -f docker-compose.cloudflare.yml up --build -d
 ```
 
-Trước khi mở cho người ngoài, phải đổi mật khẩu hoặc xóa 6 tài khoản thử (xem [database/README.md](database/README.md)).
+Trước khi mở cho người ngoài, phải đổi mật khẩu hoặc xóa 5 tài khoản thử (xem [database/README.md](database/README.md)).
 
 ---
 
@@ -180,7 +184,7 @@ Chi tiết chiến lược V-Model và 33 ca kiểm thử hệ thống xem tại
 | [Danh mục tài liệu & Sơ đồ UML](docs/README.md) | Tổng hợp sơ đồ tổng quan (Hình 1), 12 sơ đồ UML (Hình 2–13), ERD (Hình 14), V-Model (Hình 15) |
 | [Kế hoạch kiểm thử V-Model](docs/kiem-thu/ke-hoach-kiem-thu-v-model.md) | Ánh xạ V-Model, phân biệt Verification/Validation, thiết kế ca kiểm thử EP/BVA/State |
 | [Ma trận truy vết & Test Case (RTM)](docs/kiem-thu/ma-tran-truy-vet-va-test-case.md) | Phủ 100% 22 US / 46 FR / 13 NFR và 33 ca kiểm thử trọng yếu |
-| [Nguồn dữ liệu hiện vật](docs/du-lieu/nguon-hien-vat.md) | Nguồn khảo cổ, hình ảnh, giấy phép của 36 hiện vật trong 5 khu |
+| [Nguồn dữ liệu hiện vật](docs/du-lieu/nguon-hien-vat.md) | Nguồn khảo cổ, hình ảnh, giấy phép của 60 hiện vật trong 5 khu |
 | [Backlog theo sprint](docs/quan-ly/backlog.md) | Tiến độ hoàn thiện 3 sprint và phân công thành viên |
 | [Quản lý rủi ro](docs/quan-ly/quan-ly-rui-ro.md) | 10 rủi ro chính, xác suất, hậu quả và biện pháp |
 | [Báo cáo cuối kỳ](docs/bao-cao/bao-cao-cuoi-ky.pdf) · [Slide](docs/bao-cao/slide-cuoi-ky.pdf) | Bản PDF nộp cuối kỳ, đã lược mã số sinh viên |

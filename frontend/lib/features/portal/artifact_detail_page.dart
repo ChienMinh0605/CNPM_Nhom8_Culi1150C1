@@ -54,6 +54,7 @@ class _ArtifactDetailPageState extends State<ArtifactDetailPage> {
                 child: ArtifactPublicView(
                   artifact: artifact,
                   imageBuilder: publicMediaImage,
+                  audioBuilder: publicAudio,
                   fullImageBuilder: publicMediaFull,
                 ),
               ),

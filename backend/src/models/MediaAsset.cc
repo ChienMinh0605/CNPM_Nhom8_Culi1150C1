@@ -25,7 +25,7 @@ Json::Value MediaAsset::toJson() const {
   json["visibility"] = visibility;
   json["sortOrder"] = sortOrder;
   json["isCover"] = isCover;
-  if (isImage()) {
+  if (hasFile()) {
     json["contentType"] = contentType;
   } else {
     json["youtubeId"] = youtubeId;

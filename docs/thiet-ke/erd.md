@@ -16,8 +16,8 @@ Lược đồ gồm **12 bảng vật lý** thuộc 4 phân hệ (`E01`, `E02`, 
 - **Extension:** `unaccent` ([01_extensions.sql](../../database/init/01_extensions.sql)) phục vụ tìm kiếm tiếng Việt không dấu và không phân biệt hoa thường (`FR31`).
 - **Kiểu dữ liệu tùy biến:** `CREATE TYPE timerange AS RANGE (subtype = time)` ([02_schema.sql](../../database/init/02_schema.sql)) cho ràng buộc loại trừ chống chồng lấn khung giờ (`FR36`).
 - **Bộ dữ liệu hạt giống (Seed data):**
-  - [03_seed.sql](../../database/init/03_seed.sql): **6 tài khoản** thử (đủ 6 vai trò), **5 khu trưng bày** theo dòng thời gian (`KN`, `GT`, `RB`, `VN`, `HT`) và **4 loại vé** (*Người lớn*, *Sinh viên*, *Trẻ em*, *Người cao tuổi*).
-  - [04_seed_hien_vat.sql](../../database/init/04_seed_hien_vat.sql): **36 hiện vật lịch sử Việt Nam** đã xuất bản kèm mô tả chuyên môn, mô tả công chúng và thuyết minh cho 5 khu (được bổ sung **57 ảnh** và **24 video YouTube** qua [nap_anh_video.py](../../database/nap_anh_video.py)).
+  - [03_seed.sql](../../database/init/03_seed.sql): **5 tài khoản** thử cho 5 vai trò nội bộ (Thành viên tự đăng ký), **5 khu trưng bày** theo dòng thời gian (`KN`, `GT`, `RB`, `VN`, `HT`) và **4 loại vé** (*Người lớn*, *Sinh viên*, *Trẻ em*, *Người cao tuổi*).
+  - [04_seed_hien_vat.sql](../../database/init/04_seed_hien_vat.sql) & [06_seed_hien_vat_bo_sung.sql](../../database/init/06_seed_hien_vat_bo_sung.sql): **60 hiện vật lịch sử Việt Nam** đã xuất bản kèm mô tả chuyên môn, mô tả công chúng và thuyết minh cho 5 khu (được bổ sung **84 ảnh** và **24 video YouTube** qua [nap_anh_video.py](../../database/nap_anh_video.py)).
   - [05_seed_trien_lam.sql](../../database/init/05_seed_trien_lam.sql): **4 triển lãm** mẫu (`2 CURRENT`, `1 UPCOMING`, `1 PAST`) liên kết tới các hiện vật qua `exhibition_items`.
 
 ---
@@ -74,6 +74,7 @@ Lược đồ gồm **12 bảng vật lý** thuộc 4 phân hệ (`E01`, `E02`, 
 | `artifacts` | `INDEX` | `artifacts_zone (zone_id)`, `artifacts_status (status)`, `artifacts_editor (editor_id)` | Tăng tốc lọc cổng công khai, hàng chờ duyệt và `Nội dung của tôi` (`NFR01`) |
 | `media_assets` | `CHECK` (định dạng & NFR13) | `type IN ('IMAGE','VIDEO')`; `visibility IN ('PUBLIC','INTERNAL')`; `type <> 'IMAGE' OR (file_key IS NOT NULL AND content_type IS NOT NULL)`; `type <> 'VIDEO' OR youtube_id IS NOT NULL`; `visibility = 'INTERNAL' OR (source <> '' AND license <> '')`; `NOT is_cover OR type = 'IMAGE'` | Ngăn dữ liệu mồ côi giữa ảnh/video; ép buộc ảnh `PUBLIC` phải có nguồn & giấy phép (`NFR13`); chỉ `IMAGE` mới được làm ảnh đại diện |
 | `media_assets` | `UNIQUE INDEX media_assets_one_cover` | `ON media_assets (artifact_id) WHERE is_cover` | Partial unique index bảo đảm mỗi hiện vật có **tối đa 1 ảnh đại diện** |
+| `media_assets` | `CHECK` & `UNIQUE INDEX media_assets_one_audio` (`07_thuyet_minh.sql`) | `type` nhận thêm `'AUDIO'`; `type <> 'AUDIO' OR (file_key IS NOT NULL AND content_type IS NOT NULL)`; `ON media_assets (artifact_id) WHERE type = 'AUDIO'` | Mỗi hiện vật có **tối đa 1 bản thuyết minh** (`FR49`) |
 | `media_assets` | `INDEX media_assets_artifact` | `ON media_assets (artifact_id, sort_order)` | Tải danh sách tài nguyên đúng thứ tự hiển thị |
 | `exhibitions` | `CHECK` & `INDEX` | `title <> ''`; `end_date > start_date`; `status IN (...)`; `exhibitions_status (status, start_date)`, `exhibitions_editor (editor_id)` | Bảo đảm ngày kết thúc sau ngày bắt đầu (`FR25`) và truy vấn giai đoạn `CURRENT`/`UPCOMING`/`PAST` (`FR33`) |
 | `exhibition_items` | `INDEX exhibition_items_artifact` | `ON exhibition_items (artifact_id)` | Tăng tốc truy vấn liên kết hiện vật – triển lãm |

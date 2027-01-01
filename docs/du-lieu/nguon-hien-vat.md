@@ -1,8 +1,9 @@
 # Nguồn dữ liệu hiện vật và khu trưng bày
 
-Dữ liệu trong `database/init/04_seed_hien_vat.sql`. Hiện vật đều có thật; bảo tàng DCSV là giả định,
+Dữ liệu trong `database/init/04_seed_hien_vat.sql` (36 hiện vật đầu) và `06_seed_hien_vat_bo_sung.sql` (24 hiện vật
+bổ sung, mã từ `0008` hoặc `0009` tới `0012` mỗi khu). Hiện vật đều có thật; bảo tàng DCSV là giả định,
 bản gốc nằm ở bảo tàng ghi trong từng mục. Bài viết tự viết lại từ các nguồn dưới đây.
-Wikipedia chỉ dùng để tìm đầu mối, không dùng làm nguồn chính.
+Wikipedia chỉ dùng để tìm đầu mối, không dùng làm nguồn chính (riêng 24 hiện vật bổ sung có tra số quyết định công nhận ở đó).
 
 Ảnh nằm trong `database/anh-hien-vat/` (danh sách `anh.json`, video `video.json`), nạp vào hệ thống
 bằng `database/nap_anh_video.py`; ảnh đặt Công khai, ghi nguồn và giấy phép như bảng (NFR13).
@@ -194,6 +195,115 @@ Nguồn lệch nhau: Niên đại: Nhân Dân ghi thế kỷ 3–2 TCN (cách na
 |---|---|---|
 | `DCSV-KN-0007-1.jpg` | [Nội dung: Tuyết Loan; Ảnh: Tuyết Loan, Vương Anh, Ngọc Trâm; ảnh và tư liệu: Bảo tàng Lịch sử Quốc gia, Bảo tàng Hà Nội, Hoàng thành Thăng Long, Khu di tích Cổ Loa, Sở VHTT Hà Nội, TTXVN (không ghi riêng từng ảnh), Báo Nhân Dân (special.nhandan.vn, 29/10/2024)](https://special.nhandan.vn/nhung-bao-vat-quoc-gia-cua-ha-noi/index.html) | Bản quyền thuộc Báo Nhân Dân (special.nhandan.vn, 29/10/2024); dùng phi thương mại cho đồ án học tập |
 | `DCSV-KN-0007-2.jpg` | [VNA (không ghi người chụp), VietnamPlus (TTXVN), 06/01/2021](https://en.vietnamplus.vn/co-loa-arrowhead-mould-collection-recognised-as-national-treasure/194341.vnp) | Bản quyền thuộc VietnamPlus (TTXVN), 06/01/2021; dùng phi thương mại cho đồ án học tập |
+
+### DCSV-KN-0008 · Mộ thuyền Việt Khê
+
+- Niên đại: Văn hóa Đông Sơn, cách nay khoảng 2.500 năm
+- Chất liệu: Thân cây gỗ khoét rỗng; đồ tùy táng bằng đồng, gỗ và da sơn
+- Kích thước: Dài 476 cm, rộng 77 cm, sâu 39 cm, cao cả nắp 60 cm
+- Nơi phát hiện: Cánh đồng ven sông Hàn, thôn Ngọc Khê (Việt Khê), xã Phù Ninh, huyện Thủy Nguyên, Hải Phòng; phát hiện năm 1961 cùng 4 mộ thuyền khác
+- Bản gốc: Bảo tàng Lịch sử Quốc gia, Hà Nội
+- Bảo vật quốc gia: Quyết định số 2599/QĐ-TTg ngày 30/12/2013 (đợt 2)
+
+Nguồn:
+
+- Bảo tàng Lịch sử Quốc gia, [National Treasures: The Việt Khê boat-shaped coffin](https://baotanglichsu.vn/en/Articles/1004/75068/national-treasures-the-viet-khe-boat-shaped-coffin.html) – chất liệu, đồ tùy táng, muôi đồng, tục chia của
+- Báo Đại Đoàn Kết, [Bảo vật quốc gia về hình thức táng cổ](https://daidoanket.vn/bao-vat-quoc-gia-ve-hinh-thuc-tang-co-10077934.html) – nơi và năm phát hiện, ký hiệu M2
+- Kiến Thức, [Tận mục ngôi mộ cổ xưa nhất Việt Nam](https://kienthuc.net.vn/kho-tri-thuc/tan-muc-ngoi-mo-co-xua-nhat-viet-nam-620142.html) – kích thước, cấu tạo, danh mục đồ tùy táng
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Số đồ tùy táng: bảo tàng và Đại Đoàn Kết ghi hơn 100, Kiến Thức ghi 107.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-KN-0008-1.jpg` | [Gary Todd, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dong_Son_Boat_Coffin_with_Bronze_Funerary_Artifacts_a.jpg) | CC0 |
+| `DCSV-KN-0008-2.jpg` | [Gary Todd, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dong_Son_Boat_Coffin_with_Bronze_Funerary_Artifacts_b.jpg) | CC0 |
+
+### DCSV-KN-0009 · Trống đồng Cổ Loa
+
+- Niên đại: Văn hóa Đông Sơn
+- Chất liệu: Đồng
+- Kích thước: —
+- Nơi phát hiện: Khu Mả Tre, xã Cổ Loa, huyện Đông Anh, Hà Nội; phát hiện ngày 21/6/1982 khi hạ thấp ruộng lúa
+- Bản gốc: Bảo tàng Hà Nội
+- Bảo vật quốc gia: Quyết định số 2382/QĐ-TTg ngày 25/12/2015 (đợt 4)
+
+Nguồn:
+
+- Trung tâm Bảo tồn Di sản Thăng Long – Hà Nội, [Ma Tre relic (Co Loa commune)](https://hoangthanhthanglong.vn/en/ma-tre-relic-co-loa-commune/) – ngày phát hiện, danh mục 247 hiện vật
+- Báo Văn hóa, [Chiêm ngưỡng Bảo vật quốc gia Trống đồng Cổ Loa tại Bảo tàng Hà Nội](https://baovanhoa.vn/van-hoa/chiem-nguong-bao-vat-quoc-gia-trong-dong-co-loa-tai-bao-tang-ha-noi-90878.html) – nơi lưu giữ, danh hiệu
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+> Cần xem lại: Chưa tìm được nguồn tin cậy cho kích thước nên để trống. Hai câu hỏi về mục đích cất giấu là gợi mở của người viết bài.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-KN-0009-1.jpg` | [Daaé, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Co_Loa_drums.JPG) | Public domain |
+
+### DCSV-KN-0010 · Sưu tập đàn đá Bình Đa
+
+- Niên đại: Thời tiền sử, cách nay khoảng 3.000 năm (có nguồn ghi 3.500–4.000 năm)
+- Chất liệu: Đá
+- Kích thước: 51 thanh, đoạn
+- Nơi phát hiện: Di chỉ Bình Đa, phường An Bình, thành phố Biên Hòa, Đồng Nai; khai quật năm 1979 và 1983
+- Bản gốc: Bảo tàng Đồng Nai
+- Bảo vật quốc gia: Quyết định số 41/QĐ-TTg ngày 30/01/2023 (đợt 11)
+
+Nguồn:
+
+- Báo Nhân Dân, [Đồng Nai: Công bố Bảo vật quốc gia Sưu tập đàn đá Bình Đa](https://nhandan.vn/dong-nai-cong-bo-bao-vat-quoc-gia-suu-tap-dan-da-binh-da-post753518.html) – số quyết định, 51 thanh đoạn, nơi khai quật, ý nghĩa niên đại
+- Tuổi Trẻ, [Công bố bảo vật quốc gia Sưu tập đàn đá Bình Đa](https://tuoitre.vn/cong-bo-bao-vat-quoc-gia-suu-tap-dan-da-binh-da-20230519123428455.htm) – hình dáng, kỹ thuật ghè, niên đại 3.500–4.000 năm
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Niên đại: danh sách bảo vật ghi 3.000 năm, Tuổi Trẻ ghi 3.500–4.000 năm.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-KN-0010-1.jpg` | [Hoangkid, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Binh_Da_Lithophone.jpg) | CC BY-SA 4.0 |
+
+### DCSV-KN-0011 · Bình gốm Đầu Rằm
+
+- Niên đại: Văn hóa Phùng Nguyên muộn, cách nay khoảng 3.400–3.000 năm
+- Chất liệu: Đất sét pha vụn vỏ nhuyễn thể, áo gốm màu đỏ sẫm
+- Kích thước: Cao 25,3 cm; đường kính miệng 6,5 cm; đế vuông cạnh 6,8 cm; nặng khoảng 1 kg
+- Nơi phát hiện: Hốc đá núi Đầu Rằm, xã Hoàng Tân, huyện Yên Hưng (nay là Quảng Yên), Quảng Ninh; tháng 1/1998
+- Bản gốc: Bảo tàng tỉnh Quảng Ninh
+- Bảo vật quốc gia: Quyết định số 1821/QĐ-TTg ngày 25/12/2018 (đợt 7)
+
+Nguồn:
+
+- VnExpress, [Bảo vật hơn 3.000 tuổi](https://vnexpress.net/bao-vat-hon-3-000-tuoi-4111827.html) – người phát hiện, kích thước, kỹ thuật làm gốm và nung
+- VietnamPlus (TTXVN), [Bình gốm và hộp vàng ở Quảng Ninh được công nhận là bảo vật quốc gia](https://www.vietnamplus.vn/binh-gom-va-hop-vang-o-quang-ninh-duoc-cong-nhan-la-bao-vat-quoc-gia-post565436.vnp) – niên đại, đợt công nhận
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Người phát hiện: VnExpress ghi người dân tìm thấy rồi bảo tàng sưu tầm; VietnamPlus ghi đoàn cán bộ Viện Khảo cổ học phát hiện.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-KN-0011-1.jpg` | [Hoangkid, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dau_Ram_pottery_pot.jpg) | CC BY-SA 4.0 |
+
+### DCSV-KN-0012 · Kiếm ngắn Núi Nưa
+
+- Niên đại: Văn hóa Đông Sơn, cách nay khoảng 2.000 năm (có nguồn ghi đầu thế kỷ 3)
+- Chất liệu: Đồng
+- Kích thước: Dài 46,5 cm, rộng 5 cm; cán dài 18 cm; nặng 620 g
+- Nơi phát hiện: Chân núi Nưa, xã Tân Ninh, huyện Triệu Sơn, Thanh Hóa; sưu tầm năm 1961
+- Bản gốc: Bảo tàng tỉnh Thanh Hóa
+- Bảo vật quốc gia: Quyết định số 2599/QĐ-TTg ngày 30/12/2013 (đợt 2)
+
+Nguồn:
+
+- Báo Đại Đoàn Kết, [Cận cảnh 3 bảo vật quốc gia gắn liền với mảnh đất xứ Thanh](https://daidoanket.vn/anh-can-canh-3-bao-vat-quoc-gia-gan-lien-voi-manh-dat-xu-thanh-10266217.html) – kích thước, mô tả, theo tài liệu Bảo tàng Thanh Hóa
+- Báo Thanh tra, [Thanh kiếm tượng người đẹp nhất Việt Nam](https://thanhtra.com.vn/van-hoa-the-thao-BE2162E3A/thanh-kiem-tuong-nguoi-dep-nhat-viet-nam-FF892F15.html) – năm sưu tầm, trang phục, niên đại đầu thế kỷ 3
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Niên đại: Đại Đoàn Kết ghi khoảng 2.000 năm, Thanh tra ghi đầu thế kỷ 3. Kích thước: có nguồn ghi 46,5 cm là chiều dài kiếm, có nguồn ghi là chiều dài lưỡi.
+
+> Cần xem lại: Ảnh chụp tại Bảo tàng Lịch sử Quốc gia, có thể là bản sao hoặc lúc hiện vật được mượn trưng bày; cần đối chiếu với bản ở Thanh Hóa.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-KN-0012-1.jpg` | [Gary Todd, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nua_mountain_short_sword.jpg) | CC0 |
 
 ## GT – Giao thoa (179 TCN – 938)
 
@@ -411,6 +521,93 @@ Nguồn:
 |---|---|---|
 | `DCSV-GT-0008-1.jpg` | [Daderot, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Buddha,_Loi_My,_Dong_Thap,_4th-6th_century_AD,_trai_wood_-_Museum_of_Vietnamese_History_-_Ho_Chi_Minh_City_-_DDSC06064.JPG) | Public domain |
 
+### DCSV-GT-0009 · Tượng Bồ tát Tara (Đồng Dương)
+
+- Niên đại: Thế kỷ 9 – đầu thế kỷ 10, văn hóa Chăm Pa
+- Chất liệu: Đồng
+- Kích thước: Cao gần 1,15 m
+- Nơi phát hiện: Gần Phật viện Đồng Dương, xã Bình Định, huyện Thăng Bình, Quảng Nam; người dân phát hiện năm 1978
+- Bản gốc: Bảo tàng Điêu khắc Chăm Đà Nẵng
+- Bảo vật quốc gia: Quyết định số 1426/QĐ-TTg ngày 01/10/2012 (đợt 1)
+
+Nguồn:
+
+- Cổng thông tin du lịch Đà Nẵng (Bảo tàng Điêu khắc Chăm), [Tượng Laskmindra Lokeshvara / Tara](https://danangfantasticity.com/bao-tang-dieu-khac-cham-da-nang/tuong-laskmindra-lokeshvara-tara) – năm và nơi phát hiện, chiều cao, mô tả, tranh luận tên gọi
+- Tuổi Trẻ, [Đưa đóa sen và con ốc về hiện vật gốc Bồ tát Tara](https://tuoitre.vn/tuong-bo-tac-tara.html) – bàn giao hai vật cầm tay
+- VnExpress, [Sen về trên tay Bồ tát](https://vnexpress.net/sen-ve-tren-tay-bo-tat-5002055.html) – câu chuyện lúc phát hiện
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Chiều cao: trang của bảo tàng ghi gần 1,15 m, một số báo ghi 129,3 cm.
+
+> Cần xem lại: Ảnh được người chụp ghi là bản sao trưng bày của bảo tàng.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-GT-0009-1.jpg` | [Daderot, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Boddhisattva_Tara,_view_1,_Dong_Duong,_late_9_to_early_10th_century,_Quang_Nam,_bronze_-_Museum_of_Cham_Sculpture_-_Danang,_Vietnam_-_DSC01735.JPG) | CC0 |
+
+### DCSV-GT-0010 · Đài thờ Trà Kiệu
+
+- Niên đại: Thế kỷ 7–8, văn hóa Chăm Pa (có ý kiến xếp muộn hơn)
+- Chất liệu: Sa thạch
+- Kích thước: Cao 128 cm, dài 190 cm, rộng 190 cm
+- Nơi phát hiện: Kinh đô cổ Trà Kiệu, Quảng Nam
+- Bản gốc: Bảo tàng Điêu khắc Chăm Đà Nẵng
+- Bảo vật quốc gia: Quyết định số 1426/QĐ-TTg ngày 01/10/2012 (đợt 1)
+
+Nguồn:
+
+- Cổng thông tin du lịch Đà Nẵng (Bảo tàng Điêu khắc Chăm), [Đài thờ Trà Kiệu](https://danangfantasticity.com/bao-tang-dieu-khac-cham-da-nang/dai-tho-tra-kieu) – cấu tạo, 61 nhân vật, các cách giải thích
+- Báo Văn hóa, [Đài thờ Trà Kiệu, bản trường ca cuộc đời Đức Phật](https://baovanhoa.vn/van-hoa/ban-truong-ca-tren-da-ve-cuoc-doi-duc-phat-190707.html) – kích thước, niên đại, cách giải mã mới
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Năm phát hiện: các nguồn ghi 1901 hoặc 1918, nên không nêu trong bài. Nội dung phù điêu chưa thống nhất.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-GT-0010-1.jpg` | [Daderot, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Altar_22.2,_view_1,_Tra_Kieu,_7th-8th_century,_Quang_Nam_-_Museum_of_Cham_Sculpture_-_Danang,_Vietnam_-_DSC01647.JPG) | CC0 |
+
+### DCSV-GT-0011 · Tượng Ganesha Mỹ Sơn E5
+
+- Niên đại: Thế kỷ 7–8, văn hóa Chăm Pa
+- Chất liệu: Sa thạch
+- Kích thước: Cao 95 cm, dài 48 cm, rộng 34 cm
+- Nơi phát hiện: Tháp E5, khu di tích Mỹ Sơn, Quảng Nam; Viện Viễn Đông Bác Cổ phát hiện năm 1903
+- Bản gốc: Bảo tàng Điêu khắc Chăm Đà Nẵng (từ năm 1918)
+- Bảo vật quốc gia: Quyết định số 2283/QĐ-TTg ngày 31/12/2020 (đợt 9)
+
+Nguồn:
+
+- Cổng thông tin du lịch Đà Nẵng (Bảo tàng Điêu khắc Chăm), [Thần Ganesha](https://danangfantasticity.com/bao-tang-dieu-khac-cham-da-nang/than-ganesha) – tư thế, bốn tay, vật cầm, trang phục
+- VietTimes, [Ngắm 2 bảo vật Quốc gia ở Đà Nẵng vừa được công nhận](https://viettimes.vn/anh-ngam-2-bao-vat-quoc-gia-o-da-nang-vua-duoc-cong-nhan-post141753.html) – kích thước, năm phát hiện, năm đưa về bảo tàng
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Niên đại: VietTimes ghi thế kỷ 7, danh sách bảo vật ghi thế kỷ 7–8.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-GT-0011-1.jpg` | [Daderot, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ganesh,_My_Son_E5,_7th_century,_Quang_Nam_-_Museum_of_Cham_Sculpture_-_Danang,_Vietnam_-_DSC01715.JPG) | CC0 |
+
+### DCSV-GT-0012 · Tượng thần Surya (Ba Thê)
+
+- Niên đại: Khoảng thế kỷ 6–7, văn hóa Óc Eo
+- Chất liệu: Sa thạch
+- Kích thước: —
+- Nơi phát hiện: Ba Thê, An Giang
+- Bản gốc: Bảo tàng Lịch sử Thành phố Hồ Chí Minh
+- Bảo vật quốc gia: Quyết định số 1426/QĐ-TTg ngày 01/10/2012 (đợt 1)
+
+Nguồn:
+
+- Bảo tàng Lịch sử Thành phố Hồ Chí Minh, [Surya God](https://baotanglichsutphcm.com.vn/en-US/surya-god) – mô tả, chất liệu, nơi tìm thấy, số quyết định
+- Kiến Thức, [Khám phá nơi lưu giữ cả chục Bảo vật quốc gia ở Sài Gòn](https://kienthuc.net.vn/kho-tri-thuc/kham-pha-noi-luu-giu-ca-chuc-bao-vat-quoc-gia-o-sai-gon-1629993.html) – niên đại
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+> Cần xem lại: Chưa tìm được nguồn cho kích thước nên để trống.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-GT-0012-1.jpg` | [Daderot, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Surya_(sun_god),_Nui_Ba_The,_An_Giang,_6th-7th_century,_sandstone_-_Museum_of_Vietnamese_History_-_Ho_Chi_Minh_City_-_DDSC06075.JPG) | Public domain |
+
 ## RB – Rồng bay (938 – 1407)
 
 > Cần xem lại: Khoảng trống 1407–1427 (thuộc Minh và khởi nghĩa Lam Sơn) đang nằm giữa khu RB (đến 1407) và khu VN (từ 1428). Đề xuất: không đổi period_range của RB; thay vào đó để khu VN mở đầu bằng một 'phòng dẫn' về 1407–1427 (ách đô hộ nhà Minh, các cuộc khởi nghĩa của nhà Hậu Trần, khởi nghĩa Lam Sơn 1418–1427) và đổi period_range của VN thành '1407 – 1802' hoặc ghi chú 'kể cả giai đoạn 1407–1427'. Lý do: khởi nghĩa Lam Sơn là tiền đề trực tiếp của nhà Lê sơ, các hiện vật liên quan (bia Vĩnh Lăng, Lam Kinh) đã thuộc khu VN, còn khu RB kết thúc tự nhiên ở thất bại của nhà Hồ. Phương án khác: kéo RB tới 1427 để cả cuộc kháng chiến chống Minh nằm trong khu 'chống ngoại xâm', nhưng khi đó RB sẽ thiếu hiện vật cho giai đoạn này. Nhóm đã chọn ngày 28/11/2026: giữ RB đến 1407, đổi period_range của VN thành 1407 – 1802. Ngoài ra, các nguồn lệch nhau về năm quân Minh sang: bài Bảo tàng Lịch sử quốc gia về Lê Thái Tổ ghi 1405, kết quả tìm kiếm từ các nguồn khác ghi 1406; phần mô tả chỉ dùng mốc 1407 (nhà Hồ thất bại) vì các nguồn thống nhất. Về năm Đinh Bộ Lĩnh thống nhất đất nước, có nguồn địa phương ghi cuối năm 967, bài của Bảo tàng Lịch sử quốc gia ghi 968; mô tả chỉ dùng mốc 968 (lên ngôi).
@@ -612,6 +809,107 @@ Nguồn lệch nhau: Danh mục dsvh.gov.vn ghi ngày Quyết định 1426/QĐ-T
 |---|---|---|
 | `DCSV-RB-0007-1.jpg` | [Gary Todd, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tran_Dynasty_Bronze_Official_Seal,_1377.jpg) | CC0 |
 | `DCSV-RB-0007-2.jpg` | The imperial government of the Trần Dynasty., Wikimedia Commons (https://commons.wikimedia.org/wiki/File:M%C3%B4n_H%E1%BA%A1_S%E1%BA%A3nh_%E1%BA%A5n_(%E9%96%80%E4%B8%8B%E7%9C%81%E5%8D%B0)_print_-_B%E1%BA%A3o_t%C3%A0ng_l%E1%BB%8Bch_s%E1%BB%AD_Qu%E1%BB%91c_gia.jpg) | Public domain |
+
+### DCSV-RB-0008 · Cột đá chạm rồng chùa Dạm
+
+- Niên đại: Thời Lý, thế kỷ 11
+- Chất liệu: Đá
+- Kích thước: Khối dưới tiết diện 1,4 × 1,6 m; phần trụ tròn đường kính gần 1,3 m; ước nặng trên 50 tấn
+- Nơi phát hiện: Chùa Dạm, núi Dạm, Nam Sơn, Bắc Ninh
+- Bản gốc: Chùa Dạm, Bắc Ninh
+- Bảo vật quốc gia: Quyết định số 2089/QĐ-TTg ngày 25/12/2017 (đợt 6)
+
+Nguồn:
+
+- Giáo dục Việt Nam, [Kỳ quan cột đá chùa Dạm, Bắc Ninh](https://giaoduc.net.vn/ky-quan-cot-da-chua-dam-bac-ninh-post165542.gd) – trọng lượng ước tính, kích thước, mô tả rồng, các giả thuyết
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+> Cần xem lại: Trọng lượng là con số ước lượng. Bài chính dựa vào một nguồn báo.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-RB-0008-1.jpg` | [Không rõ tác giả, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:C%E1%BB%99t_%C4%91%C3%A1_Ch%C3%B9a_D%E1%BA%A1m.JPG) | CC BY-SA 3.0 |
+
+### DCSV-RB-0009 · Rồng đá đền thờ Lê Văn Thịnh (Xà thần)
+
+- Niên đại: Thời Lý, cuối thế kỷ 11 – đầu thế kỷ 12
+- Chất liệu: Đá
+- Kích thước: Rộng 1,37 m, cao 0,72 m
+- Nơi phát hiện: Khu đền thờ Lê Văn Thịnh, xã Đông Cứu, huyện Gia Bình, Bắc Ninh; phát hiện năm 1991
+- Bản gốc: Đền thờ Lê Văn Thịnh, Bắc Ninh
+- Bảo vật quốc gia: Quyết định số 2599/QĐ-TTg ngày 30/12/2013 (đợt 2)
+
+Nguồn:
+
+- VietnamPlus (TTXVN), [Đền thờ Thái sư Lê Văn Thịnh – Nơi lưu dấu vị Trạng nguyên khai khoa đất Bắc Ninh](https://www.vietnamplus.vn/den-tho-thai-su-le-van-thinh-noi-luu-dau-vi-trang-nguyen-khai-khoa-cua-dat-viet-post1119852.amp) – năm phát hiện, kích thước, mô tả
+- Viet Nam News, [Divine sculpture reveals tales from history](https://vietnamnews.vn/life-style/1690691/divine-sculpture-reveals-tales-from-history.html) – niên đại, câu chuyện Lê Văn Thịnh, các cách diễn giải
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Năm công nhận: VietnamPlus ghi 2014, quyết định ký ngày 30/12/2013.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-RB-0009-1.jpg` | [FC12P, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ran_than-Le_Van_Thinh.JPG) | Public domain |
+
+### DCSV-RB-0010 · Thống gốm hoa nâu thời Trần
+
+- Niên đại: Thời Trần, thế kỷ 13–14
+- Chất liệu: Gốm men trắng ngà, hoa văn tô nâu
+- Kích thước: Cao 57 cm, đường kính miệng 35 cm, đường kính đáy 34 cm
+- Nơi phát hiện: Khu đền Trần, Nam Định; tìm thấy khi đào giếng năm 1972
+- Bản gốc: Bảo tàng Lịch sử Quốc gia, Hà Nội
+- Bảo vật quốc gia: Quyết định số 2496/QĐ-TTg ngày 22/12/2016 (đợt 5)
+
+Nguồn:
+
+- Kiến Thức, [Cận cảnh các món đồ gốm sứ bảo vật hàng đầu Việt Nam](https://kienthuc.net.vn/di-san/can-canh-cac-mon-do-gom-su-bao-vat-hang-dau-viet-nam-1773085.html) – kích thước, năm và nơi tìm thấy, hoa văn
+- Bảo tàng Lịch sử Quốc gia, [Brown pattern and brown ceramics of Ly-Tran dynasties, 11th-14th century](https://baotanglichsu.vn/en/Articles/3181/18275/brown-pattern-and-brown-ceramics-of-ly-tran-dynasties-11th-14th-century.html) – đặc điểm gốm hoa nâu Lý – Trần
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-RB-0010-1.jpg` | [Gryffindor, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:National_Museum_Vietnamese_History_29_(cropped).jpg) | CC BY-SA 3.0 |
+| `DCSV-RB-0010-2.jpg` | [Gryffindor, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:National_Museum_Vietnamese_History_29.jpg) | CC BY-SA 3.0 |
+
+### DCSV-RB-0011 · Hộp vàng Ngọa Vân – Yên Tử
+
+- Niên đại: Thời Trần, thế kỷ 14
+- Chất liệu: Vàng
+- Kích thước: Cao 4,2 cm; nặng 56,44 g
+- Nơi phát hiện: Thôn Trại Lốc, xã An Sinh, huyện Đông Triều, Quảng Ninh; phát hiện ngày 21/6/2012
+- Bản gốc: Bảo tàng tỉnh Quảng Ninh
+- Bảo vật quốc gia: Quyết định số 1821/QĐ-TTg ngày 25/12/2018 (đợt 7)
+
+Nguồn:
+
+- Báo Đại Đoàn Kết, [Ngắm bảo vật quốc gia – Hộp vàng Ngọa Vân – Yên Tử tại Bảo tàng Quảng Ninh](https://daidoanket.vn/ngam-bao-vat-quoc-gia-hop-vang-ngoa-van-yen-tu-tai-bao-tang-quang-ninh-10264848.html) – ngày và người phát hiện, trọng lượng, quá trình bàn giao
+- VietNamNet, [Hộp vàng tìm thấy ở Ngọa Vân được công nhận là Bảo vật Quốc gia](https://vietnamnet.vn/hop-vang-tim-thay-o-ngoa-van-duoc-cong-nhan-la-bao-vat-quoc-gia-497444.html) – chiều cao, 11 cánh sen hình núi, giả thuyết bát Át già
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-RB-0011-1.jpg` | [Hoangkid, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ngoa_Van_-_Yen_Tu_gold_box.jpg) | CC BY-SA 4.0 |
+
+### DCSV-RB-0012 · Cọc gỗ trận Bạch Đằng
+
+- Niên đại: Thời Trần, thế kỷ 13 (trận Bạch Đằng năm 1288)
+- Chất liệu: Gỗ, chủ yếu là lim
+- Kích thước: Cọc ở bãi Yên Giang: đường kính 20–30 cm, dài 2,6–2,8 m, phần vạt nhọn dài 0,5–1 m
+- Nơi phát hiện: Các bãi cọc Yên Giang, Đồng Vạn Muối, Đồng Má Ngựa ở Quảng Yên, Quảng Ninh; phát hiện lần đầu năm 1953
+- Bản gốc: Khu di tích Chiến thắng Bạch Đằng, Quảng Ninh; một số cọc trưng bày ở các bảo tàng
+- Bảo vật quốc gia: không
+
+Nguồn:
+
+- Báo Nhân Dân, [Phát huy giá trị bãi cọc Bạch Đằng – Di sản lịch sử quan trọng](https://nhandan.vn/post-892992.html) – năm phát hiện, ba bãi cọc, đo C14, cách bảo quản
+- Tiền Phong, [Bãi cọc Bạch Đằng trở thành Di tích quốc gia đặc biệt](https://tienphong.vn/xa-hoi/595084/Bai-coc-Bach-Dang-tro-thanh-Di-tich-quoc-gia-dac-biet-tpol.html) – các lần khai quật, kích thước cọc
+- Báo Đại Đoàn Kết, [Trận chiến trên nửa sông Bạch Đằng?](https://daidoanket.vn/tran-chien-tren-nua-song-bach-dang-10155172.html) – vị trí và năm phát hiện ba bãi cọc
+
+Nguồn lệch nhau: Ngày, năm phát hiện Đồng Vạn Muối và Đồng Má Ngựa khác nhau giữa các nguồn nên không nêu trong bài.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-RB-0012-1.jpg` | [Bùi Thụy Đào Nguyên, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:C%E1%BB%8Dc_B%E1%BA%A1ch_%C4%90%E1%BA%B1ng.jpg) | CC BY-SA 3.0 |
 
 ## VN – Vững nền (1407 – 1802)
 
@@ -824,6 +1122,112 @@ Nguồn lệch nhau: Ngày ký QĐ 1426/QĐ-TTg: vanban.chinhphu.vn ghi 01/10/20
 |---|---|---|
 | `DCSV-VN-0007-1.jpg` | Gary Todd from Xinzheng, China, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Bronze_Drum,_Tay_Son_Dynasty,_1800_(9738817964).jpg) | Public domain |
 | `DCSV-VN-0007-2.png` | [Bình Giang at Vietnamese Wikipedia, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Thap_dong_thoi_Tay_Son_1800.png) | Public domain |
+
+### DCSV-VN-0008 · Thành bậc đá chạm rồng điện Kính Thiên
+
+- Niên đại: Thời Lê sơ, năm 1467 (đời vua Lê Thánh Tông)
+- Chất liệu: Đá
+- Kích thước: Đôi rồng giữa dài 5,3 m; thềm bậc ngang khoảng 13,7 m, cao 2,1 m
+- Nơi phát hiện: Nền điện Kính Thiên, Hoàng thành Thăng Long, Hà Nội (tại chỗ)
+- Bản gốc: Khu trung tâm Hoàng thành Thăng Long, Hà Nội
+- Bảo vật quốc gia: Quyết định số 2283/QĐ-TTg ngày 31/12/2020 (đợt 9)
+
+Nguồn:
+
+- Báo Nhân Dân (special.nhandan.vn), [Di tích nền điện Kính Thiên](https://special.nhandan.vn/ditichnendienkinhthien/index.html) – năm tạo tác, mô tả rồng, ba lối lên, lịch sử tòa điện
+- Báo Nhân Dân, [Rồng trên bảo vật quốc gia](https://nhandan.vn/post-795225.html) – kích thước thềm, số thành bậc
+- Kiến Thức, [Hình tượng rồng trên 6 Bảo vật quốc gia của Hoàng thành Thăng Long](https://kienthuc.net.vn/kho-tri-thuc/hinh-tuong-rong-tren-6-bao-vat-quoc-gia-cua-hoang-thanh-thang-long-1959105.html) – hai bộ thành bậc, chiều dài rồng
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Số bậc: một bài ghi 9 bậc, một bài ghi 10 bậc. Chiều ngang thềm ghi 13 m hoặc 13,7 m.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-VN-0008-1.jpg` | [Gryffindor, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hanoi_Citadel_0355.JPG) | CC BY-SA 3.0 |
+
+### DCSV-VN-0009 · Tượng Quan Âm nghìn mắt nghìn tay chùa Hội Hạ
+
+- Niên đại: Thế kỷ 16 (danh sách bảo vật ghi thời Lê Trung hưng)
+- Chất liệu: Gỗ phủ sơn
+- Kích thước: Cao hơn 3 m; nặng khoảng 3 tấn
+- Nơi phát hiện: Chùa Hội Hạ (Động Lâm tự), xã Hợp Thịnh, huyện Tam Dương, Vĩnh Phúc
+- Bản gốc: Bảo tàng Mỹ thuật Việt Nam, Hà Nội
+- Bảo vật quốc gia: Quyết định số 2599/QĐ-TTg ngày 30/12/2013 (đợt 2)
+
+Nguồn:
+
+- VietTimes, [Bảo vật quốc gia từng suýt biến mất](https://viettimes.vn/bao-vat-quoc-gia-tung-suyt-bien-mat-post122874.html) – câu chuyện tìm thấy, chiều cao, việc đưa về bảo tàng
+- Kiến Thức, [Loạt tượng Phật nghìn mắt nghìn tay trăm tuổi, đặc biệt nhất Việt Nam](https://kienthuc.net.vn/di-san/loat-tuong-phat-nghin-mat-nghin-tay-tram-tuoi-dac-biet-nhat-viet-nam-2000294.html) – 42 đôi tay, trọng lượng, ba phần của tượng
+- Báo Pháp luật Việt Nam, [9 bảo vật quốc gia ở Bảo tàng Mỹ thuật Việt Nam](https://baophapluat.vn/9-bao-vat-quoc-gia-o-bao-tang-my-thuat-viet-nam-post466584.html) – nguồn gốc chùa Hội Hạ
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Niên đại: nhiều bài ghi thế kỷ 16, danh sách bảo vật xếp vào thời Lê Trung hưng.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-VN-0009-1.jpg` | [Daderot, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Guan_Yin_of_Hoi_Ha_pagoda,_Vinh_Phuc_province,_16th_century_AD,_lacquered_wood_-_Vietnam_National_Museum_of_Fine_Arts_-_Hanoi,_Vietnam_-_DSC04867.JPG) | CC0 |
+
+### DCSV-VN-0010 · Tượng Trấn Vũ đền Quán Thánh
+
+- Niên đại: Năm 1677, đời vua Lê Hy Tông
+- Chất liệu: Đồng hun đen
+- Kích thước: Cao gần 4 m, nặng khoảng 4 tấn
+- Nơi phát hiện: Đền Quán Thánh (quán Trấn Vũ), Ba Đình, Hà Nội (tại chỗ)
+- Bản gốc: Đền Quán Thánh, Hà Nội
+- Bảo vật quốc gia: Quyết định số 2496/QĐ-TTg ngày 22/12/2016 (đợt 5)
+
+Nguồn:
+
+- Tuổi Trẻ, [Bí ẩn người làm bảo vật quốc gia – Kỳ 1: Vị 'công công' làm hai bảo vật](https://tuoitre.vn/bi-an-nguoi-lam-bao-vat-quoc-gia-ky-1-vi-cong-cong-lam-hai-bao-vat-20230520101530713.htm) – năm đúc, Vũ Công Chấn, mô tả tượng
+- Znews, [Thần thiêng đền Quán Thánh](https://znews.vn/than-thieng-den-quan-thanh-post1096758.html) – đồng hun khói, truyền thuyết rắn rùa, Trịnh Tạc
+- Vietnamtourism.com, [Đền Quán Thánh Hà Nội: lịch sử, tượng đồng đen và cách tham quan](https://www.vietnamtourism.com/vi/den-quan-thanh-ha-noi-lich-su-tuong-dong-den-va-cach-tham) – chiều cao, trọng lượng và chênh lệch giữa các nguồn
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Chiều cao: có tài liệu ghi 3,6 m, có tài liệu ghi 3,96 m.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-VN-0010-1.jpg` | [Christophe95, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Qu%C3%A1n_Th%C3%A1nh_Temple_4.jpg) | CC BY-SA 4.0 |
+
+### DCSV-VN-0011 · Ấn vàng Đại Việt quốc Nguyễn chúa vĩnh trấn chi bảo
+
+- Niên đại: Ngày 6 tháng 12 năm Vĩnh Thịnh thứ 5 (1709), đời vua Lê Dụ Tông
+- Chất liệu: Vàng
+- Kích thước: Cao 6,3 cm; mặt ấn 10,84 × 10,84 cm; dày 1,1 cm; nặng 2,35 kg
+- Nơi phát hiện: Báu vật của các chúa Nguyễn, sau là của triều Nguyễn; chuyển giao cho Nhà nước năm 1945
+- Bản gốc: Bảo tàng Lịch sử Quốc gia, Hà Nội
+- Bảo vật quốc gia: Quyết định số 2496/QĐ-TTg ngày 22/12/2016 (đợt 5)
+
+Nguồn:
+
+- VnExpress, [Những chiếc ấn bảo vật quốc gia](https://vnexpress.net/nhung-chiec-an-bao-vat-quoc-gia-4538035.html) – kích thước, minh văn, núm nghê, báu vật truyền ngôi
+- Bảo tàng Lịch sử Quốc gia, [Introduce our new book: Royal Seals of the Nguyen dynasty in Vietnam](https://baotanglichsu.vn/en/Articles/3173/69300/introduce-our-new-book-royal-seals-of-the-nguyen-dynasty-in-vietnam.html) – kích thước, trọng lượng, ngày chế tạo, việc bàn giao năm 1945
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-VN-0011-1.jpg` | [Hoangkid, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Golden_seal_%C4%90%E1%BA%A1i_Vi%E1%BB%87t_qu%E1%BB%91c_Nguy%E1%BB%85n_ch%C3%BAa_v%C4%A9nh_tr%E1%BA%A5n_chi_b%E1%BA%A3o.jpg) | CC BY-SA 4.0 |
+
+### DCSV-VN-0012 · Đại hồng chung chùa Thiên Mụ
+
+- Niên đại: Năm 1710, thời chúa Nguyễn Phúc Chu
+- Chất liệu: Đồng
+- Kích thước: Cao 2,5 m cả quai (thân 1,88 m); đường kính miệng 1,4 m; nặng khoảng 2 tấn
+- Nơi phát hiện: Chùa Thiên Mụ, thành phố Huế (tại chỗ)
+- Bản gốc: Chùa Thiên Mụ, Huế
+- Bảo vật quốc gia: Quyết định số 2599/QĐ-TTg ngày 30/12/2013 (đợt 2)
+
+Nguồn:
+
+- VietnamPlus (TTXVN), [Về cố đô Huế, chiêm ngưỡng 2 Bảo vật Quốc gia ở chùa Thiên Mụ](https://www.vietnamplus.vn/ve-co-do-hue-chiem-nguong-2-bao-vat-quoc-gia-o-chua-thien-mu-post911547.vnp) – năm đúc, kích thước, ý nghĩa hoa văn
+- Kiến Thức, [Chiêm ngưỡng quả chuông cổ đẹp nhất Việt Nam](https://kienthuc.net.vn/kho-tri-thuc/chiem-nguong-qua-chuong-co-dep-nhat-viet-nam-917539.html) – số đo chi tiết, quai bồ lao, tám chữ Thọ
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Trọng lượng: Kiến Thức ghi 1.985,8 kg, VietnamPlus ghi hơn 2.000 kg.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-VN-0012-1.jpg` | [Wolkenkratzer, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vietnam,_Pagode_der_himmlischen_Frau,_Thien_Mu-Pagode,_Glocke.jpg) | CC BY-SA 4.0 |
 
 ## HT – Hoàng triều (1802 – 1945)
 
@@ -1042,6 +1446,117 @@ Nguồn lệch nhau: Quy mô: Cục Văn thư và Lưu trữ nhà nước ghi 77
 Video: [Châu bản triều Nguyễn chính thức được UNESCO công nhận là Di sản tư liệu thế giới](https://www.youtube.com/watch?v=DpG5kceTKnY) – kênh Báo Nhân Dân
 
 Video: [VTC14_Châu bản triều Nguyễn: Cơ sở pháp lý về chủ quyền biển đảo Việt Nam](https://www.youtube.com/watch?v=MBWt_2WYSgo) – kênh KÊNH VTC14
+
+### DCSV-HT-0008 · Ấn vàng Sắc mệnh chi bảo
+
+- Niên đại: Năm Minh Mạng thứ 8 (1827)
+- Chất liệu: Vàng
+- Kích thước: Mặt ấn khoảng 14 × 14 cm, cao 11 cm; nặng khoảng 8,3 kg
+- Nơi phát hiện: Hoàng cung Huế; triều Nguyễn chuyển giao cho Nhà nước năm 1945
+- Bản gốc: Bảo tàng Lịch sử Quốc gia, Hà Nội
+- Bảo vật quốc gia: Quyết định số 2382/QĐ-TTg ngày 25/12/2015 (đợt 4)
+
+Nguồn:
+
+- VietNamNet, [New national treasures: King Minh Mang's roughly 9kg gold seal](https://vietnamnet.vn/en/feature/new-national-treasures-king-minh-mang-s-roughly-9kg-gold-seal-813056.html) – trích Đại Nam thực lục, lịch sử bộ sưu tập ấn
+- Báo Lai Châu, [11 chiếc ấn rồng vàng tinh xảo của triều Nguyễn](https://baolaichau.vn/van-hoa/11-chiec-an-rong-vang-tinh-xao-cu-trieu-nguyen) – trọng lượng, năm đúc, công dụng
+- Wikimedia Commons, [Golden seal Sắc mệnh chi bảo (chú thích ảnh)](https://commons.wikimedia.org/wiki/File:Golden_seal_S%E1%BA%AFc_m%E1%BB%87nh_chi_b%E1%BA%A3o.jpg) – kích thước theo nhãn trưng bày
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+> Cần xem lại: Kích thước lấy từ chú thích ảnh trên Wikimedia Commons, chưa đối chiếu được với hồ sơ bảo tàng.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-HT-0008-1.jpg` | [Hoangkid, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Golden_seal_S%E1%BA%AFc_m%E1%BB%87nh_chi_b%E1%BA%A3o.jpg) | CC BY-SA 4.0 |
+
+### DCSV-HT-0009 · Bia Khiêm Cung Ký
+
+- Niên đại: Bài văn soạn năm 1871, bia dựng năm 1875, đời vua Tự Đức
+- Chất liệu: Đá
+- Kích thước: Nặng khoảng 20 tấn (ước tính)
+- Nơi phát hiện: Nhà bia trong lăng Tự Đức, thành phố Huế (tại chỗ)
+- Bản gốc: Lăng Tự Đức, thuộc Trung tâm Bảo tồn Di tích Cố đô Huế
+- Bảo vật quốc gia: Quyết định số 2382/QĐ-TTg ngày 25/12/2015 (đợt 4)
+
+Nguồn:
+
+- Kiến Thức, [Chiêm ngưỡng loạt bia đá cổ khắc 'lời vàng' của vua chúa nhà Nguyễn](https://kienthuc.net.vn/di-san/chiem-nguong-loat-bia-da-co-khac-loi-vang-cua-vua-chua-nha-nguyen-2034092.html) – năm soạn, 4.935 chữ, nội dung bia
+- Khám phá Huế (khamphahue.com.vn), [Khiem Cung Ky Stele](https://khamphahue.com.vn/en-us/Discover-Hue/Detail/tid/.html/pid/15880/cid/485) – vua tự soạn, tên lăng, số quyết định, trích Đại Nam thực lục
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Năm: bài văn soạn năm 1871, danh sách bảo vật ghi 1875 là năm của bia.
+
+> Cần xem lại: Trọng lượng 20 tấn là con số thường được nhắc lại, không phải số đo chính thức.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-HT-0009-1.jpg` | [dalbera, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tombeau_de_Tu_Duc_(Hu%C3%A9)_(4387395141).jpg) | CC BY 2.0 |
+
+### DCSV-HT-0010 · Bảo kiếm An Dân
+
+- Niên đại: Đời vua Khải Định (1916–1925)
+- Chất liệu: Sắt, vàng, ngọc, đồi mồi
+- Kích thước: Dài khoảng 90 cm
+- Nơi phát hiện: Hoàng cung Huế; triều Nguyễn chuyển giao cho Nhà nước tháng 8/1945
+- Bản gốc: Bảo tàng Lịch sử Quốc gia, Hà Nội
+- Bảo vật quốc gia: Quyết định số 73/QĐ-TTg ngày 18/01/2024 (đợt 12)
+
+Nguồn:
+
+- VietNamNet, [National treasure: Precious An Dan Sword](https://vietnamnet.vn/en/national-treasure-precious-an-dan-sword-2288803.html) – các dịp vua đeo kiếm, chất liệu, bàn giao năm 1945
+- Kiến Thức, [Điều bất ngờ về thanh bảo kiếm vừa trở thành Bảo vật quốc gia](https://kienthuc.net.vn/di-san/dieu-bat-ngo-ve-thanh-bao-kiem-vua-tro-thanh-bao-vat-quoc-gia-1990930.html) – chiều dài, kiểu dáng Pháp, hoa văn, nhận định của TS Phạm Quốc Quân
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+> Cần xem lại: Trong ảnh có hai thanh kiếm; theo Kiến Thức, An Dân là thanh phía dưới trong ảnh của họ, cần đối chiếu với ảnh đang dùng.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-HT-0010-1.jpg` | [Greenknight dv, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:An_Dan_Sword.jpg) | CC BY-SA 4.0 |
+
+### DCSV-HT-0011 · Tác phẩm Đường Kách mệnh
+
+- Niên đại: Năm 1927
+- Chất liệu: Giấy, in thạch
+- Kích thước: 101 trang
+- Nơi phát hiện: Xuất bản tại Quảng Châu, Trung Quốc
+- Bản gốc: Bảo tàng Lịch sử Quốc gia, Hà Nội (số hiệu BTCM 6696)
+- Bảo vật quốc gia: Quyết định số 1426/QĐ-TTg ngày 01/10/2012 (đợt 1)
+
+Nguồn:
+
+- Bảo tàng Lịch sử Quốc gia, [The Revolutionary road “Đường Kách Mệnh”](https://baotanglichsu.vn/en/Articles/1004/13839/the-revolutionary-road-djuong-kach-menh-of-our-nations-leader-nguyen-ai-quoc-published-in-guangxi-china-in-1927-btcm-6696.html) – số hiệu, số trang, nội dung
+- Sài Gòn Giải Phóng, [Công bố bản gốc Bảo vật Quốc gia “Đường Kách mệnh”](https://www.sggp.org.vn/cong-bo-ban-goc-bao-vat-quoc-gia-duong-kach-menh-post451518.html) – in thạch, một trong số ít bản gốc
+- Báo Hà Tĩnh, [“Đường Kách Mệnh”: Kim chỉ nam cho cách mạng Việt Nam](https://baohatinh.vn/duong-kach-menh-kim-chi-nam-cho-cach-mang-viet-nam-post133030.html) – đường đưa sách về nước
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Nơi xuất bản: trang tiếng Anh của bảo tàng ghi Guangxi, các báo ghi Quảng Châu; theo các báo.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-HT-0011-1.jpg` | [Hoangkid, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Duong_Kach_Menh_(Original).jpg) | Public domain |
+
+### DCSV-HT-0012 · Ngục trung nhật ký (Nhật ký trong tù)
+
+- Niên đại: Từ tháng 8/1942 đến tháng 9/1943
+- Chất liệu: Sổ tay giấy, viết chữ Hán
+- Kích thước: 9,5 × 12,5 cm
+- Nơi phát hiện: Viết trong các nhà giam ở Quảng Tây, Trung Quốc; Chủ tịch Hồ Chí Minh trao cho ban tổ chức triển lãm tại Hà Nội ngày 14/9/1955
+- Bản gốc: Bảo tàng Lịch sử Quốc gia, Hà Nội (số hiệu BTCM 6698)
+- Bảo vật quốc gia: Quyết định số 1426/QĐ-TTg ngày 01/10/2012 (đợt 1)
+
+Nguồn:
+
+- Bảo tàng Lịch sử Quốc gia, [The original prison diary (Nhật Ký Trong Tù)](https://baotanglichsu.vn/en/Articles/1004/13840/the-origional-prison-diary-nhat-ky-trong-tu-by-vietnams-national-leader-ho-chi-minh-btcm-6698.html) – kích thước, số bài thơ, số hiệu
+- Báo Lào Cai, [Hành trình sưu tầm, bảo quản “Nhật ký trong tù”](https://baolaocai.vn/hanh-trinh-suu-tam-bao-quan-nhat-ky-trong-tu-post374401.html) – ngày trao tặng, điều kiện bảo quản
+- VnExpress, [Bảo vật Quốc gia độc đáo](https://vnexpress.net/bao-vat-quoc-gia-doc-dao-2244776.html) – bìa sổ, 18 nhà giam ở 13 huyện
+- Wikipedia tiếng Việt, [Bảo vật quốc gia (Việt Nam)](https://vi.wikipedia.org/wiki/B%E1%BA%A3o_v%E1%BA%ADt_qu%E1%BB%91c_gia_(Vi%E1%BB%87t_Nam)) – chỉ dùng để tra số và ngày quyết định công nhận
+
+Nguồn lệch nhau: Số trang: bảo tàng ghi 82, Báo Lào Cai ghi 79, nên không nêu. VnExpress in nhầm năm 1932–1933.
+
+| Ảnh | Nguồn | Giấy phép |
+|---|---|---|
+| `DCSV-HT-0012-1.jpg` | [Cookie Nguyen, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh%27s_prison_diary_in_2016.jpg) | CC BY-SA 4.0 |
+| `DCSV-HT-0012-2.jpg` | [7ieulong, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%99c_th%C6%B0_lan.jpg) | Public domain |
 
 ## Ảnh báo chí dùng theo mục đích học tập
 
