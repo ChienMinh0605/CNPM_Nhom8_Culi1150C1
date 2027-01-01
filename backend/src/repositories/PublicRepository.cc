@@ -147,24 +147,33 @@ drogon::Task<std::optional<Artifact>> PublicRepository::findArtifactByCode(
   co_return artifact;
 }
 
-drogon::Task<std::vector<Artifact>> PublicRepository::findForQuestion(
+drogon::Task<std::vector<Artifact>> PublicRepository::findAllArticles(
+    drogon::orm::DbClientPtr db) {
+  const auto rows = co_await db->execSqlCoro(
+      std::string("SELECT ") + CARD_COLUMNS + ARTICLE_COLUMNS + FROM +
+      "ORDER BY z.sort_order, a.code");
+  std::vector<Artifact> items;
+  for (const auto &row : rows) items.push_back(articleFrom(row));
+  co_return items;
+}
+
+drogon::Task<std::vector<std::string>> PublicRepository::findForQuestion(
     drogon::orm::DbClientPtr db, std::string text, long limit) {
   // plainto_tsquery nối các từ bằng & (phải có đủ); đổi thành | để bài có càng
   // nhiều từ của câu hỏi thì điểm càng cao.
   const auto rows = co_await db->execSqlCoro(
-      std::string("SELECT * FROM (SELECT ") + CARD_COLUMNS + ARTICLE_COLUMNS +
-          ", ts_rank("
+      std::string("SELECT f.code FROM (SELECT a.code, ts_rank("
           "setweight(to_tsvector('simple', unaccent(a.name || ' ' || a.code)), 'A') || "
           "setweight(to_tsvector('simple', unaccent(concat_ws(' ', a.summary, "
           "a.dating, a.material, a.discovery_place, z.name))), 'B') || "
           "to_tsvector('simple', unaccent(a.public_description)), "
           "replace(plainto_tsquery('simple', unaccent($1::text))::text, '&', '|')"
-          "::tsquery) AS score" +
+          "::tsquery) AS score") +
           FROM + ") f WHERE f.score > 0 ORDER BY f.score DESC, f.code LIMIT $2",
       text, limit);
-  std::vector<Artifact> items;
-  for (const auto &row : rows) items.push_back(articleFrom(row));
-  co_return items;
+  std::vector<std::string> codes;
+  for (const auto &row : rows) codes.push_back(row["code"].as<std::string>());
+  co_return codes;
 }
 
 drogon::Task<std::optional<std::pair<std::string, std::string>>>

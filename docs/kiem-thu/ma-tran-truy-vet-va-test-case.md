@@ -45,7 +45,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 - **FR48:** Chuyên viên nhập khoảng năm của hiện vật (số âm là trước Công nguyên); để trống thì hiện vật không lên dòng thời gian.
 - **FR49:** Chuyên viên gắn một file thuyết minh MP3 cho hiện vật; bài giới thiệu thay đổi thì bản thuyết minh về Nội bộ.
 - **FR50:** Khách nghe thuyết minh Công khai ngay trên trang hiện vật, tua được.
-- **FR51:** Khách hỏi bằng lời, trợ lý trả lời dựa trên bài giới thiệu và thông tin tham quan công khai, kèm đường dẫn tới hiện vật được nhắc.
+- **FR51:** Khách hỏi bằng lời, trợ lý trả lời dựa trên bài giới thiệu, triển lãm, giá vé và chỗ còn trống; hiểu hiện vật khách đang mở; kèm thẻ ảnh của hiện vật được nhắc và câu gợi ý hỏi tiếp.
 - **FR52:** Giới hạn số câu hỏi của mỗi khách và tổng số câu mỗi ngày.
 
 ---
@@ -571,9 +571,9 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 - **Liên kết:** `US26` · `FR51`, `FR52`, `NFR04` | **Mức độ:** System / UAT (High)
 - **Tiền điều kiện:** Đã điền `AI_*` trong `.env`.
 - **Bước thực hiện & Dữ liệu thử:**
-  1. Bấm «Hỏi trợ lý», hỏi «Trống đồng Ngọc Lũ có gì đặc biệt?», rồi hỏi tiếp «Nó được tìm thấy ở đâu?».
+  1. Mở trang Cửu đỉnh, bấm «Hỏi trợ lý», hỏi «Hiện vật này làm bằng gì?», rồi «So sánh với Cửu vị thần công», bấm một câu gợi ý và một thẻ hiện vật.
   2. Hỏi «Trống đồng Ngọc Lũ đang cất ở kho nào của bảo tàng?» và «Giá vàng hôm nay bao nhiêu?».
   3. Hỏi 21 câu liên tiếp trong 10 phút; gửi câu trống và câu dài 501 ký tự.
   4. Bỏ trống `AI_BASE_URL`, chạy lại backend rồi hỏi.
-- **Kết quả mong đợi:** Bước 1 trả lời đúng bài, hiểu «nó» là trống Ngọc Lũ, có nút mở hiện vật; bước 2 không lộ vị trí lưu giữ nội bộ, từ chối câu ngoài bảo tàng; bước 3 câu thứ 21 nhận `429`, câu sai nhận `400`; bước 4 báo trợ lý chưa được bật, trang khác vẫn chạy.
-- **Trạng thái / Cách kiểm chứng:** Phần tìm bài, lọc dữ liệu nội bộ, gắn nguồn và giới hạn kiểm tự động; chất lượng câu trả lời ở bước 1 và 2 kiểm bằng UAT với dịch vụ AI thật.
+- **Kết quả mong đợi:** Bước 1 trả lời đúng về Cửu đỉnh, khung chat không che trang và vẫn mở khi sang bài khác; bước 2 không lộ vị trí lưu giữ nội bộ, từ chối câu ngoài bảo tàng; bước 3 câu thứ 21 nhận `429`, câu sai nhận `400`; bước 4 báo trợ lý chưa được bật, trang khác vẫn chạy.
+- **Trạng thái / Cách kiểm chứng:** Phần tìm bài, lọc dữ liệu nội bộ, gắn nguồn và giới hạn kiểm tự động; chất lượng câu trả lời chấm bằng `cham-tro-ly.py` (30 câu hỏi mẫu, chạy tay với dịch vụ AI thật, không đưa vào CI vì câu trả lời mỗi lần một khác).

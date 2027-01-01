@@ -7,6 +7,7 @@
 #include "integrations/OpenAiChatModel.h"
 #include "repositories/PublicRepository.h"
 #include "services/PublicService.h"
+#include "services/TicketOrderService.h"
 #include "utils/Env.h"
 #include "utils/RateLimit.h"
 
@@ -14,11 +15,13 @@ namespace dcsv {
 
 namespace {
 
-constexpr long ARTICLES = 5;
+constexpr long ARTICLES = 8;
+constexpr int DAYS_AHEAD = 7;  // số ngày báo chỗ trống, tính cả hôm nay
 
-// Ngày theo giờ Việt Nam (UTC+7, không đổi giờ theo mùa), YYYY-MM-DD.
-std::string vnToday() {
-  const std::time_t now = std::time(nullptr) + 7 * 3600;
+// Ngày hôm nay cộng offset ngày theo giờ Việt Nam (UTC+7, không đổi giờ theo
+// mùa), YYYY-MM-DD.
+std::string vnDay(int offset) {
+  const std::time_t now = std::time(nullptr) + 7 * 3600 + offset * 86400L;
   std::tm utc{};
   gmtime_r(&now, &utc);
   char buffer[16];
@@ -52,25 +55,27 @@ drogon::Task<AssistantAnswer> AssistantService::ask(AskRequest request,
   checkLimits(clientIp);
   const auto db = drogon::app().getDbClient();
   AssistantContext context;
-  context.today = vnToday();
-  // shortcut: danh mục đưa vào tối đa 100 hiện vật; nhiều hơn thì chỉ đưa các
-  // hiện vật tìm được theo câu hỏi.
+  context.today = vnDay(0);
   // Tham số và kết quả của co_await đều để ở biến có tên: GCC 11 hủy hai lần đối
   // tượng tạm tạo ngay trong biểu thức co_await.
-  ArtifactQuery all;
-  all.pageSize = ArtifactQuery::MAX_PAGE_SIZE;
-  ArtifactPage page = co_await PublicRepository::findArtifactPage(db, all);
-  context.catalogue = std::move(page.items);
+  // shortcut: danh mục đưa vào mọi hiện vật; quá vài trăm hiện vật thì lời gửi đi
+  // quá dài, khi đó chỉ đưa các hiện vật tìm được theo câu hỏi.
+  context.catalogue = co_await PublicRepository::findAllArticles(db);
   const std::string text = request.searchText();
-  context.articles =
-      co_await PublicRepository::findForQuestion(db, text, ARTICLES);
+  context.related = co_await PublicRepository::findForQuestion(db, text, ARTICLES);
+  for (int i = 0; i < DAYS_AHEAD; ++i) {
+    const std::string date = vnDay(i);
+    DayAvailability day = co_await TicketOrderService::availability(date);
+    context.days.push_back(std::move(day));
+  }
   const ExhibitionPhaseQuery allPhases;
   PublicExhibitionList exhibitions =
       co_await PublicService::exhibitions(allPhases);
   context.exhibitions = std::move(exhibitions.items);
   context.visit = co_await PublicService::visitInfo();
   const auto messages = assistantMessages(request, context);
-  const std::string reply = co_await model_.reply(messages);
+  const std::string reply = 
+      co_await model_.reply(messages, request.needsReasoning());
   co_return AssistantAnswer::fromReply(reply, context.catalogue);
 }
 

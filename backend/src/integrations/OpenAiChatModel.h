@@ -13,8 +13,8 @@ class OpenAiChatModel : public ChatModel {
  public:
   static const OpenAiChatModel &defaultInstance();
 
-  drogon::Task<std::string> reply(
-      std::vector<ChatMessage> messages) const override;
+  drogon::Task<std::string> reply(std::vector<ChatMessage> messages,
+                                  bool careful) const override;
 };
 
 }  // namespace dcsv

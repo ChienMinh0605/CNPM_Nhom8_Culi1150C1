@@ -13,9 +13,29 @@ import 'package:material_ui/material_ui.dart';
 http.Response _json(Object body, [int status = 200]) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), status);
 
-Future<void> _open(
+http.Response _reply(
+  String answer, {
+  List<int> sources = const [],
+  List<String> followUps = const [],
+}) => _json({
+  'answer': answer,
+  'sources': [
+    for (final n in sources)
+      {
+        'code': 'DCSV-KN-000$n',
+        'name': 'Hiện vật $n',
+        'dating': 'Thế kỷ $n',
+        'coverMediaId': null,
+      },
+  ],
+  'followUps': followUps,
+});
+
+/// Trang giả ở [location] có lớp trợ lý và một nút của trang phía sau.
+Future<GoRouter> _open(
   WidgetTester tester,
   Future<http.Response> Function(Map<String, dynamic> body) reply, {
+  String location = '/',
   Size size = const Size(1280, 900),
 }) async {
   tester.view.physicalSize = size;
@@ -29,46 +49,63 @@ Future<void> _open(
       return reply(jsonDecode(request.body) as Map<String, dynamic>);
     }),
   );
-  await tester.pumpWidget(
-    MaterialApp.router(
-      key: UniqueKey(),
-      routerConfig: GoRouter(
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, _) => Scaffold(
-              body: TextButton(
-                onPressed: () => showAssistant(context, api: api),
-                child: const Text('mở khung'),
-              ),
+  Widget page(String path) => Scaffold(
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        Column(
+          children: [
+            Text('trang $path'),
+            TextButton(
+              onPressed: () => pageTaps++,
+              child: const Text('nút của trang'),
             ),
-          ),
-          GoRoute(
-            path: '/hien-vat/:code',
-            builder: (_, state) => Text('bài ${state.pathParameters['code']}'),
-          ),
-        ],
-      ),
+          ],
+        ),
+        Positioned.fill(
+          child: AssistantDock(path: path, api: api),
+        ),
+      ],
     ),
   );
-  await tester.tap(find.text('mở khung'));
+  final router = GoRouter(
+    initialLocation: location,
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => page('/')),
+      GoRoute(
+        path: '/hien-vat/:code',
+        builder: (_, state) => page(state.uri.path),
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    MaterialApp.router(key: UniqueKey(), routerConfig: router),
+  );
   await tester.pumpAndSettle();
+  return router;
 }
 
-void main() {
-  setUp(assistantTurns.clear);
+var pageTaps = 0;
 
-  testWidgets('hỏi, chờ, trả lời kèm nguồn; câu sau gửi lịch sử', (
+void main() {
+  setUp(() {
+    assistantTurns.clear();
+    assistantOpen.value = false;
+    assistantLarge.value = false;
+    pageTaps = 0;
+  });
+
+  testWidgets('hỏi, chờ, trả lời kèm thẻ và gợi ý; câu sau gửi lịch sử', (
     tester,
   ) async {
     final sent = <Map<String, dynamic>>[];
     final first = Completer<http.Response>();
     await _open(tester, (body) {
       sent.add(body);
-      return sent.length == 1
-          ? first.future
-          : Future.value(_json({'answer': 'Ở Hà Nam.', 'sources': []}));
+      return sent.length == 1 ? first.future : Future.value(_reply('Hà Nam.'));
     });
+    await tester.tap(find.text('Hỏi trợ lý'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Trống đồng Ngọc Lũ có gì đặc biệt?'));
     await tester.pump();
     expect(find.text('Đang soạn câu trả lời…'), findsOneWidget);
@@ -78,36 +115,95 @@ void main() {
     expect(sent, hasLength(1));
 
     first.complete(
-      _json({
-        'answer': 'Trống có **ngôi sao** 14 cánh.',
-        'sources': [
-          {'code': 'DCSV-KN-0002', 'name': 'Trống đồng Ngọc Lũ'},
-        ],
-      }),
+      _reply(
+        'Trống có **ngôi sao** 14 cánh.',
+        sources: [1, 2, 3, 4, 5],
+        followUps: ['Nó ở đâu?'],
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('ngôi sao 14', findRichText: true), findsOne);
+    expect(find.text('Hiện vật 3'), findsOneWidget);
+    expect(find.text('Hiện vật 4'), findsNothing);
+    await tester.ensureVisible(find.text('Xem thêm 2 hiện vật'));
+    await tester.tap(find.text('Xem thêm 2 hiện vật'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hiện vật 5'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'Nó tìm thấy ở đâu?');
-    await tester.tap(find.byTooltip('Gửi'));
+    await tester.ensureVisible(find.text('Nó ở đâu?'));
+    await tester.tap(find.text('Nó ở đâu?'));
     await tester.pumpAndSettle();
     expect(sent.last, {
-      'question': 'Nó tìm thấy ở đâu?',
+      'question': 'Nó ở đâu?',
       'history': [
         {
           'question': 'Trống đồng Ngọc Lũ có gì đặc biệt?',
           'answer': 'Trống có **ngôi sao** 14 cánh.',
+          'codes': [for (var i = 1; i <= 5; i++) 'DCSV-KN-000$i'],
         },
       ],
     });
-
-    await tester.tap(find.widgetWithText(ActionChip, 'Trống đồng Ngọc Lũ'));
-    await tester.pumpAndSettle();
-    expect(find.text('bài DCSV-KN-0002'), findsOneWidget);
-    expect(find.byType(AssistantPanel), findsNothing);
   });
 
-  testWidgets('lỗi thì báo và thử lại được; màn hẹp không tràn', (
+  testWidgets('màn rộng: không che trang, biết hiện vật đang xem, sang trang '
+      'khác khi đang chờ vẫn nhận câu trả lời', (tester) async {
+    final sent = <Map<String, dynamic>>[];
+    final answer = Completer<http.Response>();
+    final router = await _open(tester, (body) {
+      sent.add(body);
+      return answer.future;
+    }, location: '/hien-vat/DCSV-HT-0001');
+    await tester.tap(find.text('Hỏi trợ lý'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('nút của trang'));
+    expect(pageTaps, 1);
+
+    await tester.tap(find.text('Hiện vật này có gì đặc biệt?'));
+    await tester.pump();
+    expect(sent.single['artifactCode'], 'DCSV-HT-0001');
+
+    router.go('/hien-vat/DCSV-KN-0002');
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    answer.complete(_reply('Chín đỉnh đồng.', sources: [1]));
+    await tester.pumpAndSettle();
+    expect(find.text('trang /hien-vat/DCSV-KN-0002'), findsOneWidget);
+    expect(find.text('Chín đỉnh đồng.', findRichText: true), findsOneWidget);
+
+    await tester.tap(find.text('Hiện vật 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('trang /hien-vat/DCSV-KN-0001'), findsOneWidget);
+    expect(find.byType(AssistantPanel), findsOneWidget);
+
+    final before = tester.getSize(find.byType(AssistantPanel));
+    await tester.tap(find.byTooltip('Phóng to'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.byType(AssistantPanel)).width,
+      greaterThan(before.width),
+    );
+    await tester.tap(find.byTooltip('Đóng'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AssistantPanel), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('câu trả lời dài hiện từ đầu', (tester) async {
+    await _open(
+      tester,
+      (_) async =>
+          _reply([for (var i = 0; i < 60; i++) '- dòng $i'].join('\n')),
+    );
+    await tester.tap(find.text('Hỏi trợ lý'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'kể dài');
+    await tester.tap(find.byTooltip('Gửi'));
+    await tester.pumpAndSettle();
+    final panel = tester.getRect(find.byType(AssistantPanel));
+    expect(panel.contains(tester.getCenter(find.text('kể dài'))), isTrue);
+  });
+
+  testWidgets('màn hẹp: lỗi thì thử lại được, mở lại còn nguyên, không tràn', (
     tester,
   ) async {
     var calls = 0;
@@ -117,8 +213,10 @@ void main() {
           ? _json({
               'error': {'code': 'AI_UNAVAILABLE', 'message': 'Trợ lý đang bận'},
             }, 503)
-          : _json({'answer': 'Chào bạn', 'sources': []});
+          : _reply('Chào bạn', sources: [1]);
     }, size: const Size(360, 640));
+    await tester.tap(find.byTooltip('Hỏi trợ lý'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '  Xin chào  ');
     await tester.tap(find.byTooltip('Gửi'));
     await tester.pumpAndSettle();
@@ -127,16 +225,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Trợ lý đang bận'), findsNothing);
     expect(find.text('Chào bạn', findRichText: true), findsOneWidget);
-    expect(find.text('Xin chào'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Đóng'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('mở khung'));
+    await tester.tap(find.byTooltip('Hỏi trợ lý'));
     await tester.pumpAndSettle();
     expect(find.text('Xin chào'), findsOneWidget);
-    await tester.tap(find.byTooltip('Cuộc trò chuyện mới'));
+    await tester.tap(find.text('Hiện vật 1'));
     await tester.pumpAndSettle();
-    expect(find.text('Giá vé và giờ vào cửa thế nào?'), findsOneWidget);
+    expect(find.text('trang /hien-vat/DCSV-KN-0001'), findsOneWidget);
+    expect(find.byType(AssistantPanel), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  test('gợi ý theo trang', () {
+    expect(
+      assistantSuggestions('/hien-vat/X').first,
+      startsWith('Hiện vật này'),
+    );
+    expect(assistantSuggestions('/mua-ve').first, contains('vé'));
+    expect(assistantSuggestions('/').first, contains('Ngọc Lũ'));
   });
 }

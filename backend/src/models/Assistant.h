@@ -26,45 +26,57 @@ struct AskRequest {
   struct Turn {
     std::string question;
     std::string answer;
+    std::vector<std::string> codes;  // hiện vật đã hiện thẻ ở lượt đó
   };
 
   std::string question;
   std::vector<Turn> history;
+  std::string artifactCode;  // hiện vật khách đang mở, "" là không có
 
-  // { question, history?: [{ question, answer }] }. Lịch sử dài thì chỉ giữ
+  // { question, history?: [{ question, answer, codes? }], artifactCode? }. Lịch sử dài thì chỉ giữ
   // các lượt cuối, chữ quá dài thì cắt bớt.
   static std::optional<AskRequest> fromJson(const Json::Value &body,
                                             std::string *error);
 
   // Chữ dùng để tìm bài liên quan: câu này và câu hỏi ngay trước.
   std::string searchText() const;
+
+  // Câu nhờ liệt kê, so sánh, gợi ý: phải lọc cả danh mục nên mô hình cần suy
+  // luận kỹ hơn, trả lời nhanh thì hay nhầm.
+  bool needsReasoning() const;
 };
 
 // Dữ liệu của bảo tàng mà trợ lý được phép dựa vào, chỉ gồm phần công khai.
 struct AssistantContext {
   std::string today;  // YYYY-MM-DD
-  std::vector<Artifact> catalogue;  // mọi hiện vật đã xuất bản, không có bài
-  std::vector<Artifact> articles;   // vài hiện vật sát câu hỏi, có bài
+  std::vector<Artifact> catalogue;  // mọi hiện vật đã xuất bản, kèm bài
+  std::vector<std::string> related;  // mã các hiện vật sát câu hỏi nhất
+  std::vector<DayAvailability> days;  // chỗ còn trống vài ngày tới
   std::vector<Exhibition> exhibitions;
   VisitInfo visit;
 };
 
-// Lời dặn kèm dữ liệu, rồi lịch sử và câu hỏi.
+// Lời dặn kèm dữ liệu, rồi lịch sử và câu hỏi. Danh mục có mọi hiện vật; bài
+// đầy đủ chỉ kèm của hiện vật đang mở và các hiện vật trong related.
 std::vector<ChatMessage> assistantMessages(const AskRequest &request,
                                            const AssistantContext &context);
 
 // Câu trả lời: mã hiện vật mô hình ghi trong ngoặc vuông được gỡ khỏi chữ và
-// đổi thành nguồn; mã không có trong danh mục thì bỏ.
+// đổi thành nguồn; mã không có trong danh mục thì bỏ. Hiện vật được gọi đúng tên
+// mà mô hình quên ghi mã cũng thành nguồn. Dòng "HỎI TIẾP:" cuối bài
+// thành các câu gợi ý.
 struct AssistantAnswer {
-  static constexpr std::size_t MAX_SOURCES = 4;
+  static constexpr std::size_t MAX_SOURCES = 12;
+  static constexpr std::size_t MAX_FOLLOW_UPS = 3;
 
   std::string answer;
   std::vector<Artifact> sources;
+  std::vector<std::string> followUps;
 
   static AssistantAnswer fromReply(const std::string &reply,
                                    const std::vector<Artifact> &catalogue);
 
-  // { answer, sources: [{ code, name }] }
+  // { answer, sources: [{ code, name, dating, coverMediaId }], followUps: [] }
   Json::Value toJson() const;
 };
 
