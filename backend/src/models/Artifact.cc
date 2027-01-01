@@ -23,6 +23,21 @@ bool readPositive(const std::map<std::string, std::string> &params,
   return *out > 0;
 }
 
+// Năm trên dòng thời gian: thiếu hoặc null là không có; không có năm 0.
+bool readYear(const Json::Value &value, std::optional<int> *out) {
+  if (value.isNull()) return true;
+  if (!value.isInt() || value.asInt() == 0 || value.asInt() < -5000000 ||
+      value.asInt() > 9999) {
+    return false;
+  }
+  *out = value.asInt();
+  return true;
+}
+
+Json::Value optionalYear(const std::optional<int> &year) {
+  return year ? Json::Value(*year) : Json::Value();
+}
+
 }  // namespace
 
 bool isArtifactStatus(const std::string &status) {
@@ -64,6 +79,8 @@ Json::Value Artifact::toJson() const {
 
 Json::Value Artifact::toDetailJson() const {
   Json::Value json = toJson();
+  json["yearFrom"] = optionalYear(yearFrom);
+  json["yearTo"] = optionalYear(yearTo);
   json["dimensions"] = dimensions;
   json["discoveryPlace"] = discoveryPlace;
   if (conservationStatus) json["conservationStatus"] = *conservationStatus;
@@ -91,6 +108,8 @@ Json::Value Artifact::toPublicJson() const {
   json["zoneName"] = zoneName;
   json["name"] = name;
   json["dating"] = dating;
+  json["yearFrom"] = optionalYear(yearFrom);
+  json["yearTo"] = optionalYear(yearTo);
   json["material"] = material;
   json["summary"] = summary;
   json["coverMediaId"] = coverMediaId
@@ -165,6 +184,14 @@ std::optional<ArtifactRequest> ArtifactRequest::fromJson(
       !readText(body, "dating", true, &request.dating) ||
       !readText(body, "material", true, &request.material)) {
     *error = "Cần nhập tên, niên đại và chất liệu";
+    return std::nullopt;
+  }
+  if (!readYear(body["yearFrom"], &request.yearFrom) ||
+      !readYear(body["yearTo"], &request.yearTo) ||
+      request.yearFrom.has_value() != request.yearTo.has_value() ||
+      (request.yearFrom && *request.yearFrom > *request.yearTo)) {
+    *error = "Năm trên dòng thời gian phải là số nguyên khác 0 (số âm là trước "
+             "Công nguyên), năm bắt đầu không sau năm kết thúc";
     return std::nullopt;
   }
   if (!readText(body, "dimensions", false, &request.dimensions) ||

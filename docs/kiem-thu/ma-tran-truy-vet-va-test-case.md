@@ -37,11 +37,11 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 
 | US | Tên | Epic | Tác nhân | FR | Ca kiểm thử | Kiểm chứng tự động |
 |---|---|---|---|---|---|---|
-| **US23** | Quét mã QR cạnh hiện vật | E07 | Khách tham quan, Chuyên viên sưu tập (in nhãn) | FR47, FR48 | `TC-E07-01` | `QrLabelsTest.cc`, `scan_page_test.dart`, `kiem-chung-he-thong-va-nfr.py` |
+| **US23** | Dòng thời gian hiện vật | E07 | Khách tham quan, Chuyên viên sưu tập (nhập năm) | FR47, FR48 | `TC-E07-01` | `ArtifactModelsTest.cc` (`TimelineYears…`), `timeline_test.dart`, `formatters_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Widget · System |
 | **US25** | Thuyết minh giọng nói | E07 | Khách tham quan, Chuyên viên sưu tập (tải file) | FR49, FR50 | `TC-E07-02` | `MediaRulesTest.cc` (`AudioProblem…`, `ByteRange…`), `contents_test.dart`, `artifacts_test.dart`, `kiem-chung-he-thong-va-nfr.py` |
 
-- **FR47:** In nhãn có mã QR cho từng hiện vật đã xuất bản, lọc được theo khu.
-- **FR48:** Quét mã QR hoặc nhập tay mã hiện vật để mở bài giới thiệu.
+- **FR47:** Khách kéo trục thời gian hoặc chọn thời kỳ để xem lần lượt các hiện vật đã xuất bản, từ cũ đến mới.
+- **FR48:** Chuyên viên nhập khoảng năm của hiện vật (số âm là trước Công nguyên); để trống thì hiện vật không lên dòng thời gian.
 - **FR49:** Chuyên viên gắn một file thuyết minh MP3 cho hiện vật; bài giới thiệu thay đổi thì bản thuyết minh về Nội bộ.
 - **FR50:** Khách nghe thuyết minh Công khai ngay trên trang hiện vật, tua được.
 
@@ -542,15 +542,15 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 
 ### 4.7. Epic E07 — Trải nghiệm tại bảo tàng (mở rộng)
 
-#### `TC-E07-01` — In nhãn QR và quét để mở bài giới thiệu
+#### `TC-E07-01` — Xem hiện vật trên dòng thời gian
 - **Liên kết:** `US23` · `FR47`, `FR48` | **Mức độ:** System / UAT (High)
-- **Tiền điều kiện:** Có hiện vật `PUBLISHED`; `FRONTEND_URL` trỏ đúng địa chỉ giao diện.
+- **Tiền điều kiện:** Đã chạy `08_dong_thoi_gian.sql`; có hiện vật `PUBLISHED` có năm.
 - **Bước thực hiện & Dữ liệu thử:**
-  1. Mở `GET /api/v1/public/qr-labels`, đếm số nhãn.
-  2. Dùng điện thoại quét một nhãn, hoặc mở `/quet-ma` rồi quét.
-  3. Ở `/quet-ma`, nhập tay `dcsv-kn-0002`, rồi nhập một mã vé.
-- **Kết quả mong đợi:** Số nhãn bằng số hiện vật đã xuất bản; quét và nhập mã đều mở đúng bài; mã vé báo `"Đây không phải mã hiện vật của bảo tàng"`.
-- **Trạng thái / Cách kiểm chứng:** Bước 1 và 3 tự động; bước 2 (camera thật) kiểm bằng UAT.
+  1. Mở `/dong-thoi-gian`, kéo trục từ đầu đến cuối, bấm «Mốc sau», chọn thời kỳ «Rồng bay», dùng phím mũi tên.
+  2. Bấm «Đọc và nghe câu chuyện», rồi bấm Quay lại của trình duyệt.
+  3. Chuyên viên lưu hồ sơ với năm bắt đầu `-300`, năm kết thúc `-101`; rồi thử `-101` đến `-300`; rồi xóa cả hai ô.
+- **Kết quả mong đợi:** Bước 1 hiện vật đổi theo mốc, thứ tự từ cũ đến mới; bước 2 về đúng mốc đang xem; bước 3 lưu được, năm ngược bị từ chối `400`, xóa năm thì hiện vật không còn trên dòng thời gian.
+- **Trạng thái / Cách kiểm chứng:** Bước 1 và 3 tự động; bước 2 kiểm trên trình duyệt.
 
 #### `TC-E07-02` — Tải, duyệt và nghe thuyết minh giọng nói
 - **Liên kết:** `US25` · `FR49`, `FR50`, `FR11`, `NFR13` | **Mức độ:** System / UAT (High)

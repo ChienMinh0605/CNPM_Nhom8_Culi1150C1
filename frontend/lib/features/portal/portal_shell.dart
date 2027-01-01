@@ -15,9 +15,10 @@ const museumName = 'Bảo tàng Dòng chảy Sử Việt';
 const _menu = [
   ('Trang chủ', '/', Icons.home_outlined),
   ('Khu trưng bày', '/khu-trung-bay', Icons.account_balance_outlined),
+  ('Dòng thời gian', '/dong-thoi-gian', Icons.timeline),
   ('Triển lãm', '/trien-lam', Icons.collections_outlined),
-  ('Tìm kiếm', '/tim-kiem', Icons.search),
   ('Tham quan', '/tham-quan', Icons.info_outline),
+  ('Tìm kiếm', '/tim-kiem', Icons.search),
 ];
 
 /// Khung chung của cổng công khai: thanh tiện ích, điều hướng di sản,
@@ -95,12 +96,21 @@ class PortalShell extends StatelessWidget {
       ),
       actions: wide
           ? [
-              for (final (label, path, _) in _menu)
-                _NavLink(
-                  label: label,
-                  active: _isActive(current, path),
-                  onTap: () => context.go(path),
-                ),
+              // Thanh ngang hẹp: logo đã về trang chủ, tìm kiếm thu thành biểu tượng.
+              for (final (label, path, icon) in _menu)
+                if (path == '/tim-kiem')
+                  IconButton(
+                    tooltip: label,
+                    color: _isActive(current, path) ? dcsvCrimson : dcsvInk,
+                    icon: Icon(icon),
+                    onPressed: () => context.go(path),
+                  )
+                else if (path != '/')
+                  _NavLink(
+                    label: label,
+                    active: _isActive(current, path),
+                    onTap: () => context.go(path),
+                  ),
               const SizedBox(width: 10),
               FilledButton(
                 onPressed: () => context.go('/mua-ve'),
@@ -114,12 +124,6 @@ class PortalShell extends StatelessWidget {
               const SizedBox(width: 16),
             ]
           : [
-              IconButton(
-                tooltip: 'Quét mã hiện vật',
-                color: dcsvCrimson,
-                icon: const Icon(Icons.qr_code_scanner),
-                onPressed: () => context.go('/quet-ma'),
-              ),
               IconButton(
                 tooltip: 'Mua vé',
                 color: dcsvCrimson,
@@ -312,7 +316,6 @@ class _PortalFooter extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     _footerLink(context, 'Khám phá hiện vật', '/tim-kiem'),
-                    _footerLink(context, 'Quét mã hiện vật', '/quet-ma'),
                     _footerLink(context, 'Chuyên đề triển lãm', '/trien-lam'),
                     _footerLink(context, 'Đặt vé trực tuyến', '/mua-ve'),
                     _footerLink(context, 'Hướng dẫn tham quan', '/tham-quan'),
@@ -454,12 +457,6 @@ class _MenuDrawer extends StatelessWidget {
                   title: Text(label),
                   onTap: () => open(path),
                 ),
-              // Thanh ngang trên máy tính hết chỗ, và quét mã là việc của điện thoại.
-              ListTile(
-                leading: const Icon(Icons.qr_code_scanner, color: dcsvCrimson),
-                title: const Text('Quét mã hiện vật'),
-                onTap: () => open('/quet-ma'),
-              ),
               ListTile(
                 leading: const Icon(
                   Icons.confirmation_number_outlined,

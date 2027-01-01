@@ -21,12 +21,12 @@ class PublicService {
   static drogon::Task<VisitInfo> visitInfo();
   static drogon::Task<std::vector<Zone>> zones();
   static drogon::Task<ArtifactPage> artifacts(ArtifactQuery query);
+  // Hiện vật đã xuất bản có năm, cũ nhất trước (FR47).
+  static drogon::Task<ArtifactPage> timeline();
   // Kèm ảnh và video Công khai.
   static drogon::Task<Artifact> artifact(std::string code);
   // { khóa file, Content-Type } của ảnh Công khai.
   static drogon::Task<std::pair<std::string, std::string>> mediaFile(long id);
-  // Trang HTML in nhãn QR của hiện vật đã xuất bản (FR47); zoneId 0 là mọi khu.
-  static drogon::Task<std::string> qrLabels(long zoneId);
   static drogon::Task<PublicExhibitionList> exhibitions(
       ExhibitionPhaseQuery query);
   static drogon::Task<Exhibition> exhibition(long id);

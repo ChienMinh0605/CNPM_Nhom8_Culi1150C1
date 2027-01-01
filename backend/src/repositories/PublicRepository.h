@@ -26,6 +26,9 @@ class PublicRepository {
   static drogon::Task<ArtifactPage> findArtifactPage(drogon::orm::DbClientPtr db,
                                                      ArtifactQuery query);
 
+  // FR47: mọi hiện vật có năm, theo năm bắt đầu rồi năm kết thúc.
+  static drogon::Task<ArtifactPage> findTimeline(drogon::orm::DbClientPtr db);
+
   // FR28: limit hiện vật có ảnh đại diện Công khai, mới xuất bản nhất.
   static drogon::Task<std::vector<Artifact>> findFeatured(
       drogon::orm::DbClientPtr db, long limit);

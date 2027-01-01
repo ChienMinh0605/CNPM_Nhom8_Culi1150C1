@@ -17,6 +17,8 @@ const _path = '/api/v1/artifacts';
 const _textFields = [
   ('name', 'Tên hiện vật', true, 1),
   ('dating', 'Niên đại', true, 1),
+  ('yearFrom', 'Năm bắt đầu trên dòng thời gian', false, 1),
+  ('yearTo', 'Năm kết thúc (trống là cùng năm bắt đầu)', false, 1),
   ('material', 'Chất liệu', true, 1),
   ('dimensions', 'Kích thước', false, 1),
   ('discoveryPlace', 'Nơi phát hiện', false, 1),
@@ -24,6 +26,9 @@ const _textFields = [
   ('storageLocation', 'Vị trí lưu giữ', false, 1),
   ('expertDescription', 'Mô tả chuyên môn', false, 6),
 ];
+
+/// Hai ô năm để xếp dòng thời gian (FR48): số nguyên, âm là trước Công nguyên.
+const _yearFields = {'yearFrom', 'yearTo'};
 
 /// US05 – Hồ sơ hiện vật (FR09–FR12) và ảnh, video của nó (US06). Không có
 /// [id] là tạo mới. Chỉ Chuyên viên sưu tập sửa; Quản lý và Biên tập viên xem.
@@ -76,8 +81,27 @@ class _ArtifactPageState extends State<ArtifactPage> {
     _artifact = artifact;
     _zoneId = artifact['zoneId'] as int?;
     for (final MapEntry(:key, :value) in _controllers.entries) {
-      value.text = artifact[key] as String? ?? '';
+      value.text = '${artifact[key] ?? ''}';
     }
+  }
+
+  int? _year(String key) => int.tryParse(_controllers[key]!.text.trim());
+
+  String? _validateYear(String key) {
+    final text = _controllers[key]!.text.trim();
+    final from = _year('yearFrom');
+    if (text.isEmpty) {
+      return key == 'yearFrom' && _controllers['yearTo']!.text.trim().isNotEmpty
+          ? 'Nhập năm bắt đầu'
+          : null;
+    }
+    final year = _year(key);
+    if (year == null || year == 0) {
+      return 'Nhập số nguyên, trước Công nguyên ghi số âm (ví dụ -300)';
+    }
+    return key == 'yearTo' && from != null && year < from
+        ? 'Năm kết thúc không được trước năm bắt đầu'
+        : null;
   }
 
   /// Sau khi đổi ảnh: chỉ lấy lại ảnh và trạng thái, giữ chữ đang gõ dở.
@@ -135,7 +159,9 @@ class _ArtifactPageState extends State<ArtifactPage> {
     final body = {
       'zoneId': _zoneId,
       for (final MapEntry(:key, :value) in _controllers.entries)
-        key: value.text.trim(),
+        if (!_yearFields.contains(key)) key: value.text.trim(),
+      'yearFrom': _year('yearFrom'),
+      'yearTo': _year('yearTo') ?? _year('yearFrom'),
     };
     final isNew = _artifact == null;
     try {
@@ -423,8 +449,17 @@ class _ArtifactPageState extends State<ArtifactPage> {
                     decoration: InputDecoration(
                       labelText: required ? '$label *' : label,
                       alignLabelWithHint: lines > 1,
+                      helperText: key == 'yearFrom'
+                          ? 'Trước Công nguyên ghi số âm. Để trống thì hiện '
+                                'vật không lên dòng thời gian.'
+                          : null,
+                      helperMaxLines: 3,
                     ),
-                    validator: required ? requiredText : null,
+                    validator: _yearFields.contains(key)
+                        ? (_) => _validateYear(key)
+                        : required
+                        ? requiredText
+                        : null,
                   ),
                 ],
               if (_canEdit) ...[

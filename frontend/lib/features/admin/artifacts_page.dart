@@ -1,9 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
-import '../../core/config.dart';
 import '../../core/formatters.dart';
 import '../../core/session.dart';
 import 'admin_shell.dart';
@@ -24,12 +22,6 @@ Widget artifactStatusBadge(Object? status) => StatusBadge(
 
 Future<List<Item>> loadZones(ApiClient api) async =>
     ((await api.getJson('/api/v1/zones'))['items'] as List).cast<Item>();
-
-/// Trang in nhãn QR của một khu, hoặc mọi khu khi [zoneId] null (US23).
-Uri qrLabelsUri(int? zoneId) => Uri.parse(
-  '${AppConfig.apiBaseUrl}/api/v1/public/qr-labels'
-  '${zoneId == null ? '' : '?zoneId=$zoneId'}',
-);
 
 /// US05 – Danh sách hồ sơ hiện vật: tìm theo mã hoặc tên, lọc theo khu và
 /// trạng thái, phân trang (FR09). Quản lý, Chuyên viên, Biên tập viên xem;
@@ -172,14 +164,6 @@ class _ArtifactsPageState extends State<ArtifactsPage> {
                         _search();
                       },
                     ),
-                  ),
-                  // Trang in riêng của máy chủ, theo khu đang lọc (US23).
-                  OutlinedButton.icon(
-                    onPressed: () => launchUrl(
-                      qrLabelsUri(_zoneId),
-                    ),
-                    icon: const Icon(Icons.qr_code_2, size: 18),
-                    label: const Text('In nhãn QR'),
                   ),
                   if (_canAdd)
                     FilledButton.icon(

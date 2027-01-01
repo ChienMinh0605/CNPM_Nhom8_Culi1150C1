@@ -54,7 +54,7 @@ CREATE TABLE artifacts (
   code                TEXT   NOT NULL UNIQUE,      -- DCSV-KN-0001 (FR10)
   zone_id             BIGINT NOT NULL REFERENCES zones (id) ON DELETE RESTRICT,
   name                TEXT   NOT NULL CHECK (name <> ''),
-  dating              TEXT   NOT NULL,             -- niên đại
+  dating              TEXT   NOT NULL,             -- niên đại; 08 thêm year_from, year_to
   material            TEXT   NOT NULL CHECK (material <> ''),
   dimensions          TEXT   NOT NULL DEFAULT '',
   discovery_place     TEXT   NOT NULL DEFAULT '',

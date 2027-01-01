@@ -43,9 +43,4 @@ struct VisitInfo {
   Json::Value toJson() const;
 };
 
-// Trang HTML in nhãn đặt cạnh hiện vật (US23, FR47): mỗi nhãn có mã QR mở trang
-// giới thiệu {baseUrl}/#/hien-vat/{mã}, tên và mã hiện vật.
-std::string qrLabelsHtml(const std::vector<Artifact> &artifacts,
-                         const std::string &baseUrl);
-
 }  // namespace dcsv

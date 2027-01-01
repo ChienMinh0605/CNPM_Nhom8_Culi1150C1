@@ -8,7 +8,7 @@ namespace {
 
 const char *CARD_COLUMNS =
     "a.id, a.code, a.zone_id, z.name AS zone_name, a.name, a.dating, "
-    "a.material, a.summary, (SELECT m.id FROM media_assets m "
+    "a.year_from, a.year_to, a.material, a.summary, (SELECT m.id FROM media_assets m "
     "WHERE m.artifact_id = a.id AND m.is_cover AND m.visibility = 'PUBLIC') "
     "AS cover_id";
 
@@ -41,6 +41,10 @@ Artifact cardFrom(const drogon::orm::Row &row) {
   artifact.zoneName = row["zone_name"].as<std::string>();
   artifact.name = row["name"].as<std::string>();
   artifact.dating = row["dating"].as<std::string>();
+  if (!row["year_from"].isNull()) {
+    artifact.yearFrom = row["year_from"].as<int>();
+    artifact.yearTo = row["year_to"].as<int>();
+  }
   artifact.material = row["material"].as<std::string>();
   artifact.summary = row["summary"].as<std::string>();
   artifact.status = "PUBLISHED";
@@ -87,6 +91,17 @@ drogon::Task<ArtifactPage> PublicRepository::findArtifactPage(
   ArtifactPage page;
   page.total = count[0]["total"].as<long>();
   for (const auto &row : rows) page.items.push_back(cardFrom(row));
+  co_return page;
+}
+
+drogon::Task<ArtifactPage> PublicRepository::findTimeline(
+    drogon::orm::DbClientPtr db) {
+  const auto rows = co_await db->execSqlCoro(
+      std::string("SELECT ") + CARD_COLUMNS + FROM +
+      "AND a.year_from IS NOT NULL ORDER BY a.year_from, a.year_to, a.code");
+  ArtifactPage page;
+  for (const auto &row : rows) page.items.push_back(cardFrom(row));
+  page.total = static_cast<long>(page.items.size());
   co_return page;
 }
 

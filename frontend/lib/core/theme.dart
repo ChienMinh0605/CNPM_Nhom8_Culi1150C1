@@ -98,7 +98,11 @@ ThemeData buildTheme() {
     chipTheme: baseTheme.chipTheme.copyWith(
       backgroundColor: dcsvSurfaceWarm,
       side: const BorderSide(color: dcsvBorder),
-      labelStyle: const TextStyle(color: dcsvInk, fontSize: 12),
+      labelStyle: const TextStyle(
+        fontFamily: dcsvSansFont,
+        color: dcsvInk,
+        fontSize: 12,
+      ),
     ),
     tabBarTheme: const TabBarThemeData(
       indicatorColor: dcsvGold,

@@ -85,7 +85,7 @@ Dữ liệu trả về:
 Quy tắc:
 
 - `q` tìm trong mã hoặc tên, không phân biệt hoa thường và dấu (`unaccent`). `pageSize` mặc định `20`, tối đa `100`. `status` khác `DRAFT`, `PENDING`, `PUBLISHED`, `UNPUBLISHED`: `400 INVALID_INPUT`.
-- Tạo và sửa hồ sơ: body `{ zoneId, name, dating, material, dimensions?, discoveryPlace?, conservationStatus?, storageLocation?, expertDescription? }`. Mã `DCSV-[mã khu]-[4 chữ số]` cấp tự động qua khóa hàng khu (`takeSequence`), không dùng lại số đã cấp, đổi khu thì mã giữ nguyên. Khu không tồn tại: `400 ZONE_NOT_FOUND`; khu hết 9999 mã: `409 ZONE_FULL`. Trả chi tiết (tạo: `201`).
+- Tạo và sửa hồ sơ: body `{ zoneId, name, dating, yearFrom?, yearTo?, material, dimensions?, discoveryPlace?, conservationStatus?, storageLocation?, expertDescription? }`. Mã `DCSV-[mã khu]-[4 chữ số]` cấp tự động qua khóa hàng khu (`takeSequence`), không dùng lại số đã cấp, đổi khu thì mã giữ nguyên. Khu không tồn tại: `400 ZONE_NOT_FOUND`; khu hết 9999 mã: `409 ZONE_FULL`. Trả chi tiết (tạo: `201`).
 - Sửa hồ sơ, và mọi thay đổi ảnh/video (thêm, sửa, xóa, sắp thứ tự), đưa hồ sơ Đã xuất bản hoặc Đã gỡ về Nháp (`FR11`).
 - Xóa hồ sơ chỉ khi Nháp, không thì `409 ARTIFACT_NOT_DRAFT`; xóa luôn file ảnh. Trả `204`.
 - Tải ảnh: `multipart/form-data`, một hoặc nhiều file ở trường `files`. Chỉ nhận JPEG, PNG, WEBP (xét magic bytes, không xét đuôi) và tối đa **10 MB** mỗi ảnh; có file sai thì `400 INVALID_FILE` và không lưu file nào. Ảnh mới là `INTERNAL`, nối cuối thứ tự; ảnh đầu tiên của hiện vật thành ảnh đại diện. Trả `201 { items: [Media...], total }`.
@@ -159,7 +159,7 @@ Triển lãm (`US11`, `FR25`–`FR27`):
 
 Mọi đường ở đây chỉ trả nội dung `PUBLISHED`; hiện vật, triển lãm, ảnh chưa xuất bản hoặc `INTERNAL` trả `404 NOT_FOUND`, kể cả khi biết đường dẫn (`NFR04`). Không bao giờ có `conservationStatus`, `storageLocation`, `expertDescription`, người viết, lý do từ chối.
 
-- Hiện vật (thẻ): `{ id, code, zoneId, zoneName, name, dating, material, summary, coverMediaId }`; `coverMediaId` chỉ là ảnh đại diện `PUBLIC`, `null` nếu không có.
+- Hiện vật (thẻ): `{ id, code, zoneId, zoneName, name, dating, yearFrom, yearTo, material, summary, coverMediaId }`; `coverMediaId` chỉ là ảnh đại diện `PUBLIC`, `null` nếu không có.
 - Hiện vật (chi tiết, `FR32`): thẻ thêm `dimensions, discoveryPlace, publicDescription, publishedAt, media: [...]`; `media` chỉ gồm ảnh và video `PUBLIC`. Ảnh xem qua `/public/media/{id}/file` (`Cache-Control: public, max-age=60`).
 - Khu: như E02, `artifactCount` chỉ đếm hiện vật `PUBLISHED`; sắp theo `sort_order`.
 - `GET /public/artifacts`: `q` tìm trong `name` và `summary` (`FR31`), không phân biệt hoa thường và dấu (`unaccent`); `zoneId` `0` hoặc bỏ trống là mọi khu. `pageSize` mặc định `20`, tối đa `100`. Sắp theo khu rồi theo mã. Trả `{ items: [Hiện vật (thẻ)], total }`.
@@ -332,15 +332,16 @@ Mọi đường ở đây chỉ trả nội dung `PUBLISHED`; hiện vật, tri�
 
 ### E07 – Trải nghiệm tại bảo tàng (`PublicController`, `MediaController`)
 
-Mở rộng sau buổi bảo vệ: nhãn QR cạnh hiện vật và thuyết minh giọng nói.
+Mở rộng sau buổi bảo vệ: dòng thời gian hiện vật và thuyết minh giọng nói.
 
 | Phương thức | Đường dẫn | Ai gọi | FR |
 |---|---|---|---|
-| `GET` | `/public/qr-labels?zoneId=` | Công khai | FR47 |
+| `GET` | `/public/timeline` | Công khai | FR47 |
 | `POST` | `/artifacts/{id}/narration` | CV (`CuratorOnly`) | FR49 |
 | `GET` | `/public/media/{id}/file` | Công khai | FR50 |
 
-- `GET /public/qr-labels`: trả trang **HTML** để in, mỗi hiện vật Đã xuất bản một nhãn gồm mã QR (`{FRONTEND_URL}/#/hien-vat/{code}`), tên và mã. Không có `zoneId` là mọi khu. Chỉ có thông tin công khai nên không cần đăng nhập. `400 INVALID_INPUT` khi `zoneId` không phải số nguyên dương.
+- `GET /public/timeline`: `{ items, total }`, mọi hiện vật Đã xuất bản có năm, xếp theo `yearFrom`, `yearTo`; mỗi mục như thẻ ở `GET /public/artifacts`.
+- `yearFrom`, `yearTo` (FR48) có trong thẻ, chi tiết và body `POST`, `PUT /artifacts`: số nguyên khác 0, số âm là trước Công nguyên. Phải gửi cả hai với `yearFrom <= yearTo`, hoặc bỏ cả hai (`null`) để hiện vật không lên dòng thời gian; sai thì `400 INVALID_INPUT`.
 - `POST /artifacts/{id}/narration`: `multipart/form-data`, đúng một file MP3 ở trường `file`, tối đa **10 MB** (xét nội dung, không xét đuôi), sai thì `400 INVALID_FILE`. Mỗi hiện vật một bản, tải bản mới thì thay bản cũ. Bản mới là `INTERNAL` và đưa hồ sơ về Nháp như ảnh (`FR11`); đặt Công khai, xóa qua `/media/{id}`. Trả `201 Media`.
 - Biên tập viên sửa tóm tắt hoặc bài giới thiệu thì bản thuyết minh tự về `INTERNAL`, vì lời đọc không còn khớp với chữ.
 - `GET /public/media/{id}/file` nhận header `Range` một đoạn: trả `206` kèm `Content-Range`, để trình duyệt tua được (Safari bắt buộc). `Range` sai hoặc nhiều đoạn thì trả cả file, `200`.
