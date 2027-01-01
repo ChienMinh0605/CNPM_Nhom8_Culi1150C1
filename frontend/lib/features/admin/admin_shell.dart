@@ -42,6 +42,12 @@ final _navItems = <(IconData, String, String, Set<String>)>[
     pageRoles['/quan-tri/duyet']!,
   ),
   (
+    Icons.question_answer_outlined,
+    'Câu hỏi của khách',
+    '/quan-tri/cau-hoi',
+    pageRoles['/quan-tri/cau-hoi']!,
+  ),
+  (
     Icons.confirmation_number_outlined,
     'Bán vé',
     '/quan-tri/ve',

@@ -18,6 +18,8 @@
     Chạy được cả trên CSDL đang có dữ liệu, chạy lại vẫn an toàn.
   - `08_dong_thoi_gian.sql`: thêm `year_from`, `year_to` cho `artifacts` và điền năm của 60 hiện vật (dòng thời gian).
     Chạy được cả trên CSDL đang có dữ liệu, chạy lại không đè năm đã sửa.
+  - `09_cau_hoi_tro_ly.sql`: bảng `assistant_questions` lưu câu khách hỏi trợ lý AI (không kèm tài khoản hay IP, tự xóa
+    sau 90 ngày). Chạy được cả trên CSDL đang có dữ liệu, chạy lại vẫn an toàn.
   - `thuyet-minh/`: 60 file MP3 `{mã hiện vật}.mp3`, tạo trên máy bằng `tao_thuyet_minh.py` (model mã nguồn mở
     VieNeu-TTS v3 Turbo, Apache 2.0, không cần khóa API), nạp bằng
     `python3 database/nap_thuyet_minh.py http://localhost:8080` sau khi nạp ảnh.

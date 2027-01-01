@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,16 +7,25 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../core/heritage_ornaments.dart';
 import '../../core/html_shield.dart';
+import '../../core/speech.dart';
 import '../../core/theme.dart';
 import 'artifact_public_view.dart';
 import 'public_image.dart';
+import 'tour_bar.dart';
 
 /// Một lượt hỏi đáp. [answer] và [error] cùng null là đang chờ trả lời.
 class AssistantTurn {
   AssistantTurn(this.question);
 
   final String question;
+
+  /// Mã câu đã lưu ở máy chủ để gửi đánh giá, null thì không có nút đánh giá.
+  String? id;
+  bool? helpful;
   String? answer;
+
+  /// Chữ đã hiện hết chưa; chưa thì đang hiện dần.
+  bool revealed = false;
   List<Map<String, dynamic>> sources = const [];
   List<String> followUps = const [];
   bool showAllSources = false;
@@ -90,9 +101,9 @@ class _AssistantDockState extends State<AssistantDock> {
           path: widget.path,
           autofocus: false,
           onClose: () => Navigator.of(context).pop(),
-          onOpenArtifact: (code) {
+          onOpen: (path) {
             Navigator.of(context).pop();
-            router.go('/hien-vat/$code');
+            router.go(path);
           },
         ),
       ),
@@ -133,7 +144,7 @@ class _AssistantDockState extends State<AssistantDock> {
                         onToggleSize: () =>
                             assistantLarge.value = !assistantLarge.value,
                         onClose: () => assistantOpen.value = false,
-                        onOpenArtifact: (code) => context.go('/hien-vat/$code'),
+                        onOpen: (path) => context.go(path),
                       ),
                     ),
                   )
@@ -166,7 +177,7 @@ class AssistantPanel extends StatefulWidget {
     required this.path,
     required this.autofocus,
     required this.onClose,
-    required this.onOpenArtifact,
+    required this.onOpen,
     this.onToggleSize,
   });
 
@@ -174,7 +185,9 @@ class AssistantPanel extends StatefulWidget {
   final String path;
   final bool autofocus;
   final VoidCallback onClose;
-  final ValueChanged<String> onOpenArtifact;
+
+  /// Mở đường dẫn trong trang web.
+  final ValueChanged<String> onOpen;
 
   /// Null thì không có nút phóng to (khung đã kín màn hình).
   final VoidCallback? onToggleSize;
@@ -194,6 +207,9 @@ class _AssistantPanelState extends State<AssistantPanel> {
 
   GlobalKey _keyOf(AssistantTurn turn) => _keys[turn] ??= GlobalKey();
 
+  bool _listening = false;
+  AssistantTurn? _speaking;
+
   bool get _waiting =>
       assistantTurns.any((t) => t.answer == null && t.error == null);
 
@@ -201,12 +217,17 @@ class _AssistantPanelState extends State<AssistantPanel> {
   void initState() {
     super.initState();
     _answered.addListener(_refresh);
+    for (final turn in assistantTurns) {
+      turn.revealed = turn.answer != null;
+    }
+    canSpeak; // Gọi sớm để trình duyệt tải danh sách giọng đọc.
     if (assistantTurns.isNotEmpty) _showFromStart(assistantTurns.last);
   }
 
   @override
   void dispose() {
     _answered.removeListener(_refresh);
+    stopSpeaking();
     _input.dispose();
     _focus.dispose();
     _scroll.dispose();
@@ -226,6 +247,7 @@ class _AssistantPanelState extends State<AssistantPanel> {
     final question = text.trim();
     if (question.isEmpty || _waiting) return;
     _input.clear();
+    stopSpeaking();
     final turn = AssistantTurn(question);
     final history = [
       for (final t in assistantTurns)
@@ -246,6 +268,7 @@ class _AssistantPanelState extends State<AssistantPanel> {
       });
       turn.sources = (json['sources'] as List).cast<Map<String, dynamic>>();
       turn.followUps = (json['followUps'] as List).cast<String>();
+      turn.id = json['id'] as String?;
       turn.answer = json['answer'] as String;
     } catch (error) {
       turn.error = errorText(error);
@@ -253,6 +276,51 @@ class _AssistantPanelState extends State<AssistantPanel> {
     // Khung có thể đã đóng khi đang chờ; câu trả lời vẫn nằm trong danh sách.
     _answered.value++;
     if (mounted) _showFromStart(turn);
+  }
+
+  Future<void> _rate(AssistantTurn turn, bool helpful) async {
+    setState(() => turn.helpful = helpful);
+    try {
+      await _api.send('POST', '/api/v1/public/questions/${turn.id}/feedback', {
+        'helpful': helpful,
+      });
+    } catch (_) {
+      // Chưa gửi được thì trả nút về như cũ để khách bấm lại.
+      if (mounted) setState(() => turn.helpful = null);
+    }
+  }
+
+  /// Chữ nghe được chỉ điền vào ô, khách xem lại rồi mới gửi.
+  Future<void> _listen() async {
+    setState(() => _listening = true);
+    final heard = await listen();
+    if (!mounted) return;
+    setState(() => _listening = false);
+    if (heard.text case final text?) {
+      _input.text = text;
+      _focus.requestFocus();
+    } else if (heard.error case final error?) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+    }
+  }
+
+  void _toggleSpeech(AssistantTurn turn) {
+    if (_speaking == turn) {
+      stopSpeaking();
+      setState(() => _speaking = null);
+      return;
+    }
+    setState(() => _speaking = turn);
+    speak(turn.answer!.replaceAll('**', ''), () {
+      if (mounted && _speaking == turn) setState(() => _speaking = null);
+    });
+  }
+
+  void _startTour(AssistantTurn turn) {
+    // Nhường chỗ cho bài; khách mở lại khung thì cuộc trò chuyện vẫn còn.
+    assistantOpen.value = false;
+    widget.onOpen(tourPath([for (final s in turn.sources) '${s['code']}'], 0));
   }
 
   void _retry(AssistantTurn turn) {
@@ -341,6 +409,13 @@ class _AssistantPanelState extends State<AssistantPanel> {
                   },
                 ),
               ),
+              if (canListen)
+                IconButton(
+                  tooltip: _listening ? 'Đang nghe…' : 'Hỏi bằng giọng nói',
+                  color: _listening ? dcsvGold : dcsvCrimson,
+                  icon: Icon(_listening ? Icons.hearing : Icons.mic_none),
+                  onPressed: _listening || _waiting ? null : _listen,
+                ),
               IconButton(
                 tooltip: 'Gửi',
                 color: dcsvCrimson,
@@ -353,8 +428,8 @@ class _AssistantPanelState extends State<AssistantPanel> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: Text(
-            'Trợ lý AI có thể nhầm, bạn mở bài gốc để đối chiếu. Đừng gửi '
-            'thông tin cá nhân.',
+            'Trợ lý AI có thể nhầm, bạn mở bài gốc để đối chiếu. Câu hỏi được lưu '
+            'ẩn danh 90 ngày để cải thiện, đừng gửi thông tin cá nhân.',
             style: theme.textTheme.bodySmall?.copyWith(color: dcsvInkMuted),
           ),
         ),
@@ -409,18 +484,21 @@ class _AssistantPanelState extends State<AssistantPanel> {
           ),
         ),
         const SizedBox(height: 14),
-        if (turn.answer case final answer?)
+        if (turn.answer case final answer?) ...[
           SelectionArea(
             child: DefaultTextStyle.merge(
               style: const TextStyle(height: 1.5),
-              child: MarkdownView(
-                source: answer,
-                images: const {},
-                imageBuilder: (_, _, _) => const SizedBox.shrink(),
-              ),
+              child: turn.revealed || MediaQuery.disableAnimationsOf(context)
+                  ? _markdown(answer)
+                  : _Reveal(
+                      text: answer,
+                      builder: _markdown,
+                      onDone: () => setState(() => turn.revealed = true),
+                    ),
             ),
-          )
-        else if (turn.error case final error?) ...[
+          ),
+          _answerActions(turn),
+        ] else if (turn.error case final error?) ...[
           Text(error, style: TextStyle(color: theme.colorScheme.error)),
           Align(
             alignment: Alignment.centerLeft,
@@ -430,19 +508,7 @@ class _AssistantPanelState extends State<AssistantPanel> {
             ),
           ),
         ] else
-          Row(
-            children: [
-              const SizedBox.square(
-                dimension: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                'Đang soạn câu trả lời…',
-                style: theme.textTheme.bodySmall?.copyWith(color: dcsvInkMuted),
-              ),
-            ],
-          ),
+          const _Waiting(),
         if (turn.sources.isNotEmpty) ...[
           const SizedBox(height: 12),
           for (final source
@@ -462,6 +528,14 @@ class _AssistantPanelState extends State<AssistantPanel> {
               ),
             ),
         ],
+        if (turn.sources.length >= 3) ...[
+          const SizedBox(height: 4),
+          FilledButton.icon(
+            onPressed: () => _startTour(turn),
+            icon: const Icon(Icons.route_outlined, size: 18),
+            label: Text('Xem lần lượt ${turn.sources.length} hiện vật'),
+          ),
+        ],
         if (turn == assistantTurns.last && turn.followUps.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(
@@ -475,6 +549,43 @@ class _AssistantPanelState extends State<AssistantPanel> {
     ),
   );
 
+  Widget _markdown(String source) => MarkdownView(
+    source: source,
+    images: const {},
+    imageBuilder: (_, _, _) => const SizedBox.shrink(),
+  );
+
+  Widget _answerActions(AssistantTurn turn) => Row(
+    children: [
+      if (canSpeak)
+        IconButton(
+          tooltip: _speaking == turn ? 'Dừng đọc' : 'Đọc thành tiếng',
+          iconSize: 18,
+          color: dcsvInkMuted,
+          icon: Icon(
+            _speaking == turn
+                ? Icons.stop_circle_outlined
+                : Icons.volume_up_outlined,
+          ),
+          onPressed: () => _toggleSpeech(turn),
+        ),
+      if (turn.id != null)
+        for (final (value, label, icon, selectedIcon) in const [
+          (true, 'Hữu ích', Icons.thumb_up_outlined, Icons.thumb_up),
+          (false, 'Chưa đúng', Icons.thumb_down_outlined, Icons.thumb_down),
+        ])
+          IconButton(
+            tooltip: label,
+            iconSize: 18,
+            isSelected: turn.helpful == value,
+            color: dcsvInkMuted,
+            icon: Icon(icon),
+            selectedIcon: Icon(selectedIcon, color: dcsvCrimson),
+            onPressed: () => _rate(turn, value),
+          ),
+    ],
+  );
+
   /// Thẻ hiện vật được nhắc trong câu trả lời: ảnh nhỏ, tên, niên đại.
   Widget _sourceCard(ThemeData theme, Map<String, dynamic> source) {
     final code = '${source['code']}';
@@ -483,7 +594,7 @@ class _AssistantPanelState extends State<AssistantPanel> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Card(
         child: InkWell(
-          onTap: () => widget.onOpenArtifact(code),
+          onTap: () => widget.onOpen('/hien-vat/$code'),
           child: Row(
             children: [
               SizedBox(
@@ -525,4 +636,91 @@ class _AssistantPanelState extends State<AssistantPanel> {
       ),
     );
   }
+}
+
+/// Hiện [text] dần từ đầu trong khoảng một giây. Chỗ cho cả câu được giữ sẵn để
+/// phần bên dưới không nhảy.
+class _Reveal extends StatelessWidget {
+  const _Reveal({
+    required this.text,
+    required this.builder,
+    required this.onDone,
+  });
+
+  final String text;
+  final Widget Function(String source) builder;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      ExcludeSemantics(child: Opacity(opacity: 0, child: builder(text))),
+      TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: Duration(milliseconds: (text.length * 4).clamp(300, 1500)),
+        onEnd: onDone,
+        builder: (context, value, _) =>
+            builder(revealedPart(text, (text.length * value).round())),
+      ),
+    ],
+  );
+}
+
+/// Khoảng [length] chữ đầu của [text], cắt ở cuối từ và đóng dấu đậm còn dở.
+String revealedPart(String text, int length) {
+  if (length >= text.length) return text;
+  final cut = text.lastIndexOf(RegExp(r'\s'), length);
+  if (cut <= 0) return '';
+  final part = text.substring(0, cut);
+  return '**'.allMatches(part).length.isOdd ? '$part**' : part;
+}
+
+/// Dòng chờ, đổi lời theo thời gian để khách biết trợ lý vẫn đang làm.
+class _Waiting extends StatefulWidget {
+  const _Waiting();
+
+  @override
+  State<_Waiting> createState() => _WaitingState();
+}
+
+class _WaitingState extends State<_Waiting> {
+  int _seconds = 0;
+  late final _timer = Timer.periodic(
+    const Duration(seconds: 1),
+    (_) => setState(() => _seconds++),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _timer;
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const SizedBox.square(
+        dimension: 16,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      ),
+      const SizedBox(width: 10),
+      Flexible(
+        child: Text(
+          _seconds < 2
+              ? 'Đang tìm trong bài giới thiệu hiện vật…'
+              : _seconds < 7
+              ? 'Đang soạn câu trả lời…'
+              : 'Câu này cần đối chiếu nhiều hiện vật, bạn chờ thêm chút nhé…',
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: dcsvInkMuted),
+        ),
+      ),
+    ],
+  );
 }

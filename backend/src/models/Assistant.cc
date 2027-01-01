@@ -31,6 +31,10 @@ const char *RULES =
     "việc thiếu thông tin so sánh.\n"
     "- Khách hỏi danh sách thì lấy đúng nhóm trong mục Theo chất liệu (nếu hỏi chất "
     "liệu), rồi lọc theo nơi phát hiện, niên đại. Không nhắc hiện vật không khớp.\n"
+    "- Khách nhờ lập lộ trình hay tuyến tham quan thì chọn 4 đến 8 hiện vật hợp "
+    "chủ đề và người xem, khoảng 4 phút mỗi điểm, xếp từ cũ đến mới, mỗi điểm một "
+    "gạch đầu dòng nói ngắn vì sao nên xem. Giao diện tự có nút xem lần lượt các "
+    "hiện vật có ghi mã; đây là tham quan trên trang web.\n"
     "- Mọi hiện vật đều có ảnh trên trang web. Giao diện tự hiện thẻ ảnh của hiện "
     "vật có ghi mã, nên khách muốn xem ảnh thì mời xem thẻ bên dưới.\n"
     "- Nhắc tới hiện vật nào thì ghi mã của nó trong ngoặc vuông ngay sau tên, "
@@ -247,7 +251,8 @@ std::string AskRequest::searchText() const {
 bool AskRequest::needsReasoning() const {
   // Bỏ chữ cái đầu để khớp cả "Liệt kê" và "liệt kê".
   static const char *SIGNS[] = {"iệt kê", "ể tên",  "o sánh",     "ợi ý",
-                                "hững",   "ật nào", "ao nhiêu hiện vật"};
+                                "hững",   "ật nào", "ao nhiêu hiện vật",
+                                "ộ trình", "uyến tham quan"};
   return std::any_of(std::begin(SIGNS), std::end(SIGNS), [this](const char *sign) {
     return question.find(sign) != std::string::npos;
   });
@@ -264,7 +269,17 @@ std::vector<ChatMessage> assistantMessages(const AskRequest &request,
     for (const auto &code : turn.codes) answer += " [" + code + "]";
     messages.push_back({"assistant", std::move(answer)});
   }
-  messages.push_back({"user", request.question});
+  // Dữ liệu toàn tiếng Việt nên mô hình nhỏ hay quên đổi ngôn ngữ nếu chỉ dặn chung.
+  // Các từ dưới đây không trùng chữ Việt gõ không dấu (như "the", "do").
+  static const std::regex english(
+      "\\b(what|how|who|when|where|which|why|is|are|does|tell)\\b",
+      std::regex::icase);
+  const bool inEnglish =
+      std::none_of(request.question.begin(), request.question.end(),
+                   [](char c) { return static_cast<unsigned char>(c) > 127; }) &&
+      std::regex_search(request.question, english);
+  messages.push_back(
+      {"user", request.question + (inEnglish ? "\n(Answer in English.)" : "")});
   return messages;
 }
 
@@ -328,8 +343,26 @@ AssistantAnswer AssistantAnswer::fromReply(
   return result;
 }
 
+bool AssistantAnswer::unanswered() const {
+  // shortcut: dò theo câu chữ đã dặn trong RULES; đổi lời dặn thì sửa ở đây.
+  return answer.find("chưa có thông tin") != std::string::npos ||
+         answer.find("không có thông tin") != std::string::npos;
+}
+
+Json::Value AssistantQuestion::toJson() const {
+  Json::Value json;
+  json["id"] = id;
+  json["askedAt"] = askedAt;
+  json["question"] = question;
+  json["answer"] = answer;
+  json["unanswered"] = unanswered;
+  json["helpful"] = helpful ? Json::Value(*helpful) : Json::Value();
+  return json;
+}
+
 Json::Value AssistantAnswer::toJson() const {
   Json::Value json;
+  json["id"] = optionalText(id);
   json["answer"] = answer;
   json["sources"] = Json::Value(Json::arrayValue);
   for (const auto &artifact : sources) {

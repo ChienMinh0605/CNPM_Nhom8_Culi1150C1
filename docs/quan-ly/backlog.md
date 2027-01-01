@@ -69,11 +69,11 @@ Hoàn tất trang triển lãm tái sử dụng quy trình duyệt `ContentServi
 | [x] | US23 | Dòng thời gian hiện vật | Should | FR47–FR48 | Chưa phân |
 | [ ] | US24 | Nhận diện hiện vật bằng ảnh (AI) | Should | – | Chưa phân |
 | [x] | US25 | Thuyết minh bằng giọng nói (AI) | Should | FR49–FR50 | Chưa phân |
-| [x] | US26 | Trợ lý hỏi đáp (AI) | Should | FR51–FR52 | Chưa phân |
+| [x] | US26 | Trợ lý hỏi đáp (AI) | Should | FR51–FR55 | Chưa phân |
 
 ## Kiểm thử và hoàn thiện
 
-- [x] Bộ kiểm thử tự động 3 lớp: **13 file GoogleTest C++** (`backend/tests/`), **15 file Flutter test** (`frontend/test/`), cùng kế hoạch V-Model & RTM phủ 100% 22 US / 46 FR / 13 NFR ([ke-hoach-kiem-thu-v-model.md](../kiem-thu/ke-hoach-kiem-thu-v-model.md), [ma-tran-truy-vet-va-test-case.md](../kiem-thu/ma-tran-truy-vet-va-test-case.md))
+- [x] Bộ kiểm thử tự động 3 lớp: **13 file GoogleTest C++** (`backend/tests/`), **16 file Flutter test** (`frontend/test/`), cùng kế hoạch V-Model & RTM phủ 100% 22 US / 46 FR / 13 NFR ([ke-hoach-kiem-thu-v-model.md](../kiem-thu/ke-hoach-kiem-thu-v-model.md), [ma-tran-truy-vet-va-test-case.md](../kiem-thu/ma-tran-truy-vet-va-test-case.md))
 - [x] Bộ dữ liệu lịch sử thực tế đã kiểm chứng nguồn & giấy phép ([nguon-hien-vat.md](../du-lieu/nguon-hien-vat.md)): **60 hiện vật** trên 5 khu (`04_seed_hien_vat.sql`, `06_seed_hien_vat_bo_sung.sql`), **84 ảnh** & **24 video YouTube** (`nap_anh_video.py`), **4 triển lãm** (`05_seed_trien_lam.sql`), **4 loại vé** & **5 tài khoản thử nội bộ** (`03_seed.sql`)
 - [x] Kiểm chứng tự động 5 NFR (độ trễ `NFR01`, RBAC `NFR03`, cô lập dữ liệu nội bộ `NFR04`, chữ ký VNPay `NFR06`, stress test 20 luồng `NFR07`) qua [kiem-chung-he-thong-va-nfr.py](../kiem-thu/kiem-chung-he-thong-va-nfr.py); các NFR còn lại kiểm bằng unit/widget test, xem xét cấu hình hoặc UAT theo RTM
 - [x] Đồng bộ hoàn chỉnh kiến trúc 4+1, ERD vật lý, đặc tả API và tài liệu nghiệm thu demo

@@ -69,6 +69,7 @@ struct AssistantAnswer {
   static constexpr std::size_t MAX_SOURCES = 12;
   static constexpr std::size_t MAX_FOLLOW_UPS = 3;
 
+  std::optional<std::string> id;  // id câu đã lưu để khách đánh giá
   std::string answer;
   std::vector<Artifact> sources;
   std::vector<std::string> followUps;
@@ -76,7 +77,24 @@ struct AssistantAnswer {
   static AssistantAnswer fromReply(const std::string &reply,
                                    const std::vector<Artifact> &catalogue);
 
-  // { answer, sources: [{ code, name, dating, coverMediaId }], followUps: [] }
+  // Trợ lý nói bảo tàng chưa có thông tin khách hỏi.
+  bool unanswered() const;
+
+  // { id, answer, sources: [{ code, name, dating, coverMediaId }],
+  //   followUps: [] }
+  Json::Value toJson() const;
+};
+
+// Một câu khách đã hỏi, cho nhân viên xem lại (FR54).
+struct AssistantQuestion {
+  std::string id;
+  std::string askedAt;
+  std::string question;
+  std::string answer;
+  bool unanswered = false;
+  std::optional<bool> helpful;  // nullopt là khách chưa đánh giá
+
+  // { id, askedAt, question, answer, unanswered, helpful }
   Json::Value toJson() const;
 };
 

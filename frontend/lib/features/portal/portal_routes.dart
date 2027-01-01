@@ -40,6 +40,7 @@ final List<RouteBase> portalRoutes = [
     builder: (context, state) => ArtifactDetailPage(
       key: ValueKey(state.uri.toString()),
       code: state.pathParameters['code']!,
+      tour: state.uri.queryParameters['lo-trinh']?.split(',') ?? const [],
     ),
   ),
   GoRoute(

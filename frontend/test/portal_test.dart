@@ -196,6 +196,7 @@ Future<GoRouter> _open(
           key: ValueKey(state.uri.toString()),
           api: api,
           code: state.pathParameters['code']!,
+          tour: state.uri.queryParameters['lo-trinh']?.split(',') ?? const [],
         ),
       ),
       GoRoute(
@@ -312,6 +313,22 @@ void main() {
     await tester.tap(find.byTooltip('Đóng'));
     await tester.pumpAndSettle();
     expect(find.byType(InteractiveViewer), findsNothing);
+  });
+
+  testWidgets('lộ trình: đi tới, lùi, kết thúc; hiện vật ngoài lộ trình không '
+      'có thanh', (tester) async {
+    const tour = '?lo-trinh=DCSV-KN-0009,DCSV-KN-0001';
+    final router = await _open(tester, '/hien-vat/DCSV-KN-0001$tour', _api([]));
+    expect(find.text('Lộ trình của bạn: điểm 2/2'), findsNWidgets(2));
+    await tester.tap(find.text('Trước').first);
+    await tester.pumpAndSettle();
+    expect(_location(router), '/hien-vat/DCSV-KN-0009$tour');
+    router.go('/hien-vat/DCSV-KN-0001$tour');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kết thúc').first);
+    await tester.pumpAndSettle();
+    expect(_location(router), '/hien-vat/DCSV-KN-0001');
+    expect(find.textContaining('Lộ trình của bạn'), findsNothing);
   });
 
   testWidgets('hiện vật không có hoặc chưa xuất bản', (tester) async {

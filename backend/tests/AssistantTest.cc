@@ -58,7 +58,8 @@ TEST(AskRequest, KeepsLastTurnsAndLimitsLength) {  // FR51
 TEST(AskRequest, ListingQuestionsNeedReasoning) {  // FR51
   AskRequest request;
   for (const char *hard : {"Liệt kê các tượng", "Hãy so sánh hai trống",
-                           "Hiện vật nào bằng đá?", "Bảo tàng có những ấn nào?"}) {
+                           "Hiện vật nào bằng đá?", "Bảo tàng có những ấn nào?",
+                           "Lập lộ trình 30 phút"}) {
     request.question = hard;
     EXPECT_TRUE(request.needsReasoning()) << hard;
   }
@@ -154,6 +155,18 @@ TEST(Assistant, ReplyCodesBecomeSources) {  // FR51
   EXPECT_TRUE(AssistantAnswer::fromReply("Chào bạn", {}).toJson()["sources"].isArray());
 }
 
+TEST(Assistant, EnglishQuestionAsksForEnglishAnswer) {  // FR51
+  const auto sent = [](const std::string &question) {
+    AskRequest request;
+    request.question = question;
+    return assistantMessages(request, AssistantContext{}).back().content;
+  };
+  EXPECT_EQ(sent("How much is a ticket?"),
+            "How much is a ticket?\n(Answer in English.)");
+  EXPECT_EQ(sent("gia ve the nao, do ai ban"), "gia ve the nao, do ai ban");
+  EXPECT_EQ(sent("Trống đồng is gì?"), "Trống đồng is gì?");
+}
+
 TEST(Assistant, NamedArtifactWithoutCodeIsStillASource) {  // FR51
   const std::vector<Artifact> catalogue{
       artifact("DCSV-HT-0012", "Ngục trung nhật ký (Nhật ký trong tù)"),
@@ -176,6 +189,19 @@ TEST(Assistant, FollowUpLineBecomesSuggestions) {  // FR51
   EXPECT_EQ(answer.toJson()["followUps"].size(), 3u);
   EXPECT_TRUE(answer.toJson()["sources"][0]["coverMediaId"].isNull());
   EXPECT_TRUE(AssistantAnswer::fromReply("Chào", {}).toJson()["followUps"].empty());
+}
+
+TEST(Assistant, UnansweredAndStoredQuestionJson) {  // FR54
+  EXPECT_TRUE(AssistantAnswer::fromReply("Bảo tàng chưa có thông tin này.", {})
+                  .unanswered());
+  const auto answer = AssistantAnswer::fromReply("Năm 1057.", {});
+  EXPECT_FALSE(answer.unanswered());
+  EXPECT_TRUE(answer.toJson()["id"].isNull());
+  AssistantQuestion question;
+  EXPECT_TRUE(question.toJson()["helpful"].isNull());
+  question.helpful = false;
+  EXPECT_FALSE(question.toJson()["helpful"].asBool());
+  EXPECT_TRUE(question.toJson()["helpful"].isBool());
 }
 
 TEST(RateLimit, CountsPerKeyInsideWindow) {  // FR52

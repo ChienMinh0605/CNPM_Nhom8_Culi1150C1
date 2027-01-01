@@ -11,7 +11,7 @@ Tài liệu này mô tả chi tiết lược đồ cơ sở dữ liệu quan h�
 
 ## 1. Tổng quan lược đồ và dữ liệu hạt giống
 
-Lược đồ gồm **12 bảng vật lý** thuộc 4 phân hệ (`E01`, `E02`, `E03`, `E05`), cộng 1 extension và 1 kiểu miền tùy biến:
+Lược đồ gồm **12 bảng vật lý** (và bảng `assistant_questions` thêm sau ở `09_cau_hoi_tro_ly.sql`, không liên kết bảng nào, chưa có trên sơ đồ) thuộc 4 phân hệ (`E01`, `E02`, `E03`, `E05`), cộng 1 extension và 1 kiểu miền tùy biến:
 
 - **Extension:** `unaccent` ([01_extensions.sql](../../database/init/01_extensions.sql)) phục vụ tìm kiếm tiếng Việt không dấu và không phân biệt hoa thường (`FR31`).
 - **Kiểu dữ liệu tùy biến:** `CREATE TYPE timerange AS RANGE (subtype = time)` ([02_schema.sql](../../database/init/02_schema.sql)) cho ràng buộc loại trừ chống chồng lấn khung giờ (`FR36`).
@@ -76,6 +76,7 @@ Lược đồ gồm **12 bảng vật lý** thuộc 4 phân hệ (`E01`, `E02`, 
 | `media_assets` | `UNIQUE INDEX media_assets_one_cover` | `ON media_assets (artifact_id) WHERE is_cover` | Partial unique index bảo đảm mỗi hiện vật có **tối đa 1 ảnh đại diện** |
 | `artifacts` | `CHECK artifacts_years` (`08_dong_thoi_gian.sql`) | `year_from`, `year_to` cùng `NULL` hoặc cùng có giá trị; `year_from <= year_to`; cả hai khác `0` | Khoảng năm để xếp dòng thời gian (`FR48`), số âm là trước Công nguyên |
 | `media_assets` | `CHECK` & `UNIQUE INDEX media_assets_one_audio` (`07_thuyet_minh.sql`) | `type` nhận thêm `'AUDIO'`; `type <> 'AUDIO' OR (file_key IS NOT NULL AND content_type IS NOT NULL)`; `ON media_assets (artifact_id) WHERE type = 'AUDIO'` | Mỗi hiện vật có **tối đa 1 bản thuyết minh** (`FR49`) |
+| `assistant_questions` | `09_cau_hoi_tro_ly.sql` | `id UUID`, `asked_at`, `question`, `answer`, `unanswered BOOLEAN`, `helpful BOOLEAN` | Câu khách hỏi trợ lý AI (`FR54`): không lưu tài khoản hay địa chỉ IP, câu cũ hơn 90 ngày tự xóa khi có câu mới |
 | `media_assets` | `INDEX media_assets_artifact` | `ON media_assets (artifact_id, sort_order)` | Tải danh sách tài nguyên đúng thứ tự hiển thị |
 | `exhibitions` | `CHECK` & `INDEX` | `title <> ''`; `end_date > start_date`; `status IN (...)`; `exhibitions_status (status, start_date)`, `exhibitions_editor (editor_id)` | Bảo đảm ngày kết thúc sau ngày bắt đầu (`FR25`) và truy vấn giai đoạn `CURRENT`/`UPCOMING`/`PAST` (`FR33`) |
 | `exhibition_items` | `INDEX exhibition_items_artifact` | `ON exhibition_items (artifact_id)` | Tăng tốc truy vấn liên kết hiện vật – triển lãm |

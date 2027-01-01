@@ -15,7 +15,7 @@ Kiểm tra trực tiếp các endpoint thực tế của backend C++20/Drogon đ
      idempotency ("02"), và FR44/FR45 soát vé QR 1 lần (Hợp lệ -> Đã sử dụng).
   7. NFR07 Stress test đồng thời (20 luồng ThreadPoolExecutor) chống bán quá chỗ.
   8. FR47/FR48 Dòng thời gian; FR49/FR50 thuyết minh giọng nói (tải lên, duyệt, phát từng đoạn);
-     FR51 trợ lý hỏi đáp.
+     FR51/FR54 trợ lý hỏi đáp và đánh giá câu trả lời.
 
 Ví dụ chạy:
   python3 docs/kiem-thu/kiem-chung-he-thong-va-nfr.py --base-url http://localhost:8080
@@ -826,7 +826,7 @@ def check_narration(suite: VerificationSuite, tokens: Dict[str, str]) -> None:
         suite.record("FR11 Dọn dẹp xóa hồ sơ tạm của phần thuyết minh", st_del == 204, f"HTTP {st_del}")
 
 
-def check_assistant(suite: VerificationSuite) -> None:
+def check_assistant(suite: VerificationSuite, tokens: Dict[str, str]) -> None:
     print("\n=== 7. Trợ lý hỏi đáp (FR51) ===")
     path = "/api/v1/public/questions"
     st_empty, _, _ = suite.request("POST", path, json_body={"question": " "})
@@ -844,6 +844,25 @@ def check_assistant(suite: VerificationSuite) -> None:
         "FR51 Trợ lý trả lời kèm nguồn, hoặc báo chưa bật khi chưa cấu hình AI_*",
         off or (st == 200 and bool(body["answer"]) and "DCSV-KN-0002" in [s["code"] for s in body["sources"]]),
         f"HTTP {st}{', chưa cấu hình' if off else ''}",
+    )
+    review = "/api/v1/assistant/questions"
+    st_guest, _, _ = suite.request("GET", review)
+    st_member, _, _ = suite.request("GET", review, token=tokens["MEMBER"])
+    st_staff, _, _ = suite.request("GET", review, token=tokens["EDITOR"])
+    st_bad, _, _ = suite.request("POST", f"{path}/khong-co/feedback", json_body={"helpful": True})
+    suite.record(
+        "FR54 Chỉ nhân viên nội dung xem được câu hỏi của khách; đánh giá câu lạ bị từ chối (404)",
+        (st_guest, st_member, st_staff, st_bad) == (401, 403, 200, 404),
+        f"HTTP {st_guest}, {st_member}, {st_staff}, {st_bad}",
+    )
+    if off or st != 200:
+        return
+    st_rate, _, _ = suite.request("POST", f"{path}/{body['id']}/feedback", json_body={"helpful": False})
+    _, listed, _ = suite.request("GET", review + "?filter=unhelpful", token=tokens["MANAGER"])
+    suite.record(
+        "FR54 Câu khách báo chưa đúng hiện trong danh sách của nhân viên",
+        st_rate == 204 and body["id"] in [q["id"] for q in listed["items"]],
+        f"HTTP {st_rate}, {listed['total']} câu",
     )
 
 
@@ -923,7 +942,7 @@ def main() -> int:
         check_ticketing_nfr06_nfr07_fr44(suite, tokens, args.vnpay_secret, args.threads)
         check_timeline(suite, tokens)
         check_narration(suite, tokens)
-        check_assistant(suite)
+        check_assistant(suite, tokens)
     else:
         print("[ABORT] Thiếu token đăng nhập hạt giống, dừng các kiểm tra phía sau.")
 
