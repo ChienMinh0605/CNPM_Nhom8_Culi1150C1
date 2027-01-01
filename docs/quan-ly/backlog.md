@@ -17,7 +17,7 @@ Mỗi người làm trọn mảng của mình: bảng dữ liệu, API C++, màn
 - [x] ERD: thiết kế 12 bảng hoàn chỉnh trong `database/init/02_schema.sql`, kèm sơ đồ và mô tả tại [thiet-ke/erd.md](../thiet-ke/erd.md) & [ERD_DCSV.png](../thiet-ke/ERD_DCSV.png)
 - [x] Giao diện và định tuyến Flutter Web cho toàn bộ màn hình (`portal`, `auth`, `admin`, `checkin`)
 - [x] Chốt đặc tả REST API đầy đủ cho E01–E06 tại [thiet-ke/api.md](../thiet-ke/api.md)
-- [x] Khung dự án Flutter + Drogon C++20 + PostgreSQL 17 + Mailpit + Docker Compose (`docker-compose.yml`)
+- [x] Khung dự án Flutter + Drogon C++20 + PostgreSQL 17 + Docker Compose (`docker-compose.yml`)
 
 ## Sprint 1
 
@@ -49,7 +49,7 @@ Hoàn tất bộ lọc `AuthFilters` (9 filter tương ứng Ma trận phân quy
 | [x] | US19 | Mua vé online | Must | FR38–FR41 | Chiến |
 | [x] | US20 | Xem vé của tôi | Must | FR42 | Chiến |
 
-Hoàn tất luồng duyệt (`DRAFT → PENDING → PUBLISHED → UNPUBLISHED`) dùng chung cho hiện vật và triển lãm (ràng buộc trạng thái nằm trong câu UPDATE có điều kiện; lớp `Content` là mô hình miền minh họa OOP), gửi email SMTP qua `Mailer` + Mailpit, tìm kiếm không dấu `unaccent` và khóa giữ chỗ 15 phút (`FOR UPDATE`, `ExpiredOrderJob`).
+Hoàn tất luồng duyệt (`DRAFT → PENDING → PUBLISHED → UNPUBLISHED`) dùng chung cho hiện vật và triển lãm (ràng buộc trạng thái nằm trong câu UPDATE có điều kiện; lớp `Content` là mô hình miền minh họa OOP), gửi email SMTP qua `Mailer`, tìm kiếm không dấu `unaccent` và khóa giữ chỗ 15 phút (`FOR UPDATE`, `ExpiredOrderJob`).
 
 ## Sprint 3
 
@@ -65,7 +65,7 @@ Hoàn tất trang triển lãm tái sử dụng quy trình duyệt `ContentServi
 ## Kiểm thử và hoàn thiện
 
 - [x] Bộ kiểm thử tự động 3 lớp: **12 file GoogleTest C++** (`backend/tests/`), **13 file Flutter test** (`frontend/test/`), cùng kế hoạch V-Model & RTM phủ 100% 22 US / 46 FR / 13 NFR ([ke-hoach-kiem-thu-v-model.md](../kiem-thu/ke-hoach-kiem-thu-v-model.md), [ma-tran-truy-vet-va-test-case.md](../kiem-thu/ma-tran-truy-vet-va-test-case.md))
-- [x] Bộ dữ liệu lịch sử thực tế đã kiểm chứng nguồn & giấy phép ([nguon-hien-vat.md](../du-lieu/nguon-hien-vat.md)): **36 hiện vật** trên 5 khu (`04_seed_hien_vat.sql`), **57 ảnh** & **24 video YouTube** (`nap_anh_video.py`), **4 triển lãm** (`05_seed_trien_lam.sql`), **4 loại vé** & **6 tài khoản thử** (`03_seed.sql`)
+- [x] Bộ dữ liệu lịch sử thực tế đã kiểm chứng nguồn & giấy phép ([nguon-hien-vat.md](../du-lieu/nguon-hien-vat.md)): **36 hiện vật** trên 5 khu (`04_seed_hien_vat.sql`), **57 ảnh** & **24 video YouTube** (`nap_anh_video.py`), **4 triển lãm** (`05_seed_trien_lam.sql`), **4 loại vé** & **5 tài khoản thử nội bộ** (`03_seed.sql`)
 - [x] Kiểm chứng tự động 5 NFR (độ trễ `NFR01`, RBAC `NFR03`, cô lập dữ liệu nội bộ `NFR04`, chữ ký VNPay `NFR06`, stress test 20 luồng `NFR07`) qua [kiem-chung-he-thong-va-nfr.py](../kiem-thu/kiem-chung-he-thong-va-nfr.py); các NFR còn lại kiểm bằng unit/widget test, xem xét cấu hình hoặc UAT theo RTM
 - [x] Đồng bộ hoàn chỉnh kiến trúc 4+1, ERD vật lý, đặc tả API và tài liệu nghiệm thu demo
 

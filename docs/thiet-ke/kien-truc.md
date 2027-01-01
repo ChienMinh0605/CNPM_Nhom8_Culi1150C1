@@ -17,7 +17,7 @@ Trình duyệt (Flutter Web)  ──HTTP/JSON (REST)──▶  Backend (C++20 + 
   · Màn hình soát vé QR (E05)                       · ExpiredOrderJob (mỗi 60s)
                                                            │
                                                            ├──▶ VNPay Sandbox (PaymentGateway / VnpayGateway)
-                                                           ├──▶ SMTP: Mailpit :8025 (dev) / Gmail (prod) (Mailer)
+                                                           ├──▶ SMTP: Gmail (Mailer)
                                                            └──▶ Kho ảnh: volume media_data /data/media (MediaStorage)
 ```
 
@@ -131,8 +131,7 @@ Theo [docker-compose.yml](../../docker-compose.yml), hệ thống backend & hạ
 | Thành phần / Container | Image / Nền tảng | Cổng | Volume & Kết nối |
 |---|---|---|---|
 | **`db`** | `postgres:17-alpine` | `5432` | `db_data:/var/lib/postgresql/data`; `./database/init:/docker-entrypoint-initdb.d:ro`; healthcheck `pg_isready` |
-| **`backend`** | Build từ `./backend` (C++20 + Drogon) | `8080` | **`media_data:/data/media`** (`MEDIA_DIR` lưu ảnh hiện vật & ảnh bìa khu/triển lãm); `depends_on` `db` (`service_healthy`) và `mailpit` (`service_started`); nhận biến môi trường từ `.env` |
-| **`mailpit`** | `axllent/mailpit:v1.27.0` | `8025` (Web UI), `1025` (SMTP nội bộ) | Hộp thư giả môi trường phát triển bắt mọi email đặt lại mật khẩu và email vé QR |
+| **`backend`** | Build từ `./backend` (C++20 + Drogon) | `8080` | **`media_data:/data/media`** (`MEDIA_DIR` lưu ảnh hiện vật & ảnh bìa khu/triển lãm); `depends_on` `db` (`service_healthy`); nhận biến môi trường từ `.env` |
 | **Flutter Web (`frontend/`)** | Flutter SDK `>= 3.47.0` / Dart `^3.13.0` | `5180` *(dev)* / Web static | Kết nối `backend` qua `--dart-define=API_BASE_URL=...`; CORS cấu hình qua `CORS_ALLOWED_ORIGIN` |
 
 ---
@@ -155,9 +154,9 @@ Góc nhìn Kịch bản (+1) liên kết 4 góc nhìn trên với các luồng s
 - Hiện thực mặc định `MediaStorage` (alias `LocalMediaStorage`, [MediaStorage.h](../../backend/src/integrations/MediaStorage.h)) lưu tệp nhị phân vào thư mục `MEDIA_DIR` (`/data/media`, gắn volume Docker `media_data`) dưới khóa ngẫu nhiên 32 ký tự hex (128-bit `secureRandomBytes`), không dùng tên tệp gốc và chặn path traversal.
 - **Lý do lựa chọn:** Bảo đảm kiểm soát quyền truy cập ảnh `INTERNAL` tuyệt đối ở máy chủ qua `MediaController::file` (`Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff` cho `CURATOR`/`MANAGER`; trả `403` cho `EDITOR` và `404` ở `/public/media/{id}/file`) mà không phụ thuộc URL công khai bên ngoài hay chi phí/rate-limit dịch vụ đám mây khi chạy đồ án offline/Docker. Khi cần chuyển sang Cloudinary: CSDL không đổi (chỉ giữ khóa file) và `MediaService` không đổi vì nhận `ImageStorage&` qua constructor. Nhưng `ZoneService` lấy thẳng `MediaStorage::defaultInstance()`, `ArtifactService`/`ExhibitionService` gọi `MediaStorage::save`/`remove`, và các controller trả file qua `MediaStorage::response` (đọc file trên đĩa). Vì vậy cách ít sửa nhất là viết lại phần thân lớp `MediaStorage` (`store`, `erase`, `response`); muốn tách hẳn bằng lớp `CloudinaryStorage : public ImageStorage` thì phải sửa thêm `ZoneService`, `ArtifactService`, `ExhibitionService` và cách trả file ở controller.
 
-### 6.2. Môi trường gửi thư (`Mailpit` phát triển vs SMTP thật)
+### 6.2. Gửi thư qua SMTP
 - `EmailSender` ([EmailSender.h](../../backend/src/integrations/EmailSender.h)) được hiện thực bởi `Mailer` (`SmtpEmailSender`, [Mailer.h](../../backend/src/integrations/Mailer.h)) dùng `libcurl` SMTP (bắt buộc `CURLUSESSL_ALL` khi có `SMTP_USER`).
-- Trong `docker-compose.yml`, mặc định `SMTP_URL=smtp://mailpit:1025` để mọi email từ tài khoản thử (`@gmail.com` trong `03_seed.sql`) đi vào hộp thư giả `mailpit:8025`, tránh phát tán email ra hộp thư thật bên ngoài khi thử nghiệm; khi lên môi trường thật chỉ cần cấu hình `SMTP_URL`, `SMTP_USER`, `SMTP_PASSWORD` (nhóm dùng Gmail SMTP cổng `587`) trong `.env`.
+- Cấu hình bằng `SMTP_URL`, `SMTP_USER`, `SMTP_PASSWORD` trong `.env` (nhóm dùng Gmail SMTP cổng `587`). `SMTP_URL` để trống (mặc định trong `.env.example`) thì `Mailer` không gửi gì, chỉ ghi lỗi vào log, nên tài khoản thử `@gmail.com` trong `03_seed.sql` không làm phát tán thư tới hộp thư của người lạ.
 
 ### 6.3. Tiến hóa thiết kế từ bài tập mô hình hóa cá nhân đến triển khai cuối (`CD01`, `CD02`, `02_schema.sql`)
 Trong giai đoạn khởi đầu tìm hiểu UML (bài tập cá nhân *Aggregation và Composition trong UML*), mô hình thử nghiệm ban đầu từng đề xuất `Artifact ◇ DigitalAsset` (tài nguyên số sống độc lập trong kho và gắn nhiều-nhiều qua bảng trung gian `artifact_asset`) cùng `Artifact ◆ ArtifactMetadata` (tách riêng bảng siêu dữ liệu 1–1). Khi đi vào thiết kế chi tiết hệ thống (`CD01`, `CD02` và `02_schema.sql`), nhóm đã tinh chỉnh thiết kế qua 3 bước có chủ đích:

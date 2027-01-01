@@ -51,7 +51,7 @@ Quy tắc chi tiết E01:
 - `POST /auth/forgot-password` body `{ email }`: luôn trả `200 { message }` dù email có tài khoản hay không, để không lộ email nào đã đăng ký. Email đúng dạng của tài khoản chưa bị khóa thì gửi thư có liên kết `{FRONTEND_URL}/#/dat-lai-mat-khau?token=...`, hết hạn sau **30 phút**, dùng một lần. Email sai dạng: `400 INVALID_INPUT`.
 - `POST /auth/reset-password` body `{ token, password }`: mật khẩu theo `NFR02` (sai: `400 INVALID_INPUT`); token không có, đã dùng hoặc hết hạn: `400 INVALID_TOKEN`. Đặt mật khẩu mới, tăng `session_version` làm mọi phiên đăng nhập cũ hết hiệu lực và hủy mọi liên kết đặt lại khác của tài khoản. Trả `200 { message }`.
 - `POST /accounts` & `PUT /accounts/{id}`: chỉ thao tác tài khoản nhân viên (`ADMIN`, `MANAGER`, `CURATOR`, `EDITOR`, `TICKET_STAFF`; không tạo `MEMBER`). Tự đổi vai trò hoặc tự khóa chính mình: `409 CANNOT_CHANGE_SELF`.
-- Thư gửi qua SMTP (`SMTP_URL`); khi phát triển là Mailpit, xem thư ở `http://localhost:8025`.
+- Thư gửi qua SMTP (`SMTP_URL`); để trống thì không gửi thư, chỉ ghi lỗi vào log.
 
 ---
 

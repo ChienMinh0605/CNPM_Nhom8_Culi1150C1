@@ -11,7 +11,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 | Mã US | Tên User Story | Epic | Tác nhân | FR liên quan | Mã Test Case | File / Công cụ kiểm thử thực tế | Mức V-Model | Trạng thái thiết kế & bộ test |
 |---|---|---|---|---|---|---|---|---|
 | **US01** | Đăng nhập và đăng xuất | E01 | Người dùng có tài khoản | FR01, FR02, FR03 | `TC-E01-01`, `TC-E01-02` | `AuthUtilsTest.cc`, `ModelsTest.cc`, `auth_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System · UAT | Đã có Unit/Widget + Script System |
-| **US02** | Quên mật khẩu | E01 | Người dùng có tài khoản | FR04 | `TC-E01-03` | `EmailReportTest.cc` (`PasswordReset`), `password_reset_test.dart` | Unit · Integration · UAT | Đã có Unit/Widget + Mailpit UAT |
+| **US02** | Quên mật khẩu | E01 | Người dùng có tài khoản | FR04 | `TC-E01-03` | `EmailReportTest.cc` (`PasswordReset`), `password_reset_test.dart` | Unit · Integration · UAT | Đã có Unit/Widget + UAT |
 | **US03** | Quản lý tài khoản nhân viên và vai trò | E01 | Quản trị viên | FR05, FR06, FR07 | `TC-E01-04`, `TC-NFR-02` | `AuthUtilsTest.cc`, `ModelsTest.cc`, `auth_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System · UAT | Đã có Unit/Widget + Script RBAC |
 | **US04** | Đăng ký tài khoản Thành viên | E01 | Khách tham quan | FR08 | `TC-E01-05` | `AuthUtilsTest.cc`, `ModelsTest.cc`, `auth_test.dart` | Unit · System · UAT | Đã có Unit/Widget + Kịch bản UAT |
 | **US05** | Quản lý hồ sơ hiện vật | E02 | Chuyên viên sưu tập | FR09, FR10, FR11, FR12 | `TC-E02-01`, `TC-E02-02` | `ArtifactCodeTest.cc`, `ArtifactModelsTest.cc`, `artifacts_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System · UAT | Đã có Unit/Widget + Script System |
@@ -114,7 +114,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 
 #### `TC-E01-01` — Đăng nhập, định tuyến theo vai trò và vô hiệu hóa phiên khi đăng xuất
 - **Liên kết:** `US01` · `FR01`, `FR03` | **Mức độ:** System / UAT (High)
-- **Tiền điều kiện:** Hệ thống đã seed 6 tài khoản tại `03_seed.sql` (mật khẩu `123456789`).
+- **Tiền điều kiện:** Hệ thống đã seed 5 tài khoản nội bộ tại `03_seed.sql` (mật khẩu `123456789`) và có 1 Thành viên tự đăng ký.
 - **Bước thực hiện & Dữ liệu thử:**
   1. Gửi `POST /api/v1/auth/login` với `{"email":"  QUANLI@GMAIL.COM ","password":"123456789"}`.
   2. Gọi `GET /api/v1/auth/me` kèm `Authorization: Bearer <token>`.
@@ -141,17 +141,17 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 
 #### `TC-E01-03` — Quên mật khẩu qua email với liên kết hết hạn 30 phút và dùng một lần
 - **Liên kết:** `US02` · `FR04` | **Mức độ:** Integration / UAT (Medium)
-- **Tiền điều kiện:** Mailpit chạy ở `localhost:8025`; tài khoản `thanhvien@gmail.com` không bị khóa.
+- **Tiền điều kiện:** Đã cấu hình `SMTP_*`; có tài khoản Thành viên `<email của người kiểm thử>` không bị khóa.
 - **Bước thực hiện & Dữ liệu thử:**
-  1. Gửi `POST /api/v1/auth/forgot-password` với email không tồn tại `khongco@example.com`, rồi với `thanhvien@gmail.com`.
-  2. Mở Mailpit (`http://localhost:8025`), lấy liên kết `/#/dat-lai-mat-khau?token=<tok>`.
+  1. Gửi `POST /api/v1/auth/forgot-password` với email không tồn tại `khongco@example.com`, rồi với email của tài khoản trên.
+  2. Mở hộp thư của email đó, lấy liên kết `/#/dat-lai-mat-khau?token=<tok>`.
   3. Gửi `POST /api/v1/auth/reset-password` với `token = <tok>` và `password = "matkhaumoi1"`.
   4. Gửi lại `POST /api/v1/auth/reset-password` một lần nữa với cùng `<tok>`.
 - **Kết quả mong đợi:**
-  - Bước 1 luôn trả `200 OK` với thông điệp trung tính (không lộ email có tồn tại hay không), nhưng Mailpit chỉ nhận 1 email gửi tới `thanhvien@gmail.com` chứa hạn `30 phút`.
+  - Bước 1 luôn trả `200 OK` với thông điệp trung tính (không lộ email có tồn tại hay không), nhưng chỉ có 1 email được gửi, tới địa chỉ có tài khoản, chứa hạn `30 phút`.
   - Bước 3 trả `200 OK`, mọi phiên JWT cũ hết hiệu lực (`session_version` tăng).
   - Bước 4 trả `400 INVALID_TOKEN` (token dùng một lần).
-- **Trạng thái / Cách kiểm chứng:** Logic parse & tạo MIME kiểm chứng tự động trong `EmailReportTest.cc` và `password_reset_test.dart`; luồng SMTP Mailpit kiểm chứng trong UAT.
+- **Trạng thái / Cách kiểm chứng:** Logic parse & tạo MIME kiểm chứng tự động trong `EmailReportTest.cc` và `password_reset_test.dart`; luồng SMTP kiểm chứng trong UAT.
 
 #### `TC-E01-04` — Quản trị viên tạo tài khoản nhân viên, chống trùng email và tự bảo vệ tài khoản QTV
 - **Liên kết:** `US03` · `FR05`, `FR06`, `FR07` | **Mức độ:** Integration / UAT (High)
@@ -406,7 +406,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 
 #### `TC-E05-03` — Mua vé online, giữ chỗ 15 phút và tính tổng tiền phía máy chủ
 - **Liên kết:** `US19` · `FR38`, `FR39` | **Mức độ:** Integration / UAT (Critical)
-- **Tiền điều kiện:** Đăng nhập `thanhvien@gmail.com` (`MEMBER`), ngày mở cửa có khung giờ còn chỗ.
+- **Tiền điều kiện:** Đăng nhập một Thành viên đã đăng ký (`MEMBER`), ngày mở cửa có khung giờ còn chỗ.
 - **Bước thực hiện & Dữ liệu thử:**
   1. Gửi `POST /api/v1/orders` mua `2` vé *Người lớn* (40.000 ₫) + `1` vé *Trẻ em* (10.000 ₫), cố tình gửi kèm `"memberId": 999` và `"price": 0` trong JSON để thử giả mạo giá.
   2. Kiểm tra `remaining` của khung giờ ngay sau khi đặt.
@@ -415,18 +415,18 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
   - Số chỗ còn lại `remaining` giảm đi đúng `3` chỗ ngay lập tức.
 - **Trạng thái / Cách kiểm chứng:** `ModelsTest.cc` (`DropsUnknownFields`), `TicketOrderService.cc`, `ticket_purchase_page_test.dart`, `kiem-chung-he-thong-va-nfr.py`.
 
-#### `TC-E05-04` — Xác nhận IPN thanh toán, idempotency, gửi email QR qua Mailpit và tự hủy đơn quá 15 phút
+#### `TC-E05-04` — Xác nhận IPN thanh toán, idempotency, gửi email QR và tự hủy đơn quá 15 phút
 - **Liên kết:** `US19` · `FR40`, `FR41`, `NFR06` | **Mức độ:** System / UAT (Critical)
 - **Tiền điều kiện:** Đơn vé `PENDING` có `code = C` và `totalAmount = A`; biết `VNPAY_HASH_SECRET`.
 - **Bước thực hiện & Dữ liệu thử:**
   1. Gửi `GET /api/v1/payment/ipn` với `vnp_TxnRef=C`, `vnp_Amount=A*100`, `vnp_ResponseCode=00`, `vnp_TransactionStatus=00`, ký HMAC-SHA512 hợp lệ.
   2. Gửi lại đúng request IPN đó lần thứ 2 (Idempotency).
-  3. Kiểm tra Mailpit (`localhost:8025`) với đơn vừa thanh toán; đối với một đơn `PENDING` khác, đợi quá 15 phút để `ExpiredOrderJob` chạy.
+  3. Kiểm tra hộp thư của Thành viên đặt đơn vừa thanh toán (cần cấu hình `SMTP_*`); đối với một đơn `PENDING` khác, đợi quá 15 phút để `ExpiredOrderJob` chạy.
 - **Kết quả mong đợi:**
-  - Lần 1 IPN trả `{"RspCode":"00","Message":"Confirm Success"}`; đơn chuyển `PAID`; Mailpit nhận đúng **1 email** chứa ảnh QR nhúng (`cid:qr`), giá tiền định dạng dấu chấm (`NFR10`).
+  - Lần 1 IPN trả `{"RspCode":"00","Message":"Confirm Success"}`; đơn chuyển `PAID`; hộp thư nhận đúng **1 email** chứa ảnh QR nhúng (`cid:qr`), giá tiền định dạng dấu chấm (`NFR10`).
   - Lần 2 IPN trả `{"RspCode":"02","Message":"Order already confirmed"}`, **không gửi trùng email**.
   - Đơn quá 15 phút chuyển sang `CANCELLED` và trả lại chỗ.
-- **Trạng thái / Cách kiểm chứng:** Bước 1–2 kiểm chứng tự động qua `kiem-chung-he-thong-va-nfr.py --vnpay-secret ...`; kiểm chứng MIME/QR trong `EmailReportTest.cc` và Mailpit UAT.
+- **Trạng thái / Cách kiểm chứng:** Bước 1–2 kiểm chứng tự động qua `kiem-chung-he-thong-va-nfr.py --vnpay-secret ...`; kiểm chứng MIME/QR trong `EmailReportTest.cc` và UAT.
 
 #### `TC-E05-05` — Xem "Vé của tôi": cô lập quyền sở hữu và chỉ hiển thị QR khi `PAID`/`USED`
 - **Liên kết:** `US20` · `FR42` | **Mức độ:** System / UAT (High)
@@ -487,7 +487,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 
 #### `TC-NFR-02` — Kiểm chứng phân quyền RBAC trên máy chủ (`401` / `403`)
 - **Liên kết:** `NFR03`, `FR07` | **Mức độ:** System (Critical)
-- **Tiền điều kiện:** Đủ 6 tài khoản hạt giống ứng với 6 vai trò.
+- **Tiền điều kiện:** Đủ 5 tài khoản hạt giống nội bộ và 1 Thành viên tự đăng ký, ứng với 6 vai trò.
 - **Bước thực hiện & Dữ liệu thử:**
   1. Gửi request tới mọi route quản trị/nghiệp vụ khi thiếu header `Authorization`.
   2. Dùng token của `MEMBER`, `EDITOR`, `CURATOR`, `MANAGER`, `ADMIN`, `TICKET_STAFF` gọi chéo các route ngoài phạm vi của mình theo Ma trận phân quyền v1.0.

@@ -18,7 +18,7 @@ Theo quy trình quản lý rủi ro ở Chương 22 (Project management): **nh�
 | R05 | Khách đã trả tiền nhưng đơn bị hủy vì IPN VNPay về trễ | Sản phẩm | Thấp | Nghiêm trọng | Né tránh + Dự phòng | VNPay đóng giao dịch sớm hơn hạn giữ chỗ 2 phút (`VnpayGateway.cc`); nếu vẫn trễ thì ghi log kèm mã giao dịch VNPay để hoàn tiền tay |
 | R06 | Lộ dữ liệu nội bộ (vị trí kho, tình trạng bảo quản, ảnh nội bộ) ra cổng công khai | Sản phẩm | Trung bình | Nghiêm trọng nhất | Né tránh | Kiểm quyền ở backend (`AuthFilters`), cổng công khai lọc `PUBLISHED` và ảnh `PUBLIC` ngay trong SQL; script kiểm NFR04 |
 | R07 | Nội dung được duyệt khác bản đã gửi duyệt | Nghiệp vụ | Trung bình | Nghiêm trọng | Né tránh | Khóa sửa khi đang Chờ duyệt cho cả Biên tập viên và Chuyên viên (`status <> 'PENDING'` trong câu UPDATE) |
-| R08 | Dịch vụ ngoài (VNPay Sandbox, SMTP) không gọi được lúc demo | Dự án | Trung bình | Chịu được | Dự phòng | Mailpit thay SMTP thật khi phát triển; thanh toán cần địa chỉ IPN công khai (Cloudflare Tunnel); chuẩn bị đơn mẫu đã thanh toán để demo soát vé |
+| R08 | Dịch vụ ngoài (VNPay Sandbox, SMTP) không gọi được lúc demo | Dự án | Trung bình | Chịu được | Dự phòng | Email chỉ là việc phụ: SMTP lỗi thì đơn vẫn được xác nhận, khách xem mã QR ở trang Vé của tôi; thanh toán cần địa chỉ IPN công khai (Cloudflare Tunnel); chuẩn bị đơn mẫu đã thanh toán để demo soát vé |
 | R09 | Ảnh hiện vật vi phạm bản quyền | Nghiệp vụ | Trung bình | Chịu được | Né tránh | Chỉ dùng ảnh có giấy phép mở, ghi nguồn từng ảnh ở `docs/du-lieu/nguon-hien-vat.md` (NFR13) |
 | R10 | Mất mã nguồn hoặc ghi đè lẫn nhau | Dự án | Thấp | Nghiêm trọng | Né tránh | Git + nhánh theo US + Pull Request; CI GitHub Actions build và chạy test trên mỗi PR |
 

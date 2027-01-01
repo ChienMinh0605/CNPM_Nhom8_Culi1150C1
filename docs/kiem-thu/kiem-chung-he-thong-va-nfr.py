@@ -213,7 +213,7 @@ def check_rbac_nfr03(
     st, body, _ = suite.request(
         "POST",
         "/api/v1/auth/login",
-        json_body={"email": "thanhvien@gmail.com", "password": password + "_sai"},
+        json_body={"email": "quantri@gmail.com", "password": password + "_sai"},
     )
     suite.record(
         "FR01 Từ chối sai mật khẩu (401)",
@@ -711,7 +711,7 @@ def main() -> int:
     parser.add_argument(
         "--password",
         default=os.environ.get("DCSV_PASSWORD", "123456789"),
-        help="Mật khẩu các tài khoản thử trong 03_seed.sql (mặc định: 123456789)",
+        help="Mật khẩu 5 tài khoản nội bộ trong 03_seed.sql (mặc định: 123456789)",
     )
     parser.add_argument(
         "--timeout",
@@ -733,7 +733,6 @@ def main() -> int:
         "CURATOR": "chuyenvien@gmail.com",
         "EDITOR": "bientap@gmail.com",
         "TICKET_STAFF": "nhanvien@gmail.com",
-        "MEMBER": "thanhvien@gmail.com",
     }
     tokens: Dict[str, str] = {}
     for role, email in seed_accounts.items():
@@ -743,7 +742,23 @@ def main() -> int:
         except Exception as exc:
             suite.record(f"Đăng nhập {role} ({email})", False, str(exc))
 
-    if len(tokens) == len(seed_accounts):
+    # Seed không có Thành viên: đăng ký mới mỗi lần chạy, tên miền .test không
+    # nhận thư nên không làm phiền ai.
+    status, body, _ = suite.request(
+        "POST",
+        "/api/v1/auth/register",
+        json_body={
+            "fullName": "Thành viên kiểm thử",
+            "email": f"kiemthu{time.time_ns()}@dcsv.test",
+            "phone": "0912345678",
+            "password": "kiemthu123",
+        },
+    )
+    if status == 201 and isinstance(body, dict) and "token" in body:
+        tokens["MEMBER"] = str(body["token"])
+    suite.record("FR08 Đăng ký Thành viên mới (201)", "MEMBER" in tokens, f"HTTP {status}")
+
+    if len(tokens) == len(seed_accounts) + 1:
         check_rbac_nfr03(suite, tokens, args.password)
         check_nfr04_and_content_workflow(suite, tokens)
         check_ticketing_nfr06_nfr07_fr44(suite, tokens, args.vnpay_secret, args.threads)

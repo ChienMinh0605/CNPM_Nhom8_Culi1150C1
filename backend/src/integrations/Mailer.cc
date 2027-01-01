@@ -49,6 +49,12 @@ std::size_t readMessage(char *buffer, std::size_t size, std::size_t count,
 }
 
 void deliverSmtp(const MailContent &mail) {
+  const std::string url = env("SMTP_URL");
+  if (url.empty()) {
+    LOG_ERROR << "Chưa cấu hình SMTP_URL nên không gửi thư \"" << mail.subject
+              << "\"";
+    return;
+  }
   const std::string from = env("MAIL_FROM_ADDRESS", "no-reply@dcsv.test");
   unsigned char random[12];
   drogon::utils::secureRandomBytes(random, sizeof random);
@@ -64,7 +70,6 @@ void deliverSmtp(const MailContent &mail) {
     LOG_ERROR << "Không khởi tạo được libcurl để gửi thư";
     return;
   }
-  const std::string url = env("SMTP_URL", "smtp://mailpit:1025");
   const std::string user = env("SMTP_USER");
   const std::string password = env("SMTP_PASSWORD");
   const std::string mailFrom = "<" + from + ">";
