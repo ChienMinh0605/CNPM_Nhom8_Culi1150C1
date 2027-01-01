@@ -18,9 +18,8 @@ class PublicController : public drogon::HttpController<PublicController> {
                 drogon::Get);
   ADD_METHOD_TO(PublicController::artifact, "/api/v1/public/artifacts/{1}",
                 drogon::Get);
-  // US23 – Trang in nhãn QR đặt cạnh hiện vật (FR47); chỉ có thông tin công khai
-  // nên mở thẳng được bằng trình duyệt.
-  ADD_METHOD_TO(PublicController::qrLabels, "/api/v1/public/qr-labels",
+  // US23 – Dòng thời gian (FR47).
+  ADD_METHOD_TO(PublicController::timeline, "/api/v1/public/timeline",
                 drogon::Get);
   ADD_METHOD_TO(PublicController::mediaFile, "/api/v1/public/media/{1}/file",
                 drogon::Get);
@@ -38,7 +37,7 @@ class PublicController : public drogon::HttpController<PublicController> {
   drogon::Task<drogon::HttpResponsePtr> artifacts(drogon::HttpRequestPtr req);
   drogon::Task<drogon::HttpResponsePtr> artifact(drogon::HttpRequestPtr req,
                                                  std::string code);
-  drogon::Task<drogon::HttpResponsePtr> qrLabels(drogon::HttpRequestPtr req);
+  drogon::Task<drogon::HttpResponsePtr> timeline(drogon::HttpRequestPtr req);
   drogon::Task<drogon::HttpResponsePtr> mediaFile(drogon::HttpRequestPtr req,
                                                   long id);
   drogon::Task<drogon::HttpResponsePtr> exhibitions(drogon::HttpRequestPtr req);

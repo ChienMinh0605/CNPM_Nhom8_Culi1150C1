@@ -54,6 +54,10 @@ drogon::Task<ArtifactPage> PublicService::artifacts(ArtifactQuery query) {
   co_return co_await PublicRepository::findArtifactPage(db(), std::move(query));
 }
 
+drogon::Task<ArtifactPage> PublicService::timeline() {
+  co_return co_await PublicRepository::findTimeline(db());
+}
+
 drogon::Task<Artifact> PublicService::artifact(std::string code) {
   auto artifact = co_await PublicRepository::findArtifactByCode(db(), code);
   if (!artifact) throw notFound("Không tìm thấy hiện vật");
@@ -67,24 +71,6 @@ drogon::Task<std::pair<std::string, std::string>> PublicService::mediaFile(
   auto file = co_await PublicRepository::findMediaFile(db(), id);
   if (!file) throw notFound("Không tìm thấy ảnh");
   co_return *file;
-}
-
-drogon::Task<std::string> PublicService::qrLabels(long zoneId) {
-  ArtifactQuery query;
-  query.zoneId = zoneId;
-  query.pageSize = ArtifactQuery::MAX_PAGE_SIZE;
-  std::vector<Artifact> artifacts;
-  for (;; ++query.page) {
-    const ArtifactPage page =
-        co_await PublicRepository::findArtifactPage(db(), query);
-    artifacts.insert(artifacts.end(), page.items.begin(), page.items.end());
-    if (page.items.empty() ||
-        static_cast<long>(artifacts.size()) >= page.total) {
-      break;
-    }
-  }
-  co_return qrLabelsHtml(artifacts,
-                         env("FRONTEND_URL", "http://localhost:5180"));
 }
 
 drogon::Task<PublicExhibitionList> PublicService::exhibitions(

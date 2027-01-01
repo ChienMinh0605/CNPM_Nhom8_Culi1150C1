@@ -404,7 +404,7 @@ class ArtifactPublicView extends StatelessWidget {
   }
 }
 
-/// Khung nghe thuyết minh, đặt ngay dưới tên để khách vừa quét mã QR là thấy.
+/// Khung nghe thuyết minh, đặt ngay dưới tên để khách thấy ngay khi mở trang.
 class _NarrationCard extends StatelessWidget {
   const _NarrationCard({required this.media, required this.player});
 

@@ -39,6 +39,34 @@ TEST(ArtifactModel, RequestNeedsZoneNameDatingMaterial) {
   EXPECT_FALSE(ArtifactRequest::fromJson(parse("[]"), &error));
 }
 
+TEST(ArtifactRequest, TimelineYearsComeInPairs) {  // FR48
+  const auto years = [](const std::string &fields) {
+    std::string error;
+    return ArtifactRequest::fromJson(
+        parse(R"({"zoneId":1,"name":"A","dating":"B","material":"C")" + fields +
+              "}"),
+        &error);
+  };
+  ASSERT_TRUE(years(""));
+  EXPECT_FALSE(years("")->yearFrom);
+  const auto bc = years(R"(,"yearFrom":-300,"yearTo":-101)");
+  ASSERT_TRUE(bc);
+  EXPECT_EQ(*bc->yearFrom, -300);
+  EXPECT_EQ(*bc->yearTo, -101);
+  for (const char *bad :
+       {R"(,"yearFrom":1057)", R"(,"yearFrom":1121,"yearTo":1057)",
+        R"(,"yearFrom":0,"yearTo":5)", R"(,"yearFrom":"1","yearTo":5)",
+        R"(,"yearFrom":1.5,"yearTo":5)", R"(,"yearFrom":1,"yearTo":10000)"}) {
+    EXPECT_FALSE(years(bad)) << bad;
+  }
+
+  Artifact artifact;
+  EXPECT_TRUE(artifact.toPublicJson()["yearFrom"].isNull());
+  artifact.yearFrom = artifact.yearTo = -1400;
+  EXPECT_EQ(artifact.toPublicJson()["yearFrom"].asInt(), -1400);
+  EXPECT_EQ(artifact.toDetailJson()["yearTo"].asInt(), -1400);
+}
+
 TEST(ArtifactModel, EditorJsonHasNoInternalKeys) {
   Artifact artifact;
   artifact.id = 1;

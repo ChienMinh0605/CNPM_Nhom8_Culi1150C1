@@ -24,6 +24,10 @@ struct Artifact : public Content {
   std::string zoneName;
   std::string name;
   std::string dating;  // niên đại
+  // Khoảng năm để xếp dòng thời gian (FR48), số âm là trước Công nguyên. Có
+  // đủ cả hai hoặc không có; không có thì không lên dòng thời gian.
+  std::optional<int> yearFrom;
+  std::optional<int> yearTo;
   std::string material;
   std::string dimensions;
   std::string discoveryPlace;
@@ -46,13 +50,13 @@ struct Artifact : public Content {
   // Dòng danh sách: { id, code, zoneId, zoneName, name, dating, material,
   // status, coverMediaId, updatedAt }.
   Json::Value toJson() const;
-  // Chi tiết: toJson() thêm dimensions, discoveryPlace, conservationStatus,
+  // Chi tiết: toJson() thêm yearFrom, yearTo, dimensions, discoveryPlace, conservationStatus,
   // storageLocation, expertDescription, createdAt, media, và summary,
   // publicDescription, editorId, editorName, rejectReason, submittedAt,
   // publishedAt (null nếu chưa có).
   Json::Value toDetailJson() const;
   // Thẻ trên cổng công khai (E04): { id, code, zoneId, zoneName, name,
-  // dating, material, summary, coverMediaId }.
+  // dating, yearFrom, yearTo, material, summary, coverMediaId }.
   Json::Value toPublicJson() const;
   // Chi tiết công khai (FR32): thẻ thêm dimensions, discoveryPlace,
   // publicDescription, publishedAt, media. Không có thông tin nội bộ và
@@ -89,11 +93,14 @@ struct ArtifactQuery {
 };
 
 // Tạo hoặc sửa hồ sơ (FR09, FR11): zoneId, name, dating, material bắt buộc;
-// các trường còn lại tùy chọn, mặc định "".
+// các trường còn lại tùy chọn, mặc định "". yearFrom, yearTo là số nguyên khác
+// 0, phải có cả hai (yearFrom <= yearTo) hoặc bỏ cả hai.
 struct ArtifactRequest {
   long zoneId = 0;
   std::string name;
   std::string dating;
+  std::optional<int> yearFrom;
+  std::optional<int> yearTo;
   std::string material;
   std::string dimensions;
   std::string discoveryPlace;

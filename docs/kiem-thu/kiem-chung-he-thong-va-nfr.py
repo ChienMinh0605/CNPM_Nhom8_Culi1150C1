@@ -14,7 +14,7 @@ Kiểm tra trực tiếp các endpoint thực tế của backend C++20/Drogon đ
      nếu truyền --vnpay-secret, kiểm chứng sai số tiền ("04"), xác nhận IPN ("00"),
      idempotency ("02"), và FR44/FR45 soát vé QR 1 lần (Hợp lệ -> Đã sử dụng).
   7. NFR07 Stress test đồng thời (20 luồng ThreadPoolExecutor) chống bán quá chỗ.
-  8. FR47 Trang in nhãn QR; FR49/FR50 thuyết minh giọng nói (tải lên, duyệt, phát từng đoạn).
+  8. FR47/FR48 Dòng thời gian; FR49/FR50 thuyết minh giọng nói (tải lên, duyệt, phát từng đoạn).
 
 Ví dụ chạy:
   python3 docs/kiem-thu/kiem-chung-he-thong-va-nfr.py --base-url http://localhost:8080
@@ -689,18 +689,44 @@ def check_ticketing_nfr06_nfr07_fr44(
         )
 
 
-def check_qr_labels(suite: VerificationSuite) -> None:
-    print("\n=== 5. Nhãn QR hiện vật (FR47) ===")
-    _, page, _ = suite.request("GET", "/api/v1/public/artifacts?pageSize=1")
-    total = page.get("total", 0) if isinstance(page, dict) else 0
-    st, body, _ = suite.request("GET", "/api/v1/public/qr-labels")
-    html = body.decode("utf-8") if isinstance(body, bytes) else str(body)
-    count = html.count("data:image/png;base64,")
+def check_timeline(suite: VerificationSuite, tokens: Dict[str, str]) -> None:
+    print("\n=== 5. Dòng thời gian (FR47, FR48) ===")
+    st, body, _ = suite.request("GET", "/api/v1/public/timeline")
+    items = body.get("items", []) if isinstance(body, dict) else []
+    years = [(i["yearFrom"], i["yearTo"]) for i in items]
     suite.record(
-        "FR47 Trang in nhãn có đủ mã QR cho hiện vật đã xuất bản",
-        st == 200 and total > 0 and count == total,
-        f"HTTP {st}, {count}/{total} mã QR",
+        "FR47 Dòng thời gian xếp từ cũ đến mới, không lộ thông tin nội bộ",
+        st == 200 and len(years) > 0 and years == sorted(years)
+        and not any("storageLocation" in i or "status" in i for i in items),
+        f"HTTP {st}, {len(years)} hiện vật",
     )
+    curator = tokens["CURATOR"]
+    _, zones, _ = suite.request("GET", "/api/v1/zones", token=curator)
+    record = {
+        "zoneId": zones["items"][0]["id"],
+        "name": f"Hien vat nam QA {uuid.uuid4().hex[:8]}",
+        "dating": "Thế kỷ 3–2 TCN",
+        "material": "Đồng",
+    }
+    st_bad, _, _ = suite.request(
+        "POST", "/api/v1/artifacts", token=curator, json_body={**record, "yearFrom": -101, "yearTo": -300}
+    )
+    st, created, _ = suite.request(
+        "POST", "/api/v1/artifacts", token=curator, json_body={**record, "yearFrom": -300, "yearTo": -101}
+    )
+    if st != 201:
+        suite.record("FR48 Lưu năm của hiện vật", False, f"HTTP {st}")
+        return
+    path = f"/api/v1/artifacts/{created['id']}"
+    st_put, saved, _ = suite.request("PUT", path, token=curator, json_body=record)
+    _, after, _ = suite.request("GET", "/api/v1/public/timeline")
+    suite.record(
+        "FR48 Lưu, xóa được năm; năm ngược bị từ chối (400); hồ sơ Nháp không lên dòng thời gian",
+        st_bad == 400 and created["yearFrom"] == -300 and created["yearTo"] == -101
+        and st_put == 200 and saved["yearFrom"] is None and len(after["items"]) == len(items),
+        f"HTTP {st_bad}, {st}, {st_put}",
+    )
+    suite.request("DELETE", path, token=curator)
 
 
 def check_narration(suite: VerificationSuite, tokens: Dict[str, str]) -> None:
@@ -873,7 +899,7 @@ def main() -> int:
         check_rbac_nfr03(suite, tokens, args.password)
         check_nfr04_and_content_workflow(suite, tokens)
         check_ticketing_nfr06_nfr07_fr44(suite, tokens, args.vnpay_secret, args.threads)
-        check_qr_labels(suite)
+        check_timeline(suite, tokens)
         check_narration(suite, tokens)
     else:
         print("[ABORT] Thiếu token đăng nhập hạt giống, dừng các kiểm tra phía sau.")

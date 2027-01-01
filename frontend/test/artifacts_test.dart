@@ -240,6 +240,16 @@ void main() {
     await type('Niên đại *', 'Thế kỷ 3 TCN');
     await type('Chất liệu *', 'Đồng');
     await type('Vị trí lưu giữ', 'Kho A');
+    await type('Năm bắt đầu trên dòng thời gian', '-300');
+    await type('Năm kết thúc (trống là cùng năm bắt đầu)', '-500');
+    await tester.tap(find.text('Lưu hồ sơ'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Năm kết thúc không được trước năm bắt đầu'),
+      findsOneWidget,
+    );
+    expect(sent.where((r) => r.method == 'POST'), isEmpty);
+    await type('Năm kết thúc (trống là cùng năm bắt đầu)', '');
     await tester.tap(find.text('Lưu hồ sơ'));
     await tester.pumpAndSettle();
 
@@ -249,6 +259,8 @@ void main() {
       'zoneId': 2,
       'name': 'Trống đồng',
       'dating': 'Thế kỷ 3 TCN',
+      'yearFrom': -300,
+      'yearTo': -300,
       'material': 'Đồng',
       'dimensions': '',
       'discoveryPlace': '',

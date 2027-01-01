@@ -86,7 +86,7 @@ drogon::Task<std::optional<Artifact>> ArtifactRepository::findById(
     drogon::orm::DbClientPtr db, long id, bool internal) {
   const auto rows = co_await db->execSqlCoro(
       "SELECT " + summaryColumns("$2") +
-          ", a.dimensions, a.discovery_place, a.conservation_status, "
+          ", a.year_from, a.year_to, a.dimensions, a.discovery_place, a.conservation_status, "
           "a.storage_location, a.expert_description, " +
           vnTime("a.created_at") +
           " AS created_at, a.summary, a.public_description, a.editor_id, "
@@ -99,6 +99,10 @@ drogon::Task<std::optional<Artifact>> ArtifactRepository::findById(
   if (rows.empty()) co_return std::nullopt;
   const auto &row = rows[0];
   Artifact artifact = summaryFrom(row);
+  if (!row["year_from"].isNull()) {
+    artifact.yearFrom = row["year_from"].as<int>();
+    artifact.yearTo = row["year_to"].as<int>();
+  }
   artifact.dimensions = row["dimensions"].as<std::string>();
   artifact.discoveryPlace = row["discovery_place"].as<std::string>();
   if (internal) {
@@ -124,11 +128,13 @@ drogon::Task<long> ArtifactRepository::insert(drogon::orm::DbClientPtr db,
   const auto rows = co_await db->execSqlCoro(
       "INSERT INTO artifacts (code, zone_id, name, dating, material, "
       "dimensions, discovery_place, conservation_status, storage_location, "
-      "expert_description, created_by) "
-      "VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id",
+      "expert_description, created_by, year_from, year_to) "
+      "VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) "
+      "RETURNING id",
       code, request.zoneId, request.name, request.dating, request.material,
       request.dimensions, request.discoveryPlace, request.conservationStatus,
-      request.storageLocation, request.expertDescription, createdBy);
+      request.storageLocation, request.expertDescription, createdBy,
+      request.yearFrom, request.yearTo);
   co_return rows[0]["id"].as<long>();
 }
 
@@ -139,11 +145,12 @@ drogon::Task<bool> ArtifactRepository::update(drogon::orm::DbClientPtr db,
       std::string("UPDATE artifacts SET zone_id = $1, name = $2, dating = $3, "
                   "material = $4, dimensions = $5, discovery_place = $6, "
                   "conservation_status = $7, storage_location = $8, "
-                  "expert_description = $9, ") +
-          EDITED + " WHERE id = $10 AND status <> 'PENDING'",
+                  "expert_description = $9, year_from = $10, year_to = $11, ") +
+          EDITED + " WHERE id = $12 AND status <> 'PENDING'",
       request.zoneId, request.name, request.dating, request.material,
       request.dimensions, request.discoveryPlace, request.conservationStatus,
-      request.storageLocation, request.expertDescription, id);
+      request.storageLocation, request.expertDescription, request.yearFrom,
+      request.yearTo, id);
   co_return result.affectedRows() > 0;
 }
 
