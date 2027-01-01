@@ -37,6 +37,11 @@ class PublicRepository {
   static drogon::Task<std::optional<Artifact>> findArtifactByCode(
       drogon::orm::DbClientPtr db, std::string code);
 
+  // FR51: tối đa limit hiện vật có bài khớp nhiều từ của text nhất (không phân
+  // biệt dấu; từ trong tên nặng hơn từ trong bài), chưa có media.
+  static drogon::Task<std::vector<Artifact>> findForQuestion(
+      drogon::orm::DbClientPtr db, std::string text, long limit);
+
   // { khóa file, Content-Type } của ảnh Công khai thuộc hiện vật Đã xuất bản.
   static drogon::Task<std::optional<std::pair<std::string, std::string>>>
   findMediaFile(drogon::orm::DbClientPtr db, long mediaId);

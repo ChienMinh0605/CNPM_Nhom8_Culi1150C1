@@ -7,7 +7,9 @@
 
 	handle {
 		root * /srv/build/web
-		@nocache path / /index.html /flutter_bootstrap.js /main.dart.js /flutter_service_worker.js
+		# assets/fonts chỉ có phông biểu tượng, chứa đúng các biểu tượng đang dùng nên đổi
+		# theo từng bản build. Cloudflare bỏ qua no-cache, phải có no-store.
+		@nocache path / /index.html /flutter_bootstrap.js /main.dart.js /flutter_service_worker.js /assets/fonts/* /assets/*Manifest*
 		header @nocache Cache-Control "no-cache, no-store, must-revalidate"
 		try_files {path} /index.html
 		file_server
