@@ -19,6 +19,12 @@ class AssistantService {
   drogon::Task<AssistantAnswer> ask(AskRequest request,
                                     std::string clientIp) const;
 
+  // Khách đánh giá một câu trả lời; false nếu không có câu này (FR54).
+  static drogon::Task<bool> rate(std::string id, bool helpful);
+
+  static drogon::Task<std::vector<AssistantQuestion>> questions(
+      std::string filter);
+
  private:
   const ChatModel &model_;
 };

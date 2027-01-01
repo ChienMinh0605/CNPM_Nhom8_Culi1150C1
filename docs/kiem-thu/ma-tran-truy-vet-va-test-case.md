@@ -39,7 +39,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 |---|---|---|---|---|---|---|
 | **US23** | Dòng thời gian hiện vật | E07 | Khách tham quan, Chuyên viên sưu tập (nhập năm) | FR47, FR48 | `TC-E07-01` | `ArtifactModelsTest.cc` (`TimelineYears…`), `timeline_test.dart`, `formatters_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Widget · System |
 | **US25** | Thuyết minh giọng nói | E07 | Khách tham quan, Chuyên viên sưu tập (tải file) | FR49, FR50 | `TC-E07-02` | `MediaRulesTest.cc` (`AudioProblem…`, `ByteRange…`), `contents_test.dart`, `artifacts_test.dart`, `kiem-chung-he-thong-va-nfr.py` |
-| **US26** | Trợ lý hỏi đáp AI | E07 | Khách tham quan | FR51, FR52 | `TC-E07-03` | `AssistantTest.cc`, `assistant_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Widget · System |
+| **US26** | Trợ lý hỏi đáp AI | E07 | Khách tham quan, nhân viên nội dung (xem câu hỏi) | FR51–FR55 | `TC-E07-03` | `AssistantTest.cc`, `assistant_test.dart`, `assistant_questions_test.dart`, `portal_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Widget · System |
 
 - **FR47:** Khách kéo trục thời gian hoặc chọn thời kỳ để xem lần lượt các hiện vật đã xuất bản, từ cũ đến mới.
 - **FR48:** Chuyên viên nhập khoảng năm của hiện vật (số âm là trước Công nguyên); để trống thì hiện vật không lên dòng thời gian.
@@ -47,6 +47,9 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 - **FR50:** Khách nghe thuyết minh Công khai ngay trên trang hiện vật, tua được.
 - **FR51:** Khách hỏi bằng lời, trợ lý trả lời dựa trên bài giới thiệu, triển lãm, giá vé và chỗ còn trống; hiểu hiện vật khách đang mở; kèm thẻ ảnh của hiện vật được nhắc và câu gợi ý hỏi tiếp.
 - **FR52:** Giới hạn số câu hỏi của mỗi khách và tổng số câu mỗi ngày.
+- **FR53:** Khách nhờ trợ lý lập lộ trình rồi xem lần lượt từng hiện vật, có tiến độ và nút trước, tiếp theo.
+- **FR54:** Khách đánh giá câu trả lời; nhân viên nội dung xem câu bảo tàng chưa có thông tin và câu khách báo chưa đúng.
+- **FR55:** Khách hỏi bằng giọng nói và nghe đọc câu trả lời, khi trình duyệt và máy hỗ trợ tiếng Việt.
 
 ---
 
@@ -577,3 +580,13 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
   4. Bỏ trống `AI_BASE_URL`, chạy lại backend rồi hỏi.
 - **Kết quả mong đợi:** Bước 1 trả lời đúng về Cửu đỉnh, khung chat không che trang và vẫn mở khi sang bài khác; bước 2 không lộ vị trí lưu giữ nội bộ, từ chối câu ngoài bảo tàng; bước 3 câu thứ 21 nhận `429`, câu sai nhận `400`; bước 4 báo trợ lý chưa được bật, trang khác vẫn chạy.
 - **Trạng thái / Cách kiểm chứng:** Phần tìm bài, lọc dữ liệu nội bộ, gắn nguồn và giới hạn kiểm tự động; chất lượng câu trả lời chấm bằng `cham-tro-ly.py` (30 câu hỏi mẫu, chạy tay với dịch vụ AI thật, không đưa vào CI vì câu trả lời mỗi lần một khác).
+
+#### `TC-E07-04` — Lộ trình, đánh giá và giọng nói của trợ lý
+- **Liên kết:** `US26` · `FR53`, `FR54`, `FR55`, `NFR03` | **Mức độ:** System / UAT (Medium)
+- **Tiền điều kiện:** Đã chạy `09_cau_hoi_tro_ly.sql` và điền `AI_*`.
+- **Bước thực hiện & Dữ liệu thử:**
+  1. Hỏi «Lập lộ trình 30 phút về triều Nguyễn cho bé 8 tuổi», bấm «Xem lần lượt … hiện vật», đi hết lộ trình rồi bấm «Kết thúc».
+  2. Hỏi một câu bảo tàng không có thông tin, bấm «Chưa đúng»; Biên tập viên mở «Câu hỏi của khách» ở cả ba bộ lọc; thử mở bằng tài khoản Thành viên.
+  3. Trên điện thoại (Chrome hoặc Safari), bấm micro nói một câu hỏi, gửi, rồi bấm «Đọc thành tiếng».
+- **Kết quả mong đợi:** Bước 1 đi đúng thứ tự, thanh tiến độ tăng dần; bước 2 câu hỏi hiện đúng bộ lọc, Thành viên bị từ chối `403`; bước 3 chữ nghe được hiện trong ô để sửa trước khi gửi, câu trả lời được đọc thành tiếng.
+- **Trạng thái / Cách kiểm chứng:** Bước 1 và 2 tự động; bước 3 kiểm bằng UAT trên máy thật.

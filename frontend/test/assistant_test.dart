@@ -17,7 +17,9 @@ http.Response _reply(
   String answer, {
   List<int> sources = const [],
   List<String> followUps = const [],
+  String? id,
 }) => _json({
+  'id': id,
   'answer': answer,
   'sources': [
     for (final n in sources)
@@ -45,8 +47,12 @@ Future<GoRouter> _open(
     baseUrl: '',
     session: Session(),
     httpClient: MockClient((request) {
-      expect(request.url.path, '/api/v1/public/questions');
-      return reply(jsonDecode(request.body) as Map<String, dynamic>);
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      if (request.url.path != '/api/v1/public/questions') {
+        rated.add((request.url.path, body['helpful'] as bool));
+        return Future.value(http.Response('', rateStatus));
+      }
+      return reply(body);
     }),
   );
   Widget page(String path) => Scaffold(
@@ -86,6 +92,8 @@ Future<GoRouter> _open(
 }
 
 var pageTaps = 0;
+final rated = <(String, bool)>[];
+var rateStatus = 204;
 
 void main() {
   setUp(() {
@@ -93,6 +101,8 @@ void main() {
     assistantOpen.value = false;
     assistantLarge.value = false;
     pageTaps = 0;
+    rated.clear();
+    rateStatus = 204;
   });
 
   testWidgets('hỏi, chờ, trả lời kèm thẻ và gợi ý; câu sau gửi lịch sử', (
@@ -108,6 +118,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Trống đồng Ngọc Lũ có gì đặc biệt?'));
     await tester.pump();
+    expect(find.textContaining('Đang tìm trong bài'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
     expect(find.text('Đang soạn câu trả lời…'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'chen ngang');
     await tester.testTextInput.receiveAction(TextInputAction.send);
@@ -236,6 +248,52 @@ void main() {
     expect(find.text('trang /hien-vat/DCSV-KN-0001'), findsOneWidget);
     expect(find.byType(AssistantPanel), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('đánh giá câu trả lời; gửi lỗi thì bấm lại được', (tester) async {
+    await _open(tester, (_) async => _reply('Năm 1057.', id: 'abc'));
+    await tester.tap(find.text('Hỏi trợ lý'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'năm nào?');
+    await tester.tap(find.byTooltip('Gửi'));
+    await tester.pumpAndSettle();
+    rateStatus = 404;
+    await tester.tap(find.byTooltip('Hữu ích'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.thumb_up), findsNothing);
+    rateStatus = 204;
+    await tester.tap(find.byTooltip('Chưa đúng'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.thumb_down), findsOneWidget);
+    expect(rated.last, ('/api/v1/public/questions/abc/feedback', false));
+  });
+
+  testWidgets('từ 3 hiện vật trở lên thì xem lần lượt được', (tester) async {
+    final router = await _open(
+      tester,
+      (_) async => _reply('Ba điểm', sources: [2, 1, 3]),
+    );
+    await tester.tap(find.text('Hỏi trợ lý'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'lộ trình');
+    await tester.tap(find.byTooltip('Gửi'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Xem lần lượt 3 hiện vật'));
+    await tester.tap(find.text('Xem lần lượt 3 hiện vật'));
+    await tester.pumpAndSettle();
+    expect(
+      router.routerDelegate.currentConfiguration.uri.toString(),
+      '/hien-vat/DCSV-KN-0002?lo-trinh=DCSV-KN-0002,DCSV-KN-0001,DCSV-KN-0003',
+    );
+    expect(find.byType(AssistantPanel), findsNothing);
+  });
+
+  test('chữ hiện dần cắt ở cuối từ và không để lộ dấu đậm dở', () {
+    const text = 'Trống có **ngôi sao** lớn';
+    expect(revealedPart(text, 0), '');
+    expect(revealedPart(text, 7), 'Trống');
+    expect(revealedPart(text, 17), 'Trống có **ngôi**');
+    expect(revealedPart(text, text.length), text);
   });
 
   test('gợi ý theo trang', () {

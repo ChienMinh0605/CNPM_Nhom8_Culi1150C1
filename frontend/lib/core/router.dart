@@ -5,6 +5,7 @@ import '../features/admin/accounts_page.dart';
 import '../features/admin/admin_home_page.dart';
 import '../features/admin/artifact_page.dart';
 import '../features/admin/artifacts_page.dart';
+import '../features/admin/assistant_questions_page.dart';
 import '../features/admin/content_editor_page.dart';
 import '../features/admin/content_pages.dart';
 import '../features/admin/exhibition_editor_page.dart';
@@ -42,6 +43,7 @@ const pageRoles = <String, Set<String>>{
   // Quản lý xem triển lãm qua trang duyệt bên dưới, không vào trang soạn.
   '/quan-tri/trien-lam/:id': {'EDITOR'},
   '/quan-tri/duyet/trien-lam/:id': {'MANAGER'},
+  '/quan-tri/cau-hoi': {'MANAGER', 'CURATOR', 'EDITOR'},
   '/quan-tri/khu-trung-bay': {'CURATOR'},
   '/quan-tri/ve': {'MANAGER'},
   '/quan-tri/tai-khoan': {'ADMIN'},
@@ -205,6 +207,10 @@ final GoRouter appRouter = GoRouter(
         key: ValueKey(state.uri.path),
         id: int.tryParse(state.pathParameters['id']!) ?? 0,
       ),
+    ),
+    GoRoute(
+      path: '/quan-tri/cau-hoi',
+      builder: (context, state) => const AssistantQuestionsPage(),
     ),
     GoRoute(
       path: '/quan-tri/khu-trung-bay',

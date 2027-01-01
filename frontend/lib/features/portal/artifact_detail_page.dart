@@ -5,13 +5,22 @@ import '../../core/api_client.dart';
 import 'artifact_public_view.dart';
 import 'portal_shell.dart';
 import 'public_image.dart';
+import 'tour_bar.dart';
 
 /// Trang chi tiết hiện vật đã xuất bản (FR32). API chỉ trả trường và media
 /// Công khai, nên không có vị trí lưu giữ hay tình trạng bảo quản.
 class ArtifactDetailPage extends StatefulWidget {
-  const ArtifactDetailPage({super.key, required this.code, this.api});
+  const ArtifactDetailPage({
+    super.key,
+    required this.code,
+    this.tour = const [],
+    this.api,
+  });
 
   final String code;
+
+  /// Mã các hiện vật của lộ trình đang đi, rỗng là xem riêng hiện vật này.
+  final List<String> tour;
   final ApiClient? api;
 
   @override
@@ -28,10 +37,14 @@ class _ArtifactDetailPageState extends State<ArtifactDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final stop = widget.tour.indexOf(widget.code);
+    final tourBar = stop < 0 ? null : TourBar(codes: widget.tour, index: stop);
     return PortalShell(
       body: Loaded(
         future: _artifact,
-        onRetry: () => setState(() { _artifact = _load(); }),
+        onRetry: () => setState(() {
+          _artifact = _load();
+        }),
         notFound: const NotFoundMessage(
           'Không tìm thấy hiện vật hoặc hiện vật chưa được công bố',
         ),
@@ -48,6 +61,7 @@ class _ArtifactDetailPageState extends State<ArtifactDetailPage> {
               label: Text('${artifact['zoneName'] ?? 'Tìm kiếm'}'),
             ),
             const SizedBox(height: 8),
+            ?tourBar,
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(20),
@@ -59,6 +73,7 @@ class _ArtifactDetailPageState extends State<ArtifactDetailPage> {
                 ),
               ),
             ),
+            ?tourBar,
           ],
         ),
       ),

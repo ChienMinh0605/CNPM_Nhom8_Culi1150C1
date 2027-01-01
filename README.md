@@ -30,7 +30,7 @@ Tác nhân: Quản trị viên (`ADMIN`), Quản lý bảo tàng (`MANAGER`), Ch
 ## Kiến trúc tổng quan & Công nghệ
 
 - **Kiến trúc:** Tách biệt Frontend – Backend qua REST API (`NFR12`), tổ chức theo Mô hình 4+1 (`docs/thiet-ke/kien-truc.md`), Backend phân tầng một chiều `Controller → Service → Repository → Model / Integration / Utils`, Frontend dùng Observer Pattern (`Session extends ChangeNotifier`, `ListenableBuilder`, `GoRouter`).
-- **CSDL & Dữ liệu thật:** PostgreSQL 17 (`postgres:17-alpine`, 12 bảng vật lý, `unaccent`, `EXCLUDE USING gist`, `SELECT ... FOR UPDATE`), nạp sẵn **5 khu trưng bày**, **60 hiện vật lịch sử Việt Nam**, **84 ảnh**, **24 video YouTube**, **4 triển lãm** (`2 CURRENT`, `1 UPCOMING`, `1 PAST`), **4 loại vé** và **5 tài khoản thử** cho 5 vai trò nội bộ (Thành viên tự đăng ký bằng email).
+- **CSDL & Dữ liệu thật:** PostgreSQL 17 (`postgres:17-alpine`, 13 bảng vật lý, `unaccent`, `EXCLUDE USING gist`, `SELECT ... FOR UPDATE`), nạp sẵn **5 khu trưng bày**, **60 hiện vật lịch sử Việt Nam**, **84 ảnh**, **24 video YouTube**, **4 triển lãm** (`2 CURRENT`, `1 UPCOMING`, `1 PAST`), **4 loại vé** và **5 tài khoản thử** cho 5 vai trò nội bộ (Thành viên tự đăng ký bằng email).
 
 | Thành phần | Công nghệ / Triển khai |
 |---|---|
@@ -39,7 +39,7 @@ Tác nhân: Quản trị viên (`ADMIN`), Quản lý bảo tàng (`MANAGER`), Ch
 | **CSDL** | PostgreSQL 17 (`postgres:17-alpine`, extension `unaccent`, kiểu `timerange`) |
 | **Hạ tầng Docker** | `docker-compose.yml` gồm **2 containers**: `db` (`:5432`), `backend` (`:8080`, volume `media_data:/data/media`) |
 | **Tích hợp ngoài** | `PaymentGateway` → `VnpayGateway` (VNPay Sandbox), `EmailSender` → `Mailer` (Gmail SMTP qua `libcurl`), `ImageStorage` → `MediaStorage`, `ChatModel` → `OpenAiChatModel` (Gemini, DeepSeek hoặc mô hình tự chạy) |
-| **Kiểm thử (V&V)** | 3 lớp: **13 file GoogleTest C++** (`backend/tests`), **15 file Flutter test** (`frontend/test`), **System & NFR Python script** (`docs/kiem-thu/kiem-chung-he-thong-va-nfr.py`) |
+| **Kiểm thử (V&V)** | 3 lớp: **13 file GoogleTest C++** (`backend/tests`), **16 file Flutter test** (`frontend/test`), **System & NFR Python script** (`docs/kiem-thu/kiem-chung-he-thong-va-nfr.py`) |
 
 ---
 
@@ -59,9 +59,9 @@ backend/            Máy chủ REST C++20 + Drogon
 frontend/           Giao diện Flutter Web
   lib/core          Cấu hình, ApiClient, Session (ChangeNotifier), GoRouter, Theme, Formatters
   lib/features      portal (cổng công khai & mua vé), auth, admin, checkin
-  test              15 bộ Unit & Widget Test (flutter test)
+  test              16 bộ Unit & Widget Test (flutter test)
 database/           Tài nguyên CSDL & dữ liệu mẫu
-  init/             01_extensions.sql .. 08_dong_thoi_gian.sql (60 hiện vật, 4 triển lãm, 4 loại vé, 5 tài khoản nội bộ)
+  init/             01_extensions.sql .. 09_cau_hoi_tro_ly.sql (60 hiện vật, 4 triển lãm, 4 loại vé, 5 tài khoản nội bộ)
   anh-hien-vat/     84 ảnh & video.json (24 video YouTube)
   anh-bia-khu/      5 ảnh bìa khu trưng bày & nguon.json (nguồn, giấy phép)
   nap_anh_video.py  Script nạp ảnh và video vào backend qua API

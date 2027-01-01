@@ -5,6 +5,7 @@
 #include <ctime>
 
 #include "integrations/OpenAiChatModel.h"
+#include "repositories/AssistantRepository.h"
 #include "repositories/PublicRepository.h"
 #include "services/PublicService.h"
 #include "services/TicketOrderService.h"
@@ -74,9 +75,28 @@ drogon::Task<AssistantAnswer> AssistantService::ask(AskRequest request,
   context.exhibitions = std::move(exhibitions.items);
   context.visit = co_await PublicService::visitInfo();
   const auto messages = assistantMessages(request, context);
-  const std::string reply = 
+  const std::string reply =
       co_await model_.reply(messages, request.needsReasoning());
-  co_return AssistantAnswer::fromReply(reply, context.catalogue);
+  AssistantAnswer answer = AssistantAnswer::fromReply(reply, context.catalogue);
+  try {
+    answer.id = co_await AssistantRepository::insert(
+        db, request.question, answer.answer, answer.unanswered());
+  } catch (const drogon::orm::DrogonDbException &e) {
+    // Lưu để cải thiện thôi, không lưu được thì khách vẫn phải nhận câu trả lời.
+    LOG_ERROR << "Không lưu được câu hỏi: " << e.base().what();
+  }
+  co_return answer;
+}
+
+drogon::Task<bool> AssistantService::rate(std::string id, bool helpful) {
+  co_return co_await AssistantRepository::setHelpful(
+      drogon::app().getDbClient(), std::move(id), helpful);
+}
+
+drogon::Task<std::vector<AssistantQuestion>> AssistantService::questions(
+    std::string filter) {
+  co_return co_await AssistantRepository::findRecent(
+      drogon::app().getDbClient(), std::move(filter));
 }
 
 }  // namespace dcsv
