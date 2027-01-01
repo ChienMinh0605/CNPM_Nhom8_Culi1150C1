@@ -14,6 +14,7 @@ Kiểm tra trực tiếp các endpoint thực tế của backend C++20/Drogon đ
      nếu truyền --vnpay-secret, kiểm chứng sai số tiền ("04"), xác nhận IPN ("00"),
      idempotency ("02"), và FR44/FR45 soát vé QR 1 lần (Hợp lệ -> Đã sử dụng).
   7. NFR07 Stress test đồng thời (20 luồng ThreadPoolExecutor) chống bán quá chỗ.
+  8. FR47 Trang in nhãn QR.
 
 Ví dụ chạy:
   python3 docs/kiem-thu/kiem-chung-he-thong-va-nfr.py --base-url http://localhost:8080
@@ -688,6 +689,20 @@ def check_ticketing_nfr06_nfr07_fr44(
         )
 
 
+def check_qr_labels(suite: VerificationSuite) -> None:
+    print("\n=== 5. Nhãn QR hiện vật (FR47) ===")
+    _, page, _ = suite.request("GET", "/api/v1/public/artifacts?pageSize=1")
+    total = page.get("total", 0) if isinstance(page, dict) else 0
+    st, body, _ = suite.request("GET", "/api/v1/public/qr-labels")
+    html = body.decode("utf-8") if isinstance(body, bytes) else str(body)
+    count = html.count("data:image/png;base64,")
+    suite.record(
+        "FR47 Trang in nhãn có đủ mã QR cho hiện vật đã xuất bản",
+        st == 200 and total > 0 and count == total,
+        f"HTTP {st}, {count}/{total} mã QR",
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Kiểm chứng hệ thống & NFR cho DCSV Digital CMS"
@@ -762,6 +777,7 @@ def main() -> int:
         check_rbac_nfr03(suite, tokens, args.password)
         check_nfr04_and_content_workflow(suite, tokens)
         check_ticketing_nfr06_nfr07_fr44(suite, tokens, args.vnpay_secret, args.threads)
+        check_qr_labels(suite)
     else:
         print("[ABORT] Thiếu token đăng nhập hạt giống, dừng các kiểm tra phía sau.")
 

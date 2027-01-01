@@ -33,6 +33,15 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 | **US21** | Soát vé bằng mã QR | E05 | Nhân viên quầy vé | FR43, FR44, FR45 | `TC-E05-06`, `TC-E05-07` | `ModelsTest.cc` (`CheckInResultModel`), `check_in_page_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System · UAT | Đã có Unit/Widget + Script QR |
 | **US22** | Xem báo cáo doanh thu và lượt khách | E06 | Quản lý bảo tàng | FR46 | `TC-E06-01` | `EmailReportTest.cc` (`RevenueQuery`, `RevenueReport`), `reports_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System · UAT | Đã có Unit/Widget + Script System |
 
+### Mở rộng sau bảo vệ — Epic E07 (Trải nghiệm tại bảo tàng)
+
+| US | Tên | Epic | Tác nhân | FR | Ca kiểm thử | Kiểm chứng tự động |
+|---|---|---|---|---|---|---|
+| **US23** | Quét mã QR cạnh hiện vật | E07 | Khách tham quan, Chuyên viên sưu tập (in nhãn) | FR47, FR48 | `TC-E07-01` | `QrLabelsTest.cc`, `scan_page_test.dart`, `kiem-chung-he-thong-va-nfr.py` |
+
+- **FR47:** In nhãn có mã QR cho từng hiện vật đã xuất bản, lọc được theo khu.
+- **FR48:** Quét mã QR hoặc nhập tay mã hiện vật để mở bài giới thiệu.
+
 ---
 
 ## 2. Bảng 2 — Truy vết đầy đủ 46/46 Yêu cầu chức năng (`FR01`–`FR46`)
@@ -525,3 +534,17 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
   - Không xảy ra lỗi `500`; các request vượt chỗ trả `409 SOLD_OUT`.
   - Tổng số vé đặt thành công (`201 Created`) **tuyệt đối `<= R`**, và `remaining_after == R - tong_ve_thanh_cong`.
 - **Trạng thái / Cách kiểm chứng:** Kiểm chứng tự động 100% trong `kiem-chung-he-thong-va-nfr.py`.
+
+---
+
+### 4.7. Epic E07 — Trải nghiệm tại bảo tàng (mở rộng)
+
+#### `TC-E07-01` — In nhãn QR và quét để mở bài giới thiệu
+- **Liên kết:** `US23` · `FR47`, `FR48` | **Mức độ:** System / UAT (High)
+- **Tiền điều kiện:** Có hiện vật `PUBLISHED`; `FRONTEND_URL` trỏ đúng địa chỉ giao diện.
+- **Bước thực hiện & Dữ liệu thử:**
+  1. Mở `GET /api/v1/public/qr-labels`, đếm số nhãn.
+  2. Dùng điện thoại quét một nhãn, hoặc mở `/quet-ma` rồi quét.
+  3. Ở `/quet-ma`, nhập tay `dcsv-kn-0002`, rồi nhập một mã vé.
+- **Kết quả mong đợi:** Số nhãn bằng số hiện vật đã xuất bản; quét và nhập mã đều mở đúng bài; mã vé báo `"Đây không phải mã hiện vật của bảo tàng"`.
+- **Trạng thái / Cách kiểm chứng:** Bước 1 và 3 tự động; bước 2 (camera thật) kiểm bằng UAT.

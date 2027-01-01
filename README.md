@@ -5,6 +5,8 @@
 Đồ án môn Công nghệ phần mềm – Nhóm 8 (`Culi1150C1`). Bản chạy thật: <https://dongchaysuvietcms.id.vn>.
 
 > **Trạng thái:** Đã hoàn thiện toàn bộ **6 Epics (`E01`–`E06`)**, **22 User Stories (`US01`–`US22`)**, **46 yêu cầu chức năng (`FR01`–`FR46`)** và **13 yêu cầu phi chức năng (`NFR01`–`NFR13`)**, kèm kiến trúc 4+1, ERD 12 bảng PostgreSQL 17, bộ dữ liệu mẫu thật và hệ thống kiểm thử V-Model 3 lớp.
+>
+> **Mở rộng sau bảo vệ (E07):** nhãn QR cạnh hiện vật (`US23`).
 
 ---
 
@@ -37,7 +39,7 @@ Tác nhân: Quản trị viên (`ADMIN`), Quản lý bảo tàng (`MANAGER`), Ch
 | **CSDL** | PostgreSQL 17 (`postgres:17-alpine`, extension `unaccent`, kiểu `timerange`) |
 | **Hạ tầng Docker** | `docker-compose.yml` gồm **2 containers**: `db` (`:5432`), `backend` (`:8080`, volume `media_data:/data/media`) |
 | **Tích hợp ngoài** | `PaymentGateway` → `VnpayGateway` (VNPay Sandbox), `EmailSender` → `Mailer` (Gmail SMTP qua `libcurl`), `ImageStorage` → `MediaStorage` |
-| **Kiểm thử (V&V)** | 3 lớp: **12 file GoogleTest C++** (`backend/tests`), **13 file Flutter test** (`frontend/test`), **System & NFR Python script** (`docs/kiem-thu/kiem-chung-he-thong-va-nfr.py`) |
+| **Kiểm thử (V&V)** | 3 lớp: **13 file GoogleTest C++** (`backend/tests`), **14 file Flutter test** (`frontend/test`), **System & NFR Python script** (`docs/kiem-thu/kiem-chung-he-thong-va-nfr.py`) |
 
 ---
 
@@ -57,7 +59,7 @@ backend/            Máy chủ REST C++20 + Drogon
 frontend/           Giao diện Flutter Web
   lib/core          Cấu hình, ApiClient, Session (ChangeNotifier), GoRouter, Theme, Formatters
   lib/features      portal (cổng công khai & mua vé), auth, admin, checkin
-  test              13 bộ Unit & Widget Test (flutter test)
+  test              14 bộ Unit & Widget Test (flutter test)
 database/           Tài nguyên CSDL & dữ liệu mẫu
   init/             01_extensions.sql .. 06_seed_hien_vat_bo_sung.sql (60 hiện vật, 4 triển lãm, 4 loại vé, 5 tài khoản nội bộ)
   anh-hien-vat/     84 ảnh & video.json (24 video YouTube)

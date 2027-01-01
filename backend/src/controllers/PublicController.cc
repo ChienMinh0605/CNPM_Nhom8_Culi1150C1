@@ -67,6 +67,16 @@ Task<HttpResponsePtr> PublicController::artifact(HttpRequestPtr,
   co_return json(artifact.toPublicDetailJson());
 }
 
+Task<HttpResponsePtr> PublicController::qrLabels(HttpRequestPtr req) {
+  std::string error;
+  const auto query = dcsv::ArtifactQuery::fromParams(paramsOf(req), &error);
+  if (!query) co_return dcsv::invalidInput(error);
+  auto resp = HttpResponse::newHttpResponse();
+  resp->setContentTypeCode(drogon::CT_TEXT_HTML);
+  resp->setBody(co_await PublicService::qrLabels(query->zoneId));
+  co_return resp;
+}
+
 Task<HttpResponsePtr> PublicController::mediaFile(HttpRequestPtr, long id) {
   std::pair<std::string, std::string> file;
   try {

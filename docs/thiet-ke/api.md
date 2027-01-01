@@ -327,3 +327,15 @@ Mọi đường ở đây chỉ trả nội dung `PUBLISHED`; hiện vật, tri�
   - `visitors` tính theo ngày soát vé (`checked_in_at` theo múi giờ `Asia/Ho_Chi_Minh`) của các đơn `USED`, cộng `order_items.quantity`.
   - `byDay` dùng `generate_series` trả đủ mọi ngày trong `[from, to]` (ngày không có số liệu trả `0`). Không trả thông tin cá nhân hay mã đơn khách hàng.
 - Lỗi: `400 INVALID_INPUT` (thiếu/sai định dạng ngày, `from > to`, hoặc `> 366` ngày), `401 UNAUTHENTICATED`, `403 FORBIDDEN`.
+
+---
+
+### E07 – Trải nghiệm tại bảo tàng (`PublicController`)
+
+Mở rộng sau buổi bảo vệ: nhãn QR cạnh hiện vật.
+
+| Phương thức | Đường dẫn | Ai gọi | FR |
+|---|---|---|---|
+| `GET` | `/public/qr-labels?zoneId=` | Công khai | FR47 |
+
+- `GET /public/qr-labels`: trả trang **HTML** để in, mỗi hiện vật Đã xuất bản một nhãn gồm mã QR (`{FRONTEND_URL}/#/hien-vat/{code}`), tên và mã. Không có `zoneId` là mọi khu. Chỉ có thông tin công khai nên không cần đăng nhập. `400 INVALID_INPUT` khi `zoneId` không phải số nguyên dương.
