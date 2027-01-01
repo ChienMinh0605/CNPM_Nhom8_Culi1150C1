@@ -14,7 +14,8 @@ Kiểm tra trực tiếp các endpoint thực tế của backend C++20/Drogon đ
      nếu truyền --vnpay-secret, kiểm chứng sai số tiền ("04"), xác nhận IPN ("00"),
      idempotency ("02"), và FR44/FR45 soát vé QR 1 lần (Hợp lệ -> Đã sử dụng).
   7. NFR07 Stress test đồng thời (20 luồng ThreadPoolExecutor) chống bán quá chỗ.
-  8. FR47/FR48 Dòng thời gian; FR49/FR50 thuyết minh giọng nói (tải lên, duyệt, phát từng đoạn).
+  8. FR47/FR48 Dòng thời gian; FR49/FR50 thuyết minh giọng nói (tải lên, duyệt, phát từng đoạn);
+     FR51 trợ lý hỏi đáp.
 
 Ví dụ chạy:
   python3 docs/kiem-thu/kiem-chung-he-thong-va-nfr.py --base-url http://localhost:8080
@@ -825,6 +826,27 @@ def check_narration(suite: VerificationSuite, tokens: Dict[str, str]) -> None:
         suite.record("FR11 Dọn dẹp xóa hồ sơ tạm của phần thuyết minh", st_del == 204, f"HTTP {st_del}")
 
 
+def check_assistant(suite: VerificationSuite) -> None:
+    print("\n=== 7. Trợ lý hỏi đáp (FR51) ===")
+    path = "/api/v1/public/questions"
+    st_empty, _, _ = suite.request("POST", path, json_body={"question": " "})
+    st_long, _, _ = suite.request("POST", path, json_body={"question": "a" * 501})
+    suite.record(
+        "FR51 Từ chối câu hỏi trống hoặc quá 500 ký tự (400)",
+        st_empty == 400 and st_long == 400,
+        f"HTTP {st_empty}, {st_long}",
+    )
+    suite.timeout, old = 60.0, suite.timeout
+    st, body, _ = suite.request("POST", path, json_body={"question": "Trống đồng Ngọc Lũ có gì đặc biệt?"})
+    suite.timeout = old
+    off = st == 503 and body["error"]["code"] == "AI_NOT_CONFIGURED"
+    suite.record(
+        "FR51 Trợ lý trả lời kèm nguồn, hoặc báo chưa bật khi chưa cấu hình AI_*",
+        off or (st == 200 and bool(body["answer"]) and "DCSV-KN-0002" in [s["code"] for s in body["sources"]]),
+        f"HTTP {st}{', chưa cấu hình' if off else ''}",
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Kiểm chứng hệ thống & NFR cho DCSV Digital CMS"
@@ -901,6 +923,7 @@ def main() -> int:
         check_ticketing_nfr06_nfr07_fr44(suite, tokens, args.vnpay_secret, args.threads)
         check_timeline(suite, tokens)
         check_narration(suite, tokens)
+        check_assistant(suite)
     else:
         print("[ABORT] Thiếu token đăng nhập hạt giống, dừng các kiểm tra phía sau.")
 

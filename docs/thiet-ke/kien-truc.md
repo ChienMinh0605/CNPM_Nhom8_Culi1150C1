@@ -18,6 +18,7 @@ Trình duyệt (Flutter Web)  ──HTTP/JSON (REST)──▶  Backend (C++20 + 
                                                            │
                                                            ├──▶ VNPay Sandbox (PaymentGateway / VnpayGateway)
                                                            ├──▶ SMTP: Gmail (Mailer)
+                                                           ├──▶ Dịch vụ AI: Gemini, DeepSeek… (ChatModel / OpenAiChatModel)
                                                            └──▶ Kho ảnh: volume media_data /data/media (MediaStorage)
 ```
 

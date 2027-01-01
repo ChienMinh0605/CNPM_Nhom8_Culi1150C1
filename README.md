@@ -6,7 +6,7 @@
 
 > **Trạng thái:** Đã hoàn thiện toàn bộ **6 Epics (`E01`–`E06`)**, **22 User Stories (`US01`–`US22`)**, **46 yêu cầu chức năng (`FR01`–`FR46`)** và **13 yêu cầu phi chức năng (`NFR01`–`NFR13`)**, kèm kiến trúc 4+1, ERD 12 bảng PostgreSQL 17, bộ dữ liệu mẫu thật và hệ thống kiểm thử V-Model 3 lớp.
 >
-> **Mở rộng sau bảo vệ (E07):** dòng thời gian hiện vật (`US23`) và thuyết minh giọng nói (`US25`).
+> **Mở rộng sau bảo vệ (E07):** dòng thời gian hiện vật (`US23`), thuyết minh giọng nói (`US25`) và trợ lý hỏi đáp AI (`US26`).
 
 ---
 
@@ -38,8 +38,8 @@ Tác nhân: Quản trị viên (`ADMIN`), Quản lý bảo tàng (`MANAGER`), Ch
 | **Backend** | C++20 + Drogon REST API (`dcsv_core`, `dcsv_models`, `dcsv_server`), `libqrencode`, OpenSSL HMAC, bcrypt (`libxcrypt`), `ExpiredOrderJob` |
 | **CSDL** | PostgreSQL 17 (`postgres:17-alpine`, extension `unaccent`, kiểu `timerange`) |
 | **Hạ tầng Docker** | `docker-compose.yml` gồm **2 containers**: `db` (`:5432`), `backend` (`:8080`, volume `media_data:/data/media`) |
-| **Tích hợp ngoài** | `PaymentGateway` → `VnpayGateway` (VNPay Sandbox), `EmailSender` → `Mailer` (Gmail SMTP qua `libcurl`), `ImageStorage` → `MediaStorage` |
-| **Kiểm thử (V&V)** | 3 lớp: **12 file GoogleTest C++** (`backend/tests`), **14 file Flutter test** (`frontend/test`), **System & NFR Python script** (`docs/kiem-thu/kiem-chung-he-thong-va-nfr.py`) |
+| **Tích hợp ngoài** | `PaymentGateway` → `VnpayGateway` (VNPay Sandbox), `EmailSender` → `Mailer` (Gmail SMTP qua `libcurl`), `ImageStorage` → `MediaStorage`, `ChatModel` → `OpenAiChatModel` (Gemini, DeepSeek hoặc mô hình tự chạy) |
+| **Kiểm thử (V&V)** | 3 lớp: **13 file GoogleTest C++** (`backend/tests`), **15 file Flutter test** (`frontend/test`), **System & NFR Python script** (`docs/kiem-thu/kiem-chung-he-thong-va-nfr.py`) |
 
 ---
 
@@ -59,7 +59,7 @@ backend/            Máy chủ REST C++20 + Drogon
 frontend/           Giao diện Flutter Web
   lib/core          Cấu hình, ApiClient, Session (ChangeNotifier), GoRouter, Theme, Formatters
   lib/features      portal (cổng công khai & mua vé), auth, admin, checkin
-  test              14 bộ Unit & Widget Test (flutter test)
+  test              15 bộ Unit & Widget Test (flutter test)
 database/           Tài nguyên CSDL & dữ liệu mẫu
   init/             01_extensions.sql .. 08_dong_thoi_gian.sql (60 hiện vật, 4 triển lãm, 4 loại vé, 5 tài khoản nội bộ)
   anh-hien-vat/     84 ảnh & video.json (24 video YouTube)
@@ -116,6 +116,8 @@ DCSV_PASSWORD=123456789 python3 database/nap_thuyet_minh.py http://localhost:808
 ```
 
 Muốn nhận email (đặt lại mật khẩu, vé kèm QR) thì điền các biến `SMTP_*` trong `.env` rồi thử bằng tài khoản đăng ký với email của chính bạn. Để trống `SMTP_URL` thì backend không gửi thư, chỉ ghi lỗi vào log.
+
+Muốn bật trợ lý hỏi đáp thì điền `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` trong `.env` (hướng dẫn ngay trong `.env.example`) rồi chạy lại `docker compose up -d`. Để trống thì trợ lý báo chưa được bật. Câu hỏi của khách được gửi tới dịch vụ AI đã chọn.
 
 ### 3. Chạy Frontend (Flutter Web)
 

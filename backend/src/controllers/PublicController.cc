@@ -5,6 +5,7 @@
 #include "controllers/AccountErrors.h"
 #include "controllers/ArtifactErrors.h"
 #include "integrations/MediaStorage.h"
+#include "services/AssistantService.h"
 #include "services/PublicService.h"
 
 using dcsv::ArtifactError;
@@ -70,6 +71,29 @@ Task<HttpResponsePtr> PublicController::artifact(HttpRequestPtr,
 
 Task<HttpResponsePtr> PublicController::timeline(HttpRequestPtr) {
   co_return json((co_await PublicService::timeline()).toPublicJson());
+}
+
+Task<HttpResponsePtr> PublicController::ask(HttpRequestPtr req) {
+  const auto body = req->getJsonObject();
+  std::string error;
+  auto question =
+      dcsv::AskRequest::fromJson(body ? *body : Json::Value(), &error);
+  if (!question) co_return dcsv::invalidInput(error);
+  // Khách vào qua Cloudflare Tunnel nên peerAddr là container caddy; cổng backend
+  // chỉ mở trên 127.0.0.1 nên người ngoài không tự đặt được header này.
+  std::string ip = req->getHeader("CF-Connecting-IP");
+  if (ip.empty()) ip = req->peerAddr().toIp();
+  dcsv::AssistantAnswer answer;
+  try {
+    answer = co_await dcsv::AssistantService::defaultInstance().ask(
+        std::move(*question), std::move(ip));
+  } catch (const dcsv::ChatModelError &e) {
+    co_return dcsv::makeError(e.code == "TOO_MANY_QUESTIONS"
+                                  ? drogon::k429TooManyRequests
+                                  : drogon::k503ServiceUnavailable,
+                              e.code, e.what());
+  }
+  co_return dcsv::modelResponse(answer);
 }
 
 Task<HttpResponsePtr> PublicController::mediaFile(HttpRequestPtr req, long id) {

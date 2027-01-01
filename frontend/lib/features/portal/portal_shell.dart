@@ -8,6 +8,7 @@ import '../../core/heritage_ornaments.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../auth/auth_card.dart';
+import 'assistant_panel.dart';
 import 'public_image.dart';
 
 const museumName = 'Bảo tàng Dòng chảy Sử Việt';
@@ -154,6 +155,16 @@ class PortalShell extends StatelessWidget {
         ),
       ),
       drawer: wide ? null : const _MenuDrawer(),
+      // Màn hẹp chỉ hiện biểu tượng để không che bài đang đọc.
+      floatingActionButton: FloatingActionButton.extended(
+        tooltip: 'Hỏi trợ lý',
+        backgroundColor: dcsvCrimson,
+        foregroundColor: Colors.white,
+        isExtended: width >= 700,
+        icon: const Icon(Icons.chat_outlined),
+        label: const Text('Hỏi trợ lý'),
+        onPressed: () => showAssistant(context),
+      ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

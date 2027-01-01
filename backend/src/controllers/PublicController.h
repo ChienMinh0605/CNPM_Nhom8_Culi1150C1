@@ -21,6 +21,9 @@ class PublicController : public drogon::HttpController<PublicController> {
   // US23 – Dòng thời gian (FR47).
   ADD_METHOD_TO(PublicController::timeline, "/api/v1/public/timeline",
                 drogon::Get);
+  // US26 – Trợ lý hỏi đáp (FR51, FR52).
+  ADD_METHOD_TO(PublicController::ask, "/api/v1/public/questions",
+                drogon::Post);
   ADD_METHOD_TO(PublicController::mediaFile, "/api/v1/public/media/{1}/file",
                 drogon::Get);
   ADD_METHOD_TO(PublicController::exhibitions, "/api/v1/public/exhibitions",
@@ -38,6 +41,7 @@ class PublicController : public drogon::HttpController<PublicController> {
   drogon::Task<drogon::HttpResponsePtr> artifact(drogon::HttpRequestPtr req,
                                                  std::string code);
   drogon::Task<drogon::HttpResponsePtr> timeline(drogon::HttpRequestPtr req);
+  drogon::Task<drogon::HttpResponsePtr> ask(drogon::HttpRequestPtr req);
   drogon::Task<drogon::HttpResponsePtr> mediaFile(drogon::HttpRequestPtr req,
                                                   long id);
   drogon::Task<drogon::HttpResponsePtr> exhibitions(drogon::HttpRequestPtr req);

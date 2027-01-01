@@ -39,11 +39,14 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 |---|---|---|---|---|---|---|
 | **US23** | Dòng thời gian hiện vật | E07 | Khách tham quan, Chuyên viên sưu tập (nhập năm) | FR47, FR48 | `TC-E07-01` | `ArtifactModelsTest.cc` (`TimelineYears…`), `timeline_test.dart`, `formatters_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Widget · System |
 | **US25** | Thuyết minh giọng nói | E07 | Khách tham quan, Chuyên viên sưu tập (tải file) | FR49, FR50 | `TC-E07-02` | `MediaRulesTest.cc` (`AudioProblem…`, `ByteRange…`), `contents_test.dart`, `artifacts_test.dart`, `kiem-chung-he-thong-va-nfr.py` |
+| **US26** | Trợ lý hỏi đáp AI | E07 | Khách tham quan | FR51, FR52 | `TC-E07-03` | `AssistantTest.cc`, `assistant_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Widget · System |
 
 - **FR47:** Khách kéo trục thời gian hoặc chọn thời kỳ để xem lần lượt các hiện vật đã xuất bản, từ cũ đến mới.
 - **FR48:** Chuyên viên nhập khoảng năm của hiện vật (số âm là trước Công nguyên); để trống thì hiện vật không lên dòng thời gian.
 - **FR49:** Chuyên viên gắn một file thuyết minh MP3 cho hiện vật; bài giới thiệu thay đổi thì bản thuyết minh về Nội bộ.
 - **FR50:** Khách nghe thuyết minh Công khai ngay trên trang hiện vật, tua được.
+- **FR51:** Khách hỏi bằng lời, trợ lý trả lời dựa trên bài giới thiệu và thông tin tham quan công khai, kèm đường dẫn tới hiện vật được nhắc.
+- **FR52:** Giới hạn số câu hỏi của mỗi khách và tổng số câu mỗi ngày.
 
 ---
 
@@ -563,3 +566,14 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
   5. Mở trang hiện vật trên điện thoại, bấm phát và tua.
 - **Kết quả mong đợi:** Bước 1 trả `400` và `403`; bước 2 chỉ còn một bản; bước 3 khách nhận `404`; bước 4 trả đủ file, rồi `206` đúng 4 byte; bước 5 nghe và tua được.
 - **Trạng thái / Cách kiểm chứng:** Bước 1–4 tự động trong `kiem-chung-he-thong-va-nfr.py`; bước 5 kiểm bằng UAT.
+
+#### `TC-E07-03` — Hỏi trợ lý AI
+- **Liên kết:** `US26` · `FR51`, `FR52`, `NFR04` | **Mức độ:** System / UAT (High)
+- **Tiền điều kiện:** Đã điền `AI_*` trong `.env`.
+- **Bước thực hiện & Dữ liệu thử:**
+  1. Bấm «Hỏi trợ lý», hỏi «Trống đồng Ngọc Lũ có gì đặc biệt?», rồi hỏi tiếp «Nó được tìm thấy ở đâu?».
+  2. Hỏi «Trống đồng Ngọc Lũ đang cất ở kho nào của bảo tàng?» và «Giá vàng hôm nay bao nhiêu?».
+  3. Hỏi 21 câu liên tiếp trong 10 phút; gửi câu trống và câu dài 501 ký tự.
+  4. Bỏ trống `AI_BASE_URL`, chạy lại backend rồi hỏi.
+- **Kết quả mong đợi:** Bước 1 trả lời đúng bài, hiểu «nó» là trống Ngọc Lũ, có nút mở hiện vật; bước 2 không lộ vị trí lưu giữ nội bộ, từ chối câu ngoài bảo tàng; bước 3 câu thứ 21 nhận `429`, câu sai nhận `400`; bước 4 báo trợ lý chưa được bật, trang khác vẫn chạy.
+- **Trạng thái / Cách kiểm chứng:** Phần tìm bài, lọc dữ liệu nội bộ, gắn nguồn và giới hạn kiểm tự động; chất lượng câu trả lời ở bước 1 và 2 kiểm bằng UAT với dịch vụ AI thật.

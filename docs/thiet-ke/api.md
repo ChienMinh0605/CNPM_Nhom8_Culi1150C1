@@ -332,16 +332,19 @@ Mọi đường ở đây chỉ trả nội dung `PUBLISHED`; hiện vật, tri�
 
 ### E07 – Trải nghiệm tại bảo tàng (`PublicController`, `MediaController`)
 
-Mở rộng sau buổi bảo vệ: dòng thời gian hiện vật và thuyết minh giọng nói.
+Mở rộng sau buổi bảo vệ: dòng thời gian hiện vật, thuyết minh giọng nói và trợ lý hỏi đáp.
 
 | Phương thức | Đường dẫn | Ai gọi | FR |
 |---|---|---|---|
 | `GET` | `/public/timeline` | Công khai | FR47 |
 | `POST` | `/artifacts/{id}/narration` | CV (`CuratorOnly`) | FR49 |
 | `GET` | `/public/media/{id}/file` | Công khai | FR50 |
+| `POST` | `/public/questions` | Công khai | FR51, FR52 |
 
 - `GET /public/timeline`: `{ items, total }`, mọi hiện vật Đã xuất bản có năm, xếp theo `yearFrom`, `yearTo`; mỗi mục như thẻ ở `GET /public/artifacts`.
 - `yearFrom`, `yearTo` (FR48) có trong thẻ, chi tiết và body `POST`, `PUT /artifacts`: số nguyên khác 0, số âm là trước Công nguyên. Phải gửi cả hai với `yearFrom <= yearTo`, hoặc bỏ cả hai (`null`) để hiện vật không lên dòng thời gian; sai thì `400 INVALID_INPUT`.
 - `POST /artifacts/{id}/narration`: `multipart/form-data`, đúng một file MP3 ở trường `file`, tối đa **10 MB** (xét nội dung, không xét đuôi), sai thì `400 INVALID_FILE`. Mỗi hiện vật một bản, tải bản mới thì thay bản cũ. Bản mới là `INTERNAL` và đưa hồ sơ về Nháp như ảnh (`FR11`); đặt Công khai, xóa qua `/media/{id}`. Trả `201 Media`.
 - Biên tập viên sửa tóm tắt hoặc bài giới thiệu thì bản thuyết minh tự về `INTERNAL`, vì lời đọc không còn khớp với chữ.
 - `GET /public/media/{id}/file` nhận header `Range` một đoạn: trả `206` kèm `Content-Range`, để trình duyệt tua được (Safari bắt buộc). `Range` sai hoặc nhiều đoạn thì trả cả file, `200`.
+- `POST /public/questions` body `{ question, history?: [{ question, answer }] }`: `question` tối đa 500 ký tự, `history` chỉ dùng 3 lượt cuối. Trả `{ answer, sources: [{ code, name }] }`; `answer` là Markdown đơn giản, `sources` tối đa 4 hiện vật được nhắc. Máy chủ không lưu câu hỏi, nhưng gửi nó cùng dữ liệu công khai tới dịch vụ AI cấu hình bằng `AI_*`.
+  Lỗi: `400 INVALID_INPUT`; `429 TOO_MANY_QUESTIONS` khi một khách hỏi quá 20 câu trong 10 phút hoặc tổng số câu quá `AI_DAILY_LIMIT` trong 24 giờ; `503 AI_NOT_CONFIGURED`, `503 AI_UNAVAILABLE`.
