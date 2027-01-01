@@ -80,7 +80,7 @@ Dữ liệu trả về:
 - Khu: `{ id, code, name, periodRange, description, sortOrder, hasCover, artifactCount }`.
 - Hiện vật (danh sách): `{ id, code, zoneId, zoneName, name, dating, material, status, coverMediaId, updatedAt }`; `coverMediaId` là `null` nếu không có ảnh đại diện mà người gọi được xem. Danh sách sắp theo lần sửa gần nhất, `{ items, total }` với `total` là tổng số khớp.
 - Hiện vật (chi tiết): thêm `dimensions, discoveryPlace, conservationStatus?, storageLocation?, expertDescription, createdAt, media: [...], summary, publicDescription, editorId, editorName, rejectReason, submittedAt, publishedAt`.
-- Media: `{ id, type, title, source, license, visibility, sortOrder, isCover }`, ảnh có thêm `contentType`, video có thêm `youtubeId`.
+- Media: `{ id, type, title, source, license, visibility, sortOrder, isCover }`, ảnh và thuyết minh có thêm `contentType`, video có thêm `youtubeId`. `type` là `IMAGE`, `VIDEO` hoặc `AUDIO`.
 
 Quy tắc:
 
@@ -330,12 +330,17 @@ Mọi đường ở đây chỉ trả nội dung `PUBLISHED`; hiện vật, tri�
 
 ---
 
-### E07 – Trải nghiệm tại bảo tàng (`PublicController`)
+### E07 – Trải nghiệm tại bảo tàng (`PublicController`, `MediaController`)
 
-Mở rộng sau buổi bảo vệ: nhãn QR cạnh hiện vật.
+Mở rộng sau buổi bảo vệ: nhãn QR cạnh hiện vật và thuyết minh giọng nói.
 
 | Phương thức | Đường dẫn | Ai gọi | FR |
 |---|---|---|---|
 | `GET` | `/public/qr-labels?zoneId=` | Công khai | FR47 |
+| `POST` | `/artifacts/{id}/narration` | CV (`CuratorOnly`) | FR49 |
+| `GET` | `/public/media/{id}/file` | Công khai | FR50 |
 
 - `GET /public/qr-labels`: trả trang **HTML** để in, mỗi hiện vật Đã xuất bản một nhãn gồm mã QR (`{FRONTEND_URL}/#/hien-vat/{code}`), tên và mã. Không có `zoneId` là mọi khu. Chỉ có thông tin công khai nên không cần đăng nhập. `400 INVALID_INPUT` khi `zoneId` không phải số nguyên dương.
+- `POST /artifacts/{id}/narration`: `multipart/form-data`, đúng một file MP3 ở trường `file`, tối đa **10 MB** (xét nội dung, không xét đuôi), sai thì `400 INVALID_FILE`. Mỗi hiện vật một bản, tải bản mới thì thay bản cũ. Bản mới là `INTERNAL` và đưa hồ sơ về Nháp như ảnh (`FR11`); đặt Công khai, xóa qua `/media/{id}`. Trả `201 Media`.
+- Biên tập viên sửa tóm tắt hoặc bài giới thiệu thì bản thuyết minh tự về `INTERNAL`, vì lời đọc không còn khớp với chữ.
+- `GET /public/media/{id}/file` nhận header `Range` một đoạn: trả `206` kèm `Content-Range`, để trình duyệt tua được (Safari bắt buộc). `Range` sai hoặc nhiều đoạn thì trả cả file, `200`.

@@ -8,6 +8,7 @@
 
 #include "utils/ApiResponse.h"
 #include "utils/Env.h"
+#include "utils/MediaRules.h"
 
 namespace dcsv {
 
@@ -64,13 +65,21 @@ std::string MediaStorage::save(std::string_view data) {
 }
 
 drogon::HttpResponsePtr MediaStorage::response(const std::string &key,
-                                               const std::string &contentType) {
+                                               const std::string &contentType,
+                                               const std::string &range) {
   std::error_code error;
   if (!isKey(key) || !fs::is_regular_file(pathOf(key), error)) {
-    return makeError(drogon::k404NotFound, "NOT_FOUND", "Không tìm thấy ảnh");
+    return makeError(drogon::k404NotFound, "NOT_FOUND", "Không tìm thấy file");
   }
-  auto resp = drogon::HttpResponse::newFileResponse(
-      pathOf(key).string(), "", drogon::CT_CUSTOM, contentType);
+  const std::string path = pathOf(key).string();
+  const auto part = byteRange(range, fs::file_size(path));
+  auto resp =
+      part ? drogon::HttpResponse::newFileResponse(path, part->first, part->second,
+                                                   true, "", drogon::CT_CUSTOM,
+                                                   contentType)
+           : drogon::HttpResponse::newFileResponse(path, "", drogon::CT_CUSTOM,
+                                                   contentType);
+  resp->addHeader("Accept-Ranges", "bytes");
   resp->addHeader("Cache-Control", "private, no-store");
   resp->addHeader("X-Content-Type-Options", "nosniff");
   return resp;

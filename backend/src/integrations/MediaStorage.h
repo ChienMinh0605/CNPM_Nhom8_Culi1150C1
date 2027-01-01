@@ -24,9 +24,10 @@ class MediaStorage : public ImageStorage {
   static std::string save(std::string_view data);
 
   // Trả file kèm contentType, Cache-Control: private, no-store; 404 nếu không
-  // còn file.
+  // còn file. range: header Range của yêu cầu, hợp lệ thì trả 206 đúng đoạn đó.
   static drogon::HttpResponsePtr response(const std::string &key,
-                                          const std::string &contentType);
+                                          const std::string &contentType,
+                                          const std::string &range = "");
 
   // Không còn file thì bỏ qua; lỗi chỉ ghi log vì dòng CSDL đã xóa.
   static void remove(const std::string &key);

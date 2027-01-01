@@ -30,12 +30,14 @@ class MediaService {
       long artifactId, std::vector<drogon::HttpFile> files) const;
   drogon::Task<MediaAsset> addVideoCoro(long artifactId,
                                         VideoRequest request) const;
+  drogon::Task<MediaAsset> setNarrationCoro(long artifactId,
+                                            drogon::HttpFile file) const;
   drogon::Task<std::vector<MediaAsset>> reorderCoro(
       long artifactId, MediaOrderRequest request) const;
   drogon::Task<MediaAsset> updateCoro(long id,
                                       MediaUpdateRequest request) const;
   drogon::Task<> removeCoro(long id) const;
-  drogon::Task<MediaAsset> imageForViewerCoro(long id, Role viewer) const;
+  drogon::Task<MediaAsset> fileForViewerCoro(long id, Role viewer) const;
 
   // Kiểm tất cả trước, có file sai thì không lưu file nào.
   static drogon::Task<std::vector<MediaAsset>> uploadImages(
@@ -43,6 +45,10 @@ class MediaService {
 
   static drogon::Task<MediaAsset> addVideo(long artifactId,
                                            VideoRequest request);
+
+  // US25 – Bản thuyết minh MP3 (FR49), thay bản cũ nếu có.
+  static drogon::Task<MediaAsset> setNarration(long artifactId,
+                                               drogon::HttpFile file);
 
   // Trả mọi ảnh/video của hiện vật theo thứ tự mới.
   static drogon::Task<std::vector<MediaAsset>> reorder(
@@ -52,9 +58,9 @@ class MediaService {
 
   static drogon::Task<> remove(long id);
 
-  // Ảnh để trả file: video thì NOT_FOUND; ảnh Nội bộ với Biên tập viên thì
+  // Ảnh hoặc thuyết minh để trả file: video thì NOT_FOUND; bản Nội bộ với Biên tập viên thì
   // FORBIDDEN.
-  static drogon::Task<MediaAsset> imageForViewer(long id, Role viewer);
+  static drogon::Task<MediaAsset> fileForViewer(long id, Role viewer);
 
  private:
   const ImageStorage &imageStorage_;

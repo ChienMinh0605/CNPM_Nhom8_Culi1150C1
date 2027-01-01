@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/audio_player.dart';
 import '../../core/config.dart';
 
 /// Ảnh công khai, không cần token. [path] tính sau `/api/v1/public`, ví dụ
@@ -44,6 +45,12 @@ Widget publicMediaImage(
   double width,
   double height,
 ) => publicImage('/media/${media['id']}/file', width: width, height: height);
+
+/// Trình phát bản thuyết minh công khai (US25).
+Widget publicAudio(Map<String, dynamic> media) => AudioPlayer(
+  url: '${AppConfig.apiBaseUrl}/api/v1/public/media/${media['id']}/file',
+  label: 'Thuyết minh hiện vật',
+);
 
 /// Ảnh khi phóng to: giữ nguyên tỉ lệ, không cắt.
 Widget publicMediaFull(

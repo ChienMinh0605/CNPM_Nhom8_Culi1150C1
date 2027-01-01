@@ -35,12 +35,14 @@ class ArtifactPage extends StatefulWidget {
     this.api,
     this.session,
     this.pickFiles = pickImages,
+    this.pickNarration = pickAudio,
   });
 
   final int? id;
   final ApiClient? api;
   final Session? session;
   final PickFiles pickFiles;
+  final PickFiles pickNarration;
 
   @override
   State<ArtifactPage> createState() => _ArtifactPageState();
@@ -337,6 +339,7 @@ class _ArtifactPageState extends State<ArtifactPage> {
                       artifact: _artifact!,
                       canEdit: _canEdit,
                       pickFiles: widget.pickFiles,
+                      pickNarration: widget.pickNarration,
                       onChanged: _reloadMedia,
                     ),
                   ],

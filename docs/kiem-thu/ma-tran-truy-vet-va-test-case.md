@@ -38,9 +38,12 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 | US | Tên | Epic | Tác nhân | FR | Ca kiểm thử | Kiểm chứng tự động |
 |---|---|---|---|---|---|---|
 | **US23** | Quét mã QR cạnh hiện vật | E07 | Khách tham quan, Chuyên viên sưu tập (in nhãn) | FR47, FR48 | `TC-E07-01` | `QrLabelsTest.cc`, `scan_page_test.dart`, `kiem-chung-he-thong-va-nfr.py` |
+| **US25** | Thuyết minh giọng nói | E07 | Khách tham quan, Chuyên viên sưu tập (tải file) | FR49, FR50 | `TC-E07-02` | `MediaRulesTest.cc` (`AudioProblem…`, `ByteRange…`), `contents_test.dart`, `artifacts_test.dart`, `kiem-chung-he-thong-va-nfr.py` |
 
 - **FR47:** In nhãn có mã QR cho từng hiện vật đã xuất bản, lọc được theo khu.
 - **FR48:** Quét mã QR hoặc nhập tay mã hiện vật để mở bài giới thiệu.
+- **FR49:** Chuyên viên gắn một file thuyết minh MP3 cho hiện vật; bài giới thiệu thay đổi thì bản thuyết minh về Nội bộ.
+- **FR50:** Khách nghe thuyết minh Công khai ngay trên trang hiện vật, tua được.
 
 ---
 
@@ -548,3 +551,15 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
   3. Ở `/quet-ma`, nhập tay `dcsv-kn-0002`, rồi nhập một mã vé.
 - **Kết quả mong đợi:** Số nhãn bằng số hiện vật đã xuất bản; quét và nhập mã đều mở đúng bài; mã vé báo `"Đây không phải mã hiện vật của bảo tàng"`.
 - **Trạng thái / Cách kiểm chứng:** Bước 1 và 3 tự động; bước 2 (camera thật) kiểm bằng UAT.
+
+#### `TC-E07-02` — Tải, duyệt và nghe thuyết minh giọng nói
+- **Liên kết:** `US25` · `FR49`, `FR50`, `FR11`, `NFR13` | **Mức độ:** System / UAT (High)
+- **Tiền điều kiện:** Có hồ sơ hiện vật và một file MP3.
+- **Bước thực hiện & Dữ liệu thử:**
+  1. Tải một file PNG đổi đuôi `.mp3`; tải bằng tài khoản Biên tập viên.
+  2. Chuyên viên tải MP3 hai lần, đặt Công khai kèm nguồn và giấy phép.
+  3. Biên tập viên sửa bài giới thiệu, gửi duyệt, Quản lý duyệt; khách mở file.
+  4. Đặt Công khai lại, lưu bài y nguyên, duyệt; khách mở file, rồi xin đoạn `Range: bytes=2-5`.
+  5. Mở trang hiện vật trên điện thoại, bấm phát và tua.
+- **Kết quả mong đợi:** Bước 1 trả `400` và `403`; bước 2 chỉ còn một bản; bước 3 khách nhận `404`; bước 4 trả đủ file, rồi `206` đúng 4 byte; bước 5 nghe và tua được.
+- **Trạng thái / Cách kiểm chứng:** Bước 1–4 tự động trong `kiem-chung-he-thong-va-nfr.py`; bước 5 kiểm bằng UAT.

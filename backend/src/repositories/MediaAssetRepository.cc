@@ -91,6 +91,21 @@ drogon::Task<MediaAsset> MediaAssetRepository::insertVideo(
   co_return fromRow(rows[0]);
 }
 
+drogon::Task<MediaAsset> MediaAssetRepository::replaceAudio(
+    drogon::orm::DbClientPtr db, long artifactId, std::string fileKey,
+    std::string contentType) {
+  co_await db->execSqlCoro(
+      "DELETE FROM media_assets WHERE artifact_id = $1 AND type = 'AUDIO'",
+      artifactId);
+  const auto rows = co_await db->execSqlCoro(
+      std::string("INSERT INTO media_assets "
+                  "(artifact_id, type, file_key, content_type, sort_order) "
+                  "SELECT $1, 'AUDIO', $2, $3, ") +
+          NEXT_ORDER + " RETURNING " + COLUMNS,
+      artifactId, fileKey, contentType);
+  co_return fromRow(rows[0]);
+}
+
 drogon::Task<MediaAsset> MediaAssetRepository::update(
     drogon::orm::DbClientPtr db, long id, MediaUpdateRequest request) {
   const auto rows = co_await db->execSqlCoro(

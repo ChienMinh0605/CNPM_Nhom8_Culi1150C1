@@ -142,6 +142,11 @@ TEST(MediaModel, JsonDependsOnType) {
   video.youtubeId = "dQw4w9WgXcQ";
   EXPECT_EQ(video.toJson()["youtubeId"].asString(), "dQw4w9WgXcQ");
   EXPECT_FALSE(video.toJson().isMember("contentType"));
+  MediaAsset audio;
+  audio.type = "AUDIO";
+  audio.contentType = "audio/mpeg";
+  EXPECT_EQ(audio.toJson()["contentType"].asString(), "audio/mpeg");
+  EXPECT_FALSE(audio.toJson().isMember("youtubeId"));
 }
 
 TEST(ZoneModel, NameAndPeriodRequired) {

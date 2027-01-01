@@ -230,6 +230,7 @@ void main() {
               summary: 'Trống đồng thời Đông Sơn.',
               description: 'Bài\n\n![Kho](media:10)',
             ),
+            audioBuilder: (media) => const Text('trình phát'),
             imageBuilder: (media, width, height) {
               built.add(media['id']);
               return SizedBox(width: width, height: height);
@@ -246,6 +247,41 @@ void main() {
     expect(find.text('Kho'), findsNothing);
     expect(find.text('Ảnh kho'), findsNothing);
     expect(built, [9]);
+  });
+
+  testWidgets('chỉ hiện khung nghe khi thuyết minh Công khai', (tester) async {
+    Future<void> show(String visibility) => _pump(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: ArtifactPublicView(
+            artifact: {
+              'name': 'Trống đồng',
+              'media': [
+                {
+                  'id': 20,
+                  'type': 'AUDIO',
+                  'visibility': visibility,
+                  'source': 'Giọng đọc AI',
+                  'license': 'Apache 2.0',
+                },
+              ],
+            },
+            audioBuilder: (media) => Text('phát ${media['id']}'),
+            imageBuilder: (media, width, height) => const SizedBox(),
+          ),
+        ),
+      ),
+    );
+    await show('INTERNAL');
+    expect(find.text('Nghe thuyết minh'), findsNothing);
+    await show('PUBLIC');
+    expect(find.text('Nghe thuyết minh'), findsOneWidget);
+    expect(find.text('phát 20'), findsOneWidget);
+    expect(
+      find.text('Nguồn: Giọng đọc AI · Giấy phép: Apache 2.0'),
+      findsOneWidget,
+    );
   });
 
   group('trang biên tập', () {

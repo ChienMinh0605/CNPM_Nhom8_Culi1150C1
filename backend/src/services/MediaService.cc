@@ -101,6 +101,41 @@ drogon::Task<MediaAsset> MediaService::addVideo(long artifactId,
                                                     std::move(request));
 }
 
+drogon::Task<MediaAsset> MediaService::setNarrationCoro(
+    long artifactId, drogon::HttpFile file) const {
+  const std::string problem = audioProblem(file.fileContent());
+  if (!problem.empty()) {
+    throw ArtifactError("INVALID_FILE",
+                        "Thuyết minh \"" + file.getFileName() + "\": " + problem);
+  }
+  auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
+  co_await markEditedOrThrow(tx, artifactId);
+  std::string oldKey;
+  for (const auto &media :
+       co_await MediaAssetRepository::findByArtifact(tx, artifactId, true)) {
+    if (media.isAudio()) oldKey = media.fileKey;
+  }
+  const std::string key = imageStorage_.store(file.fileContent());
+  MediaAsset narration;
+  try {
+    narration = co_await MediaAssetRepository::replaceAudio(tx, artifactId, key,
+                                                            "audio/mpeg");
+  } catch (...) {
+    imageStorage_.erase(key);
+    tx->rollback();
+    throw;
+  }
+  co_await commit(std::move(tx));
+  if (!oldKey.empty()) imageStorage_.erase(oldKey);
+  co_return narration;
+}
+
+drogon::Task<MediaAsset> MediaService::setNarration(long artifactId,
+                                                    drogon::HttpFile file) {
+  co_return co_await defaultInstance().setNarrationCoro(artifactId,
+                                                        std::move(file));
+}
+
 drogon::Task<std::vector<MediaAsset>> MediaService::reorderCoro(
     long artifactId, MediaOrderRequest request) const {
   auto tx = co_await drogon::app().getDbClient()->newTransactionCoro();
@@ -168,18 +203,18 @@ drogon::Task<> MediaService::remove(long id) {
   co_await defaultInstance().removeCoro(id);
 }
 
-drogon::Task<MediaAsset> MediaService::imageForViewerCoro(long id,
+drogon::Task<MediaAsset> MediaService::fileForViewerCoro(long id,
                                                           Role viewer) const {
   const MediaAsset media = co_await findOrThrow(drogon::app().getDbClient(), id);
-  if (!media.isImage()) throw ArtifactError("NOT_FOUND", "Video không có file ảnh");
+  if (!media.hasFile()) throw ArtifactError("NOT_FOUND", "Video không có file");
   if (!media.isPublic() && !seesInternal(viewer)) {
-    throw ArtifactError("FORBIDDEN", "Bạn không có quyền xem ảnh nội bộ");
+    throw ArtifactError("FORBIDDEN", "Bạn không có quyền xem tài nguyên nội bộ");
   }
   co_return media;
 }
 
-drogon::Task<MediaAsset> MediaService::imageForViewer(long id, Role viewer) {
-  co_return co_await defaultInstance().imageForViewerCoro(id, viewer);
+drogon::Task<MediaAsset> MediaService::fileForViewer(long id, Role viewer) {
+  co_return co_await defaultInstance().fileForViewerCoro(id, viewer);
 }
 
 }  // namespace dcsv

@@ -38,6 +38,31 @@ TEST(MediaRules, ImageProblemChecksSizeLimit) {
   EXPECT_NE(imageProblem("không phải ảnh"), "");
 }
 
+TEST(MediaRules, AudioProblemAcceptsOnlyMp3) {  // FR49
+  EXPECT_EQ(audioProblem(std::string("ID3\x04", 4)), "");
+  EXPECT_EQ(audioProblem("\xFF\xFB\x90"), "");
+  EXPECT_EQ(audioProblem("\xFF\xF3\x44"), "");
+  EXPECT_NE(audioProblem("\xFF\xD8\xFF"), "");  // JPEG
+  EXPECT_NE(audioProblem("RIFF1234WAVE"), "");
+  EXPECT_NE(audioProblem(""), "");
+  EXPECT_NE(audioProblem("ID3" + std::string(MAX_IMAGE_BYTES, 'a')), "");
+}
+
+TEST(MediaRules, ByteRangeFollowsHttpRules) {  // FR50
+  using Part = std::pair<std::size_t, std::size_t>;
+  EXPECT_EQ(byteRange("bytes=0-1", 100), Part(0, 2));  // Safari hỏi thử đoạn này
+  EXPECT_EQ(byteRange("bytes=90-", 100), Part(90, 10));
+  EXPECT_EQ(byteRange("bytes=90-500", 100), Part(90, 10));
+  EXPECT_EQ(byteRange("bytes=-30", 100), Part(70, 30));
+  EXPECT_EQ(byteRange("bytes=-300", 100), Part(0, 100));
+  for (const char *bad : {"", "bytes=-", "bytes=-0", "bytes=5-2", "bytes=100-",
+                          "bytes=0-1,5-6", "items=0-1",
+                          "bytes=99999999999999999999-"}) {
+    EXPECT_FALSE(byteRange(bad, 100)) << bad;
+  }
+  EXPECT_FALSE(byteRange("bytes=0-", 0));
+}
+
 TEST(MediaRules, ReadsYoutubeIdFromCommonUrls) {
   const std::string id = "dQw4w9WgXcQ";
   for (const std::string url : {

@@ -30,6 +30,16 @@ List<Map<String, dynamic>> publicVideos(Map<String, dynamic> artifact) => [
       media as Map<String, dynamic>,
 ];
 
+/// Bản thuyết minh Công khai của hiện vật (US25), null nếu chưa có.
+Map<String, dynamic>? publicNarration(Map<String, dynamic> artifact) {
+  for (final media in (artifact['media'] as List? ?? const [])) {
+    if (media['type'] == 'AUDIO' && media['visibility'] == 'PUBLIC') {
+      return media as Map<String, dynamic>;
+    }
+  }
+  return null;
+}
+
 String _credit(Map<String, dynamic> media) =>
     'Nguồn: ${media['source'] ?? ''} · Giấy phép: ${media['license'] ?? ''}';
 
@@ -40,11 +50,15 @@ class ArtifactPublicView extends StatelessWidget {
     super.key,
     required this.artifact,
     required this.imageBuilder,
+    required this.audioBuilder,
     this.fullImageBuilder,
   });
 
   final Map<String, dynamic> artifact;
   final MediaImageBuilder imageBuilder;
+
+  /// Trình phát bản thuyết minh; quản trị tải file kèm token.
+  final Widget Function(Map<String, dynamic> media) audioBuilder;
 
   /// Ảnh khi bấm phóng to; mặc định dùng [imageBuilder].
   final MediaImageBuilder? fullImageBuilder;
@@ -70,6 +84,7 @@ class ArtifactPublicView extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     final images = publicImages(artifact);
     final videos = publicVideos(artifact);
+    final narration = publicNarration(artifact);
     final summary = artifact['summary'] as String? ?? '';
     final description = artifact['publicDescription'] as String? ?? '';
     final code = '${artifact['code'] ?? ''}';
@@ -217,6 +232,10 @@ class ArtifactPublicView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
+        if (narration != null) ...[
+          _NarrationCard(media: narration, player: audioBuilder(narration)),
+          const SizedBox(height: 18),
+        ],
         if (coverIdx >= 0)
           LayoutBuilder(
             builder: (context, constraints) {
@@ -381,6 +400,58 @@ class ArtifactPublicView extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Khung nghe thuyết minh, đặt ngay dưới tên để khách vừa quét mã QR là thấy.
+class _NarrationCard extends StatelessWidget {
+  const _NarrationCard({required this.media, required this.player});
+
+  final Map<String, dynamic> media;
+  final Widget player;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 820),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: dcsvSurfaceWarm,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: dcsvGold.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.headphones, color: dcsvCrimson, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Nghe thuyết minh',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: dcsvInk,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          player,
+          const SizedBox(height: 8),
+          Text(
+            _credit(media),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -55,6 +55,23 @@ Task<HttpResponsePtr> MediaController::addVideo(HttpRequestPtr req,
   co_return dcsv::modelResponse(media, drogon::k201Created);
 }
 
+Task<HttpResponsePtr> MediaController::setNarration(HttpRequestPtr req,
+                                                    long artifactId) {
+  auto files = dcsv::uploadedFiles(req, "file");
+  if (!files || files->size() != 1) {
+    co_return dcsv::makeError(drogon::k400BadRequest, "INVALID_FILE",
+                              "Cần gửi đúng một file MP3 dạng multipart/form-data, "
+                              "trường file");
+  }
+  MediaAsset media;
+  try {
+    media = co_await MediaService::setNarration(artifactId, (*files)[0]);
+  } catch (const ArtifactError &e) {
+    co_return dcsv::artifactErrorResponse(e);
+  }
+  co_return dcsv::modelResponse(media, drogon::k201Created);
+}
+
 Task<HttpResponsePtr> MediaController::reorder(HttpRequestPtr req,
                                                long artifactId) {
   std::string error;
@@ -96,7 +113,7 @@ Task<HttpResponsePtr> MediaController::remove(HttpRequestPtr, long id) {
 Task<HttpResponsePtr> MediaController::file(HttpRequestPtr req, long id) {
   MediaAsset media;
   try {
-    media = co_await MediaService::imageForViewer(id, dcsv::currentAccount(req).role);
+    media = co_await MediaService::fileForViewer(id, dcsv::currentAccount(req).role);
   } catch (const ArtifactError &e) {
     co_return dcsv::artifactErrorResponse(e);
   }

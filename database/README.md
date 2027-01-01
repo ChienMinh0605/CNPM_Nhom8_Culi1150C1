@@ -14,6 +14,11 @@
     thúc, ngày tính theo ngày tạo CSDL), chưa có ảnh bìa.
   - `06_seed_hien_vat_bo_sung.sql`: 24 hiện vật bổ sung, đưa mỗi khu lên đủ 12 (tổng 60). Chạy được cả trên
     CSDL đang có dữ liệu (lệnh ghi ở đầu file), chạy lại không tạo trùng; sau đó chạy script nạp ảnh bên dưới.
+  - `07_thuyet_minh.sql`: cho `media_assets` nhận loại `AUDIO` (thuyết minh giọng nói, mỗi hiện vật một bản).
+    Chạy được cả trên CSDL đang có dữ liệu, chạy lại vẫn an toàn.
+  - `thuyet-minh/`: 60 file MP3 `{mã hiện vật}.mp3`, tạo trên máy bằng `tao_thuyet_minh.py` (model mã nguồn mở
+    VieNeu-TTS v3 Turbo, Apache 2.0, không cần khóa API), nạp bằng
+    `python3 database/nap_thuyet_minh.py http://localhost:8080` sau khi nạp ảnh.
   - `anh-hien-vat/`: 84 ảnh và danh sách 24 video YouTube của 60 hiện vật trên. Ảnh không nằm trong
     file SQL: sau khi backend chạy, nạp bằng `python3 database/nap_anh_video.py http://localhost:8080`
     (cần mật khẩu tài khoản thử; chạy lại nhiều lần vẫn an toàn).

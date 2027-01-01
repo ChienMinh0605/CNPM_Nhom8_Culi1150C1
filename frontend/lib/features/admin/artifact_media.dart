@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
+import '../../core/audio_player.dart';
 import '../../core/pick_files.dart';
 import '../../core/theme.dart';
 import 'settings_section.dart';
@@ -81,6 +82,38 @@ class _AuthImageState extends State<AuthImage> {
   }
 }
 
+/// Bản thuyết minh tải kèm token như [AuthImage], rồi đưa cho trình phát.
+class AuthAudio extends StatefulWidget {
+  const AuthAudio({super.key, required this.api, required this.mediaId});
+
+  final ApiClient api;
+  final int mediaId;
+
+  @override
+  State<AuthAudio> createState() => _AuthAudioState();
+}
+
+class _AuthAudioState extends State<AuthAudio> {
+  late final Future<String> _url = widget.api
+      .getBytes('/api/v1/media/${widget.mediaId}/file')
+      .then(
+        (bytes) => Uri.dataFromBytes(bytes, mimeType: 'audio/mpeg').toString(),
+      );
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String>(
+    future: _url,
+    builder: (context, snapshot) => snapshot.hasData
+        ? AudioPlayer(url: snapshot.data!, label: 'Thuyết minh hiện vật')
+        : SizedBox(
+            height: 54,
+            child: snapshot.hasError
+                ? Text(errorText(snapshot.error!))
+                : const Center(child: CircularProgressIndicator()),
+          ),
+  );
+}
+
 /// Khu ảnh và video trong hồ sơ hiện vật (US06). Chỉ Chuyên viên sưu tập
 /// thêm, sửa, xóa, sắp thứ tự; vai trò khác chỉ xem.
 class MediaSection extends StatefulWidget {
@@ -90,6 +123,7 @@ class MediaSection extends StatefulWidget {
     required this.artifact,
     required this.canEdit,
     required this.pickFiles,
+    required this.pickNarration,
     required this.onChanged,
   });
 
@@ -97,6 +131,7 @@ class MediaSection extends StatefulWidget {
   final Item artifact;
   final bool canEdit;
   final PickFiles pickFiles;
+  final PickFiles pickNarration;
 
   /// Tải lại hồ sơ sau mỗi thay đổi (trạng thái có thể đã về Nháp).
   final VoidCallback onChanged;
@@ -138,6 +173,15 @@ class _MediaSectionState extends State<MediaSection> {
     }
     await _run(
       () => widget.api.sendMultipart('POST', '$_base/media', 'files', files),
+    );
+  }
+
+  /// US25: mỗi hiện vật một bản thuyết minh, tải bản mới thì thay bản cũ.
+  Future<void> _uploadNarration() async {
+    final files = await widget.pickNarration();
+    if (files.isEmpty) return;
+    await _run(
+      () => widget.api.sendMultipart('POST', '$_base/narration', 'file', files),
     );
   }
 
@@ -202,7 +246,7 @@ class _MediaSectionState extends State<MediaSection> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => FormDialog(
-        title: item['type'] == 'VIDEO' ? 'Sửa video' : 'Sửa ảnh',
+        title: 'Sửa ${_kind(item)}',
         fields: [
           TextFormField(
             controller: title,
@@ -257,7 +301,7 @@ class _MediaSectionState extends State<MediaSection> {
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text('Ảnh và video', style: theme.textTheme.titleMedium),
+                Text('Ảnh, video và thuyết minh', style: theme.textTheme.titleMedium),
                 if (widget.canEdit) ...[
                   const SizedBox(width: 8),
                   OutlinedButton.icon(
@@ -270,6 +314,11 @@ class _MediaSectionState extends State<MediaSection> {
                     icon: const Icon(Icons.smart_display_outlined, size: 18),
                     label: const Text('Thêm video YouTube'),
                   ),
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _uploadNarration,
+                    icon: const Icon(Icons.headphones, size: 18),
+                    label: const Text('Tải thuyết minh lên'),
+                  ),
                 ],
               ],
             ),
@@ -278,7 +327,9 @@ class _MediaSectionState extends State<MediaSection> {
               Text(
                 'Ảnh JPG, PNG hoặc WEBP, tối đa 10 MB mỗi ảnh, chọn được nhiều '
                 'ảnh một lần. Ảnh mới ở chế độ Nội bộ; ảnh Công khai phải ghi '
-                'nguồn và giấy phép.'
+                'nguồn và giấy phép. Thuyết minh là một file MP3, tải bản mới '
+                'thì thay bản cũ; sửa bài giới thiệu thì bản thuyết minh về '
+                'Nội bộ vì không còn khớp.'
                 '${status == 'PUBLISHED' || status == 'UNPUBLISHED' ? ' Mọi thay đổi ở đây đưa hồ sơ về Nháp.' : ''}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -292,7 +343,7 @@ class _MediaSectionState extends State<MediaSection> {
             const SizedBox(height: 16),
             if (media.isEmpty)
               Text(
-                'Chưa có ảnh hoặc video.',
+                'Chưa có ảnh, video hoặc thuyết minh.',
                 style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
               )
             else
@@ -342,9 +393,7 @@ class _MediaSectionState extends State<MediaSection> {
                                   context,
                                   api: widget.api,
                                   path: '/api/v1/media/${item['id']}',
-                                  title: item['type'] == 'VIDEO'
-                                      ? 'Xóa video này?'
-                                      : 'Xóa ảnh này?',
+                                  title: 'Xóa ${_kind(item)} này?',
                                   message: 'Không khôi phục lại được.',
                                   onDone: widget.onChanged,
                                 ),
@@ -368,6 +417,12 @@ class _MediaSectionState extends State<MediaSection> {
       );
 }
 
+String _kind(Item media) => switch (media['type']) {
+  'VIDEO' => 'video',
+  'AUDIO' => 'thuyết minh',
+  _ => 'ảnh',
+};
+
 class _MediaCard extends StatelessWidget {
   const _MediaCard({
     super.key,
@@ -386,6 +441,7 @@ class _MediaCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final video = item['type'] == 'VIDEO';
+    final audio = item['type'] == 'AUDIO';
     final title = item['title'] as String? ?? '';
     final source = item['source'] as String? ?? '';
     final youtube = Uri.https('www.youtube.com', '/watch', {
@@ -408,6 +464,36 @@ class _MediaCard extends StatelessWidget {
                     Icons.play_circle_outline,
                     color: Colors.white,
                     size: 40,
+                  ),
+                ),
+              )
+            else if (audio)
+              InkWell(
+                onTap: () => showDialog<void>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('Nghe thuyết minh'),
+                    content: SizedBox(
+                      width: 420,
+                      child: AuthAudio(api: api, mediaId: item['id'] as int),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Đóng'),
+                      ),
+                    ],
+                  ),
+                ),
+                child: Container(
+                  width: _width,
+                  height: 120,
+                  color: dcsvNavy,
+                  child: const Icon(
+                    Icons.headphones,
+                    color: Colors.white,
+                    size: 40,
+                    semanticLabel: 'Nghe thuyết minh',
                   ),
                 ),
               )
@@ -441,7 +527,11 @@ class _MediaCard extends StatelessWidget {
                   Text(
                     title.isNotEmpty
                         ? title
-                        : (video ? 'Video YouTube' : 'Chưa có tiêu đề'),
+                        : video
+                        ? 'Video YouTube'
+                        : audio
+                        ? 'Thuyết minh'
+                        : 'Chưa có tiêu đề',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(

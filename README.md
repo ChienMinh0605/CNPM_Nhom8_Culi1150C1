@@ -6,7 +6,7 @@
 
 > **Trạng thái:** Đã hoàn thiện toàn bộ **6 Epics (`E01`–`E06`)**, **22 User Stories (`US01`–`US22`)**, **46 yêu cầu chức năng (`FR01`–`FR46`)** và **13 yêu cầu phi chức năng (`NFR01`–`NFR13`)**, kèm kiến trúc 4+1, ERD 12 bảng PostgreSQL 17, bộ dữ liệu mẫu thật và hệ thống kiểm thử V-Model 3 lớp.
 >
-> **Mở rộng sau bảo vệ (E07):** nhãn QR cạnh hiện vật (`US23`).
+> **Mở rộng sau bảo vệ (E07):** nhãn QR cạnh hiện vật (`US23`) và thuyết minh giọng nói (`US25`).
 
 ---
 
@@ -61,10 +61,11 @@ frontend/           Giao diện Flutter Web
   lib/features      portal (cổng công khai & mua vé), auth, admin, checkin
   test              14 bộ Unit & Widget Test (flutter test)
 database/           Tài nguyên CSDL & dữ liệu mẫu
-  init/             01_extensions.sql .. 06_seed_hien_vat_bo_sung.sql (60 hiện vật, 4 triển lãm, 4 loại vé, 5 tài khoản nội bộ)
+  init/             01_extensions.sql .. 07_thuyet_minh.sql (60 hiện vật, 4 triển lãm, 4 loại vé, 5 tài khoản nội bộ)
   anh-hien-vat/     84 ảnh & video.json (24 video YouTube)
   anh-bia-khu/      5 ảnh bìa khu trưng bày & nguon.json (nguồn, giấy phép)
   nap_anh_video.py  Script nạp ảnh và video vào backend qua API
+  tao_thuyet_minh.py, nap_thuyet_minh.py  Tạo file thuyết minh bằng VieNeu-TTS rồi nạp qua API
 docs/               Tài liệu đặc tả, kiến trúc 4+1, ERD, API, UML, V-Model, RTM, backlog, báo cáo & slide
 deploy/             Caddyfile.tunnel: phục vụ Flutter Web và chuyển tiếp /api/* khi triển khai
 docker-compose.yml  2 containers: db (PostgreSQL 17) + backend (:8080)
@@ -107,10 +108,11 @@ curl http://localhost:8080/api/health/db
 
 Kết quả mong đợi: `{"service":"dcsv-backend","status":"ok"}` và `{"database":"ok"}`.
 
-Nạp **84 ảnh** và **24 video YouTube** cho 60 hiện vật thật (lần đầu khi volume còn trống; chạy lại nhiều lần vẫn an toàn):
+Nạp **84 ảnh**, **24 video YouTube** và **60 bài thuyết minh** cho 60 hiện vật thật (lần đầu khi volume còn trống; chạy lại nhiều lần vẫn an toàn):
 
 ```bash
 DCSV_PASSWORD=123456789 python3 database/nap_anh_video.py http://localhost:8080
+DCSV_PASSWORD=123456789 python3 database/nap_thuyet_minh.py http://localhost:8080
 ```
 
 Muốn nhận email (đặt lại mật khẩu, vé kèm QR) thì điền các biến `SMTP_*` trong `.env` rồi thử bằng tài khoản đăng ký với email của chính bạn. Để trống `SMTP_URL` thì backend không gửi thư, chỉ ghi lỗi vào log.

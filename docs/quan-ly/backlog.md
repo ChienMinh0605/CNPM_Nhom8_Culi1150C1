@@ -68,7 +68,7 @@ Hoàn tất trang triển lãm tái sử dụng quy trình duyệt `ContentServi
 |---|---|---|---|---|---|
 | [x] | US23 | Quét mã QR cạnh hiện vật | Should | FR47–FR48 | Chưa phân |
 | [ ] | US24 | Nhận diện hiện vật bằng ảnh (AI) | Should | – | Chưa phân |
-| [ ] | US25 | Thuyết minh bằng giọng nói (AI) | Should | – | Chưa phân |
+| [x] | US25 | Thuyết minh bằng giọng nói (AI) | Should | FR49–FR50 | Chưa phân |
 | [ ] | US26 | Trợ lý hỏi đáp (AI) | Should | – | Chưa phân |
 
 ## Kiểm thử và hoàn thiện
