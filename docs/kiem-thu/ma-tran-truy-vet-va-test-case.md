@@ -372,7 +372,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 
 #### `TC-E04-04` — Xem chi tiết hiện vật công khai: ảnh phóng to, nguồn/giấy phép, ẩn tuyệt đối trường nội bộ
 - **Liên kết:** `US15` · `FR32`, `NFR04`, `NFR13` | **Mức độ:** System / UAT (Critical)
-- **Tiền điều kiện:** Đã nạp 84 ảnh & 24 video cho 60 hiện vật.
+- **Tiền điều kiện:** Đã nạp 93 ảnh & 24 video cho 60 hiện vật.
 - **Bước thực hiện & Dữ liệu thử:**
   1. Gọi `GET /api/v1/public/artifacts/DCSV-KN-0002`.
   2. Mở `/hien-vat/DCSV-KN-0002` trên trình duyệt, bấm nút Phóng to ảnh và kiểm tra video YouTube.

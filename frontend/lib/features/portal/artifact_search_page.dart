@@ -2,8 +2,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
-import '../../core/heritage_ornaments.dart';
-import '../../core/theme.dart';
 import 'portal_shell.dart';
 
 const _pageSize = 12;
@@ -101,36 +99,19 @@ class _ArtifactSearchPageState extends State<ArtifactSearchPage> {
           sectionTitle(
             context,
             'Tìm kiếm hiện vật',
-            subtitle:
-                'Tra cứu cổ vật theo tên, mô tả hoặc lọc theo từng khu trưng bày lịch sử',
+            subtitle: 'Gõ tên hiện vật hoặc một từ trong lời giới thiệu, không cần dấu.',
           ),
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: dcsvSurfaceWarm,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: dcsvBorder),
-            ),
-            child: narrow
-                ? Column(
-                    children: [
-                      field,
-                      const SizedBox(height: 12),
-                      filter,
-                    ],
-                  )
-                : Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: field),
-                      const SizedBox(width: 12),
-                      SizedBox(width: 280, child: filter),
-                    ],
-                  ),
-          ),
-          const SizedBox(height: 20),
-          const HeritageDivider(),
-          const SizedBox(height: 16),
+          narrow
+              ? Column(children: [field, const SizedBox(height: 12), filter])
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: field),
+                    const SizedBox(width: 12),
+                    SizedBox(width: 280, child: filter),
+                  ],
+                ),
+          const SizedBox(height: 40),
           ArtifactResults(
             api: _api,
             q: widget.q,

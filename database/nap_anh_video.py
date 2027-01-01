@@ -101,6 +101,11 @@ def main(base, force_zone_covers=False):
                 call(base, "PUT", f"/media/{media['id']}", cv, body={
                     "title": e["title"], "source": e["source"], "license": e["license"],
                     "visibility": "PUBLIC"})
+            # Không đánh dấu "cover" thì ảnh tải lên đầu tiên là ảnh đại diện.
+            cover = next((m["id"] for m, e in zip(uploaded, mine) if e.get("cover")), None)
+            if cover:
+                call(base, "PUT", f"/artifacts/{aid}/media-order", cv,
+                     body={"ids": [m["id"] for m in uploaded], "coverId": cover})
         for v in (v for v in videos if v["code"] == code):
             media = call(base, "POST", f"/artifacts/{aid}/videos", cv,
                          body={"url": f"https://www.youtube.com/watch?v={v['youtube_id']}",

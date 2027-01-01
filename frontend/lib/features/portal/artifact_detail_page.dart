@@ -40,6 +40,7 @@ class _ArtifactDetailPageState extends State<ArtifactDetailPage> {
     final stop = widget.tour.indexOf(widget.code);
     final tourBar = stop < 0 ? null : TourBar(codes: widget.tour, index: stop);
     return PortalShell(
+      bleed: true,
       body: Loaded(
         future: _artifact,
         onRetry: () => setState(() {
@@ -49,31 +50,52 @@ class _ArtifactDetailPageState extends State<ArtifactDetailPage> {
           'Không tìm thấy hiện vật hoặc hiện vật chưa được công bố',
         ),
         builder: (artifact) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextButton.icon(
-              onPressed: () => context.go(
-                artifact['zoneId'] == null
-                    ? '/tim-kiem'
-                    : '/khu-trung-bay/${artifact['zoneId']}',
+            PortalWidth(
+              top: 12,
+              bottom: 72,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  tourBar ??
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          onPressed: () => context.go(
+                            artifact['zoneId'] == null
+                                ? '/tim-kiem'
+                                : '/khu-trung-bay/${artifact['zoneId']}',
+                          ),
+                          icon: const Icon(Icons.arrow_back, size: 18),
+                          label: Text('${artifact['zoneName'] ?? 'Tìm kiếm'}'),
+                        ),
+                      ),
+                  const SizedBox(height: 12),
+                  ArtifactStage(
+                    artifact: artifact,
+                    imageBuilder: publicMediaFull,
+                    audioBuilder: publicAudio,
+                  ),
+                ],
               ),
-              icon: const Icon(Icons.arrow_back, size: 18),
-              label: Text('${artifact['zoneName'] ?? 'Tìm kiếm'}'),
             ),
-            const SizedBox(height: 8),
-            ?tourBar,
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: ArtifactPublicView(
+            PaperSheet(
+              child: PortalWidth(
+                top: 72,
+                bottom: 88,
+                child: ArtifactStory(
                   artifact: artifact,
                   imageBuilder: publicMediaImage,
-                  audioBuilder: publicAudio,
                   fullImageBuilder: publicMediaFull,
                 ),
               ),
             ),
-            ?tourBar,
+            if (tourBar != null)
+              PortalWidth(top: 24, bottom: 48, child: tourBar),
           ],
         ),
       ),

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
-import '../../core/heritage_ornaments.dart';
+import '../../core/portal_theme.dart';
 import '../../core/theme.dart';
 import 'portal_shell.dart';
 
@@ -28,10 +28,14 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
   @override
   Widget build(BuildContext context) {
     return PortalShell(
+      paper: true,
       body: Loaded(
         future: _info,
-        onRetry: () => setState(() { _info = _load(); }),
-        builder: (info) => _content(context, info),
+        onRetry: () => setState(() {
+          _info = _load();
+        }),
+        builder: (info) =>
+            Builder(builder: (context) => _content(context, info)),
       ),
     );
   }
@@ -45,39 +49,17 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
     final slots = list('timeSlots');
     final closed = list('closedDays');
 
-    Widget block(String title, IconData icon, List<Widget> children) => Card(
+    Widget block(String title, List<Widget> children) => Container(
+      padding: const EdgeInsets.only(top: 16),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: dcsvInk)),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            decoration: const BoxDecoration(
-              color: dcsvSurfaceWarm,
-              border: Border(bottom: BorderSide(color: dcsvBorder)),
-            ),
-            child: Row(
-              children: [
-                Icon(icon, size: 20, color: dcsvCrimson),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: serifHeading(
-                      theme.textTheme.titleMedium,
-                      fontSize: 18,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: children,
-            ),
-          ),
+          Text(title, style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 16),
+          ...children,
         ],
       ),
     );
@@ -96,20 +78,18 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
             label: const Text('Mua vé'),
           ),
         ),
-        const HeritageDivider(),
-        const SizedBox(height: 20),
         CardGrid(
-          minWidth: 340,
+          minWidth: 440,
           children: [
-            block('Giờ mở cửa', Icons.schedule, [
+            block('Giờ mở cửa', [
               if (slots.isEmpty)
                 Text('Chưa có khung giờ tham quan.', style: muted)
               else ...[
                 Text(
                   '${slots.first['startTime']} – ${slots.last['endTime']} hằng ngày',
-                  style: serifHeading(
+                  style: galleryHeading(
                     theme.textTheme.titleLarge,
-                    color: dcsvCrimson,
+                    color: cinnabar,
                     fontSize: 21,
                   ),
                 ),
@@ -128,7 +108,7 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
                         ),
                         decoration: BoxDecoration(
                           color: dcsvSurfaceWarm,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.zero,
                           border: Border.all(
                             color: dcsvGold.withValues(alpha: 0.65),
                           ),
@@ -145,7 +125,7 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
                 ),
               ],
             ]),
-            block('Giá vé', Icons.confirmation_number_outlined, [
+            block('Giá vé', [
               if (types.isEmpty) Text('Chưa có loại vé.', style: muted),
               for (final (index, type) in types.indexed) ...[
                 if (index > 0) const Divider(height: 18),
@@ -171,14 +151,14 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
                       formatVnd(type['price'] as int),
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: dcsvCrimson,
+                        color: cinnabar,
                       ),
                     ),
                   ],
                 ),
               ],
             ]),
-            block('Ngày đóng cửa sắp tới', Icons.event_busy_outlined, [
+            block('Ngày đóng cửa sắp tới', [
               if (closed.isEmpty)
                 Text('Không có ngày đóng cửa nào sắp tới', style: muted),
               for (final day in closed)
@@ -198,7 +178,7 @@ class _VisitInfoPageState extends State<VisitInfoPage> {
                   ),
                 ),
             ]),
-            block('Hướng dẫn vào cổng', Icons.qr_code_2_outlined, [
+            block('Hướng dẫn vào cổng', [
               const Text(
                 'Đặt vé trực tuyến và xuất trình mã QR điện tử ngay tại cổng '
                 'đón tiếp trong ngày tham quan.',

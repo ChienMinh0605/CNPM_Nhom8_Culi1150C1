@@ -4,8 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
-import '../../core/heritage_ornaments.dart';
-import '../../core/theme.dart';
+import '../../core/portal_theme.dart';
 import 'portal_shell.dart';
 import 'public_image.dart';
 
@@ -119,7 +118,7 @@ class _TimelineState extends State<_Timeline> {
             for (final MapEntry(key: code, value: first)
                 in eras.entries.toList().reversed)
               ChoiceChip(
-                avatar: CircleAvatar(backgroundColor: eraColorFor(code)),
+                avatar: CircleAvatar(backgroundColor: eraTone(code)),
                 label: Text('${first['zoneName']}'),
                 selected: code == zone,
                 showCheckmark: false,
@@ -133,10 +132,10 @@ class _TimelineState extends State<_Timeline> {
             data: SliderTheme.of(context).copyWith(
               trackHeight: 10,
               trackShape: _EraTrack([
-                for (final it in _items) eraColorFor(_zoneCode(it)),
+                for (final it in _items) eraTone(_zoneCode(it)),
               ]),
-              thumbColor: eraColorFor(zone),
-              overlayColor: eraColorFor(zone).withValues(alpha: 0.14),
+              thumbColor: eraTone(zone),
+              overlayColor: eraTone(zone).withValues(alpha: 0.14),
               tickMarkShape: SliderTickMarkShape.noTickMark,
               showValueIndicator: ShowValueIndicator.never,
             ),
@@ -163,7 +162,7 @@ class _TimelineState extends State<_Timeline> {
               Text(
                 _years(it),
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: dcsvInkMuted),
+                    ?.copyWith(color: eggshellMuted),
               ),
           ],
         ),
@@ -221,7 +220,7 @@ class _EraTrack extends SliderTrackShape with BaseSliderTrackShape {
         Paint()..color = color,
       );
     }
-    final dot = Paint()..color = Colors.white.withValues(alpha: 0.75);
+    final dot = Paint()..color = lacquer;
     for (var i = 0; i < colors.length; i++) {
       canvas.drawCircle(Offset(rect.left + i * step, rect.center.dy), 1.5, dot);
     }
@@ -251,22 +250,26 @@ class _Milestone extends StatelessWidget {
     final zone = _zoneCode(item);
     final cover = item['coverMediaId'];
     final image = AspectRatio(
-      aspectRatio: 3 / 2,
+      aspectRatio: 1,
       child: showImage && cover != null
-          ? publicImage('/media/$cover/file')
-          : ZoneFallbackArtwork(code: zone),
+          ? publicImage(
+              '/media/$cover/file',
+              toned: true,
+              alignment: const Alignment(0, -0.4),
+            )
+          : const ColoredBox(color: lacquerRaised),
     );
     final text = Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.symmetric(vertical: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             _years(item),
-            style: serifHeading(
-              theme.textTheme.headlineLarge,
-              color: eraColorFor(zone),
-              height: 1.2,
+            style: galleryHeading(
+              null,
+              color: eraTone(zone),
+              fontSize: MediaQuery.sizeOf(context).width < 700 ? 36 : 58,
             ),
           ),
           const SizedBox(height: 12),
@@ -274,7 +277,7 @@ class _Milestone extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '${item['zoneName']} · ${item['dating']}',
-            style: theme.textTheme.bodySmall?.copyWith(color: dcsvInkMuted),
+            style: theme.textTheme.bodySmall?.copyWith(color: eggshellMuted),
           ),
           const SizedBox(height: 12),
           Text(
@@ -296,14 +299,12 @@ class _Milestone extends StatelessWidget {
                 children: [
                   IconButton(
                     tooltip: 'Mốc trước',
-                    color: dcsvCrimson,
                     icon: const Icon(Icons.chevron_left),
                     onPressed: onPrevious,
                   ),
                   Text(position),
                   IconButton(
                     tooltip: 'Mốc sau',
-                    color: dcsvCrimson,
                     icon: const Icon(Icons.chevron_right),
                     onPressed: onNext,
                   ),
@@ -314,21 +315,19 @@ class _Milestone extends StatelessWidget {
         ],
       ),
     );
-    return Card(
-      child: LayoutBuilder(
-        builder: (context, constraints) => constraints.maxWidth < 760
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [image, text],
-              )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: image),
-                  Expanded(child: text),
-                ],
-              ),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) => constraints.maxWidth < 760
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [image, text],
+            )
+          : Row(
+              children: [
+                Expanded(child: image),
+                const SizedBox(width: 32),
+                Expanded(child: text),
+              ],
+            ),
     );
   }
 }

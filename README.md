@@ -30,7 +30,7 @@ Tác nhân: Quản trị viên (`ADMIN`), Quản lý bảo tàng (`MANAGER`), Ch
 ## Kiến trúc tổng quan & Công nghệ
 
 - **Kiến trúc:** Tách biệt Frontend – Backend qua REST API (`NFR12`), tổ chức theo Mô hình 4+1 (`docs/thiet-ke/kien-truc.md`), Backend phân tầng một chiều `Controller → Service → Repository → Model / Integration / Utils`, Frontend dùng Observer Pattern (`Session extends ChangeNotifier`, `ListenableBuilder`, `GoRouter`).
-- **CSDL & Dữ liệu thật:** PostgreSQL 17 (`postgres:17-alpine`, 13 bảng vật lý, `unaccent`, `EXCLUDE USING gist`, `SELECT ... FOR UPDATE`), nạp sẵn **5 khu trưng bày**, **60 hiện vật lịch sử Việt Nam**, **84 ảnh**, **24 video YouTube**, **4 triển lãm** (`2 CURRENT`, `1 UPCOMING`, `1 PAST`), **4 loại vé** và **5 tài khoản thử** cho 5 vai trò nội bộ (Thành viên tự đăng ký bằng email).
+- **CSDL & Dữ liệu thật:** PostgreSQL 17 (`postgres:17-alpine`, 13 bảng vật lý, `unaccent`, `EXCLUDE USING gist`, `SELECT ... FOR UPDATE`), nạp sẵn **5 khu trưng bày**, **60 hiện vật lịch sử Việt Nam**, **93 ảnh**, **24 video YouTube**, **4 triển lãm** (`2 CURRENT`, `1 UPCOMING`, `1 PAST`), **4 loại vé** và **5 tài khoản thử** cho 5 vai trò nội bộ (Thành viên tự đăng ký bằng email).
 
 | Thành phần | Công nghệ / Triển khai |
 |---|---|
@@ -62,7 +62,7 @@ frontend/           Giao diện Flutter Web
   test              16 bộ Unit & Widget Test (flutter test)
 database/           Tài nguyên CSDL & dữ liệu mẫu
   init/             01_extensions.sql .. 09_cau_hoi_tro_ly.sql (60 hiện vật, 4 triển lãm, 4 loại vé, 5 tài khoản nội bộ)
-  anh-hien-vat/     84 ảnh & video.json (24 video YouTube)
+  anh-hien-vat/     93 ảnh & video.json (24 video YouTube)
   anh-bia-khu/      5 ảnh bìa khu trưng bày & nguon.json (nguồn, giấy phép)
   nap_anh_video.py  Script nạp ảnh và video vào backend qua API
   tao_thuyet_minh.py, nap_thuyet_minh.py  Tạo file thuyết minh bằng VieNeu-TTS rồi nạp qua API
@@ -108,7 +108,7 @@ curl http://localhost:8080/api/health/db
 
 Kết quả mong đợi: `{"service":"dcsv-backend","status":"ok"}` và `{"database":"ok"}`.
 
-Nạp **84 ảnh**, **24 video YouTube** và **60 bài thuyết minh** cho 60 hiện vật thật (lần đầu khi volume còn trống; chạy lại nhiều lần vẫn an toàn):
+Nạp **93 ảnh**, **24 video YouTube** và **60 bài thuyết minh** cho 60 hiện vật thật (lần đầu khi volume còn trống; chạy lại nhiều lần vẫn an toàn):
 
 ```bash
 DCSV_PASSWORD=123456789 python3 database/nap_anh_video.py http://localhost:8080

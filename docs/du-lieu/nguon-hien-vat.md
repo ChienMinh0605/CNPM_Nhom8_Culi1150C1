@@ -41,6 +41,7 @@ Nguồn lệch nhau: Niên đại: Bảo tàng Lịch sử Quốc gia ghi 400.00
 | Ảnh | Nguồn | Giấy phép |
 |---|---|---|
 | `DCSV-KN-0001-1.jpg` | [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1005/28086/hand-axe.html) | Bản quyền thuộc Bảo tàng Lịch sử Quốc gia; dùng phi thương mại cho đồ án học tập |
+| `DCSV-KN-0001-2.jpg` | [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1005/28086/hand-axe.html) – nhóm cắt và tách nền từ ảnh gốc | Bản quyền thuộc Bảo tàng Lịch sử Quốc gia; dùng phi thương mại cho đồ án học tập |
 
 Video: [Núi Đọ với những câu chuyện thời đồ đá (Ký sự Thanh Hóa Tên đất hồn người – Tập 3)](https://www.youtube.com/watch?v=MWo9eEOrv2Q) – kênh Truyền hình Thanh Hóa
 
@@ -648,6 +649,7 @@ Nguồn lệch nhau: Bản dịch bài ký trong bài VietNamNet ghi tên ngư�
 |---|---|---|
 | `DCSV-RB-0001-1.jpg` | [Tran Nghi (tác giả bài; ảnh không ghi người chụp riêng), VietNamNet (18/02/2026)](https://vietnamnet.vn/en/a-thousand-year-old-buddhist-scripture-pillar-and-a-prince-s-repentance-2491438.html) | Bản quyền thuộc VietNamNet (18/02/2026); dùng phi thương mại cho đồ án học tập |
 | `DCSV-RB-0001-2.jpg` | [Tran Nghi (tác giả bài; ảnh không ghi người chụp riêng), VietNamNet (18/02/2026)](https://vietnamnet.vn/en/a-thousand-year-old-buddhist-scripture-pillar-and-a-prince-s-repentance-2491438.html) | Bản quyền thuộc VietNamNet (18/02/2026); dùng phi thương mại cho đồ án học tập |
+| `DCSV-RB-0001-3.jpg` | [Tran Nghi (tác giả bài; ảnh không ghi người chụp riêng), VietNamNet (18/02/2026)](https://vietnamnet.vn/en/a-thousand-year-old-buddhist-scripture-pillar-and-a-prince-s-repentance-2491438.html) – nhóm cắt và tách nền từ ảnh gốc | Bản quyền thuộc VietNamNet (18/02/2026); dùng phi thương mại cho đồ án học tập |
 
 Video: [Độc đáo bộ sưu tập Cột Kinh Phật thời Đinh | THDT](https://www.youtube.com/watch?v=smbZf0gVk6E) – kênh Truyền Hình Đồng Tháp
 
@@ -674,6 +676,7 @@ Nguồn lệch nhau: Năm phát lộ: VietnamPlus ghi 2003, Kiến Thức ghi 20
 | Ảnh | Nguồn | Giấy phép |
 |---|---|---|
 | `DCSV-RB-0002-1.jpg` | [Damian Vo, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_phoenix_leaf_of_Thang_Long_Citadel,_Hoang_Dieu_Archaeological_Site,_October_2020.jpg) | CC BY-SA 4.0 |
+| `DCSV-RB-0002-2.jpg` | [Damian Vo, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_phoenix_leaf_of_Thang_Long_Citadel,_Hoang_Dieu_Archaeological_Site,_October_2020_(cropped).jpg) | CC BY-SA 4.0 |
 
 Video: [Lá đề chim phượng - Bảo vật quốc gia hiếm có bằng đất nung | An Viên TV](https://www.youtube.com/watch?v=_GJWmGdjFBc) – kênh An Vien TV
 
@@ -699,11 +702,12 @@ Nguồn:
 
 Nguồn lệch nhau: Ngày của Quyết định 1426/QĐ-TTg: danh mục trên dsvh.gov.vn ghi 01/12/2012, còn văn bản (LuatVietnam) và bài của Bảo tàng Lịch sử quốc gia đăng ngày 04/10/2012 cho thấy ngày 01/10/2012; chọn 01/10/2012. Chiều cao: Nhân Dân ghi 1,85 m (cả bệ 2,7 m); một số trang khác (kienthuc.net.vn, chưa mở đọc) ghi 1,87 m (cả bệ 2,87 m); chọn số của Nhân Dân.
 
-> Cần xem lại: Chưa tìm được tài liệu của bảo tàng hay cơ quan di sản ghi kích thước đo đạc chính thức. Bài VnExpress nói có ý kiến cho rằng nhiều người nhầm về việc tượng bị Pháp phá; mức độ hư hại và phần nào là phục dựng chưa rõ. Ảnh: trên Commons có nhiều ảnh khác (Tuongphat.jpg, Buddha at Phat Tich Temple.jpg, loạt ảnh của Daderot...) nhưng chúng chụp BẢN PHỤC CHẾ ở Bảo tàng Lịch sử/Bảo tàng Mỹ thuật nên không dùng; ảnh của Bongbech chỉ ghi tên là chùa Phật Tích, chưa xem được ảnh để chắc là bản gốc. Ảnh Commons của Bongbech chụp tượng Phật lớn hiện đại trên đồi, không phải tượng thời Lý; đã bỏ.
+> Cần xem lại: Chưa tìm được tài liệu của bảo tàng hay cơ quan di sản ghi kích thước đo đạc chính thức. Bài VnExpress nói có ý kiến cho rằng nhiều người nhầm về việc tượng bị Pháp phá; mức độ hư hại và phần nào là phục dựng chưa rõ. Ảnh: trên Commons có nhiều ảnh khác (Tuongphat.jpg, Buddha at Phat Tich Temple.jpg, loạt ảnh của Daderot...) nhưng chúng chụp BẢN PHỤC CHẾ ở Bảo tàng Lịch sử/Bảo tàng Mỹ thuật; từ 01/01/2027 dùng một ảnh của Daderot làm ảnh đại diện vì ảnh chụp tại chùa bị người che, chú thích ghi rõ là bản phục chế; ảnh của Bongbech chỉ ghi tên là chùa Phật Tích, chưa xem được ảnh để chắc là bản gốc. Ảnh Commons của Bongbech chụp tượng Phật lớn hiện đại trên đồi, không phải tượng thời Lý; đã bỏ.
 
 | Ảnh | Nguồn | Giấy phép |
 |---|---|---|
 | `DCSV-RB-0003-1.jpg` | [Nguyễn Thắng (tác giả bài ảnh), Tiền Phong (chuyên trang Tâm Việt)](https://tamviet.tienphong.vn/doc-dao-bao-vat-quoc-gia-o-ngoi-chua-nghin-nam-tuoi-tai-bac-ninh-post1391308.tpo) | Bản quyền thuộc Tiền Phong (chuyên trang Tâm Việt); dùng phi thương mại cho đồ án học tập |
+| `DCSV-RB-0003-2.jpg` | [Daderot, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Amitabha_of_Phat_Tich_pagoda_(reproduction),_Bac_Ninh_province,_1057_AD_DSC04838.JPG) | CC0 |
 
 Video: [Tuyệt tác tượng phật A DI ĐÀ tại chùa Phật Tích - Bắc Ninh |VTV2](https://www.youtube.com/watch?v=rNEFgX0V6yM) – kênh VTV2 Chất lượng cuộc sống
 
@@ -757,6 +761,7 @@ Nguồn:
 | Ảnh | Nguồn | Giấy phép |
 |---|---|---|
 | `DCSV-RB-0005-1.jpg` | [Tinh Le (ghi cuối bài), VietNamNet (04/06/2024)](https://vietnamnet.vn/en/national-treasure-hiep-an-ceramic-jar-of-the-tran-dynasty-2287793.html) | Bản quyền thuộc VietNamNet (04/06/2024); dùng phi thương mại cho đồ án học tập |
+| `DCSV-RB-0005-2.jpg` | [Tinh Le (ghi cuối bài), VietNamNet (04/06/2024)](https://vietnamnet.vn/en/national-treasure-hiep-an-ceramic-jar-of-the-tran-dynasty-2287793.html) – nhóm cắt và tách nền từ ảnh gốc | Bản quyền thuộc VietNamNet (04/06/2024); dùng phi thương mại cho đồ án học tập |
 
 Video: [Chum gốm hoa nâu Hiệp An thời Trần là Bảo vật quốc gia](https://www.youtube.com/watch?v=uVyIOIb8lk8) – kênh Truyền hình Hải Phòng (THP3)
 
@@ -784,6 +789,7 @@ Nguồn lệch nhau: Trang 'Recognizing 37 more national treasures' của Bảo 
 |---|---|---|
 | `DCSV-RB-0006-1.jpg` | [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1004/20014/vietnam-national-treasure-bell-of-van-ban-pagoda.html) | Bản quyền thuộc Bảo tàng Lịch sử Quốc gia; dùng phi thương mại cho đồ án học tập |
 | `DCSV-RB-0006-2.jpg` | [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1004/20014/vietnam-national-treasure-bell-of-van-ban-pagoda.html) | Bản quyền thuộc Bảo tàng Lịch sử Quốc gia; dùng phi thương mại cho đồ án học tập |
+| `DCSV-RB-0006-3.jpg` | [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1004/20014/vietnam-national-treasure-bell-of-van-ban-pagoda.html) – nhóm tách nền từ ảnh gốc | Bản quyền thuộc Bảo tàng Lịch sử Quốc gia; dùng phi thương mại cho đồ án học tập |
 
 ### DCSV-RB-0007 · Ấn đồng "Môn hạ sảnh ấn"
 
@@ -809,6 +815,7 @@ Nguồn lệch nhau: Danh mục dsvh.gov.vn ghi ngày Quyết định 1426/QĐ-T
 |---|---|---|
 | `DCSV-RB-0007-1.jpg` | [Gary Todd, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tran_Dynasty_Bronze_Official_Seal,_1377.jpg) | CC0 |
 | `DCSV-RB-0007-2.jpg` | The imperial government of the Trần Dynasty., Wikimedia Commons (https://commons.wikimedia.org/wiki/File:M%C3%B4n_H%E1%BA%A1_S%E1%BA%A3nh_%E1%BA%A5n_(%E9%96%80%E4%B8%8B%E7%9C%81%E5%8D%B0)_print_-_B%E1%BA%A3o_t%C3%A0ng_l%E1%BB%8Bch_s%E1%BB%AD_Qu%E1%BB%91c_gia.jpg) | Public domain |
+| `DCSV-RB-0007-3.jpg` | [Gary Todd, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tran_Dynasty_Bronze_Official_Seal,_1377.jpg) – nhóm cắt từ ảnh gốc | CC0 |
 
 ### DCSV-RB-0008 · Cột đá chạm rồng chùa Dạm
 
@@ -1412,6 +1419,7 @@ Nguồn lệch nhau: Số lượng tấm mộc bản lệch nhau giữa các ngu
 | Ảnh | Nguồn | Giấy phép |
 |---|---|---|
 | `DCSV-HT-0006-1.jpg` | [Diane Selwyn, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Woodblocks_of_the_Nguy%E1%BB%85n_Dynasty_01.jpg) | CC BY-SA 3.0 |
+| `DCSV-HT-0006-2.jpg` | [Diane Selwyn, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Woodblocks_of_the_Nguy%E1%BB%85n_Dynasty_02.jpg) | CC BY-SA 3.0 |
 
 Video: [Khám phá báu vật quốc gia: Mộc bản Triều Nguyễn | VTC16](https://www.youtube.com/watch?v=vqnrWJIMLsg) – kênh KÊNH VTC16
 
@@ -1512,6 +1520,7 @@ Nguồn:
 | Ảnh | Nguồn | Giấy phép |
 |---|---|---|
 | `DCSV-HT-0010-1.jpg` | [Greenknight dv, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:An_Dan_Sword.jpg) | CC BY-SA 4.0 |
+| `DCSV-HT-0010-2.jpg` | [Greenknight dv, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:An_Dan_Sword.jpg) – nhóm cắt từ ảnh gốc | CC BY-SA 4.0 |
 
 ### DCSV-HT-0011 · Tác phẩm Đường Kách mệnh
 
@@ -1571,16 +1580,21 @@ Các ảnh dưới đây không có giấy phép tự do; dùng phi thương m�
 - `DCSV-KN-0007-1.jpg` – [Nội dung: Tuyết Loan; Ảnh: Tuyết Loan, Vương Anh, Ngọc Trâm; ảnh và tư liệu: Bảo tàng Lịch sử Quốc gia, Bảo tàng Hà Nội, Hoàng thành Thăng Long, Khu di tích Cổ Loa, Sở VHTT Hà Nội, TTXVN (không ghi riêng từng ảnh), Báo Nhân Dân (special.nhandan.vn, 29/10/2024)](https://special.nhandan.vn/nhung-bao-vat-quoc-gia-cua-ha-noi/index.html)
 - `DCSV-KN-0007-2.jpg` – [VNA (không ghi người chụp), VietnamPlus (TTXVN), 06/01/2021](https://en.vietnamplus.vn/co-loa-arrowhead-mould-collection-recognised-as-national-treasure/194341.vnp)
 - `DCSV-KN-0001-1.jpg` – [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1005/28086/hand-axe.html)
+- `DCSV-KN-0001-2.jpg` – [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1005/28086/hand-axe.html) – nhóm cắt và tách nền từ ảnh gốc
 - `DCSV-RB-0006-1.jpg` – [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1004/20014/vietnam-national-treasure-bell-of-van-ban-pagoda.html)
 - `DCSV-RB-0006-2.jpg` – [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1004/20014/vietnam-national-treasure-bell-of-van-ban-pagoda.html)
+- `DCSV-RB-0006-3.jpg` – [Bảo tàng Lịch sử Quốc gia, Bảo tàng Lịch sử Quốc gia](https://baotanglichsu.vn/en/Articles/1004/20014/vietnam-national-treasure-bell-of-van-ban-pagoda.html) – nhóm tách nền từ ảnh gốc
 - `DCSV-VN-0001-1.jpg` – [Tinh Le (ghi cuối bài), VietNamNet (30/11/2024)](https://vietnamnet.vn/en/the-six-clawed-turtle-vietnam-s-unique-national-treasure-at-lam-kinh-2347005.html)
 - `DCSV-VN-0001-2.jpg` – [Tinh Le (ghi cuối bài), VietNamNet (30/11/2024)](https://vietnamnet.vn/en/the-six-clawed-turtle-vietnam-s-unique-national-treasure-at-lam-kinh-2347005.html)
 - `DCSV-RB-0001-1.jpg` – [Tran Nghi (tác giả bài; ảnh không ghi người chụp riêng), VietNamNet (18/02/2026)](https://vietnamnet.vn/en/a-thousand-year-old-buddhist-scripture-pillar-and-a-prince-s-repentance-2491438.html)
 - `DCSV-RB-0001-2.jpg` – [Tran Nghi (tác giả bài; ảnh không ghi người chụp riêng), VietNamNet (18/02/2026)](https://vietnamnet.vn/en/a-thousand-year-old-buddhist-scripture-pillar-and-a-prince-s-repentance-2491438.html)
+- `DCSV-RB-0001-3.jpg` – [Tran Nghi (tác giả bài; ảnh không ghi người chụp riêng), VietNamNet (18/02/2026)](https://vietnamnet.vn/en/a-thousand-year-old-buddhist-scripture-pillar-and-a-prince-s-repentance-2491438.html) – nhóm cắt và tách nền từ ảnh gốc
 - `DCSV-RB-0005-1.jpg` – [Tinh Le (ghi cuối bài), VietNamNet (04/06/2024)](https://vietnamnet.vn/en/national-treasure-hiep-an-ceramic-jar-of-the-tran-dynasty-2287793.html)
+- `DCSV-RB-0005-2.jpg` – [Tinh Le (ghi cuối bài), VietNamNet (04/06/2024)](https://vietnamnet.vn/en/national-treasure-hiep-an-ceramic-jar-of-the-tran-dynasty-2287793.html) – nhóm cắt và tách nền từ ảnh gốc
 - `DCSV-VN-0006-1.jpg` – [Hồng Vân, VnExpress (02/2016)](https://vnexpress.net/bia-thuy-mon-dinh-dau-an-chu-quyen-noi-phen-dau-to-quoc-3351996.html)
 - `DCSV-HT-0004-1.jpg` – [Bảo tàng Cổ vật cung đình Huế (bài: Nhật Linh), Tuổi Trẻ (03/01/2025)](https://tuoitre.vn/4-hien-vat-cua-nhieu-thoi-vua-vua-duoc-cong-nhan-la-bao-vat-quoc-gia-2025010311222724.htm)
 - `DCSV-HT-0004-2.jpg` – [Văn Thắng (tác giả bài), Sài Gòn Giải Phóng (01/06/2025)](https://www.sggp.org.vn/lap-tu-kinh-bao-ve-3-ngai-vua-trieu-nguyen-post797742.html)
 - `DCSV-HT-0002-1.jpg` – [Minh Duy, Báo Nhân Dân (bài: Khải Hoàn – Minh Duy, 11/2023)](https://nhandan.vn/an-vang-hoang-de-chi-bao-hoi-huong-post783153.html)
 - `DCSV-HT-0002-2.jpg` – [Hồng Vĩnh, Tiền Phong](https://tienphong.vn/nhin-gan-an-vang-hoang-de-chi-bao-gan-11-kg-post1872587.tpo)
 - `DCSV-RB-0003-1.jpg` – [Nguyễn Thắng (tác giả bài ảnh), Tiền Phong (chuyên trang Tâm Việt)](https://tamviet.tienphong.vn/doc-dao-bao-vat-quoc-gia-o-ngoi-chua-nghin-nam-tuoi-tai-bac-ninh-post1391308.tpo)
+- `DCSV-RB-0003-2.jpg` – [Daderot, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Amitabha_of_Phat_Tich_pagoda_(reproduction),_Bac_Ninh_province,_1057_AD_DSC04838.JPG)

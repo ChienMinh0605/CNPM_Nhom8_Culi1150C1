@@ -4,7 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
-import '../../core/heritage_ornaments.dart';
+import '../../core/portal_theme.dart';
 import '../../core/theme.dart';
 import '../admin/settings_section.dart' show StatusBadge;
 import 'payment_result_page.dart' show OrderDetails;
@@ -41,6 +41,7 @@ class _MyTicketsPageState extends State<MyTicketsPage> {
   @override
   Widget build(BuildContext context) {
     return PortalShell(
+      paper: true,
       body: Loaded(
         future: _orders,
         onRetry: () => setState(() {
@@ -64,7 +65,8 @@ class _MyTicketsPageState extends State<MyTicketsPage> {
     Widget group(String title, List<Map<String, dynamic>> list) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        sectionTitle(context, title),
+        Text(title, style: galleryHeading(null, color: dcsvInk, fontSize: 26)),
+        const SizedBox(height: 16),
         CardGrid(
           minWidth: 320,
           children: [for (final order in list) _OrderCard(order: order)],
@@ -81,8 +83,6 @@ class _MyTicketsPageState extends State<MyTicketsPage> {
           'Vé của tôi',
           subtitle: 'Quản lý vé điện tử và mã QR vào cổng bảo tàng của bạn',
         ),
-        const HeritageDivider(),
-        const SizedBox(height: 20),
         if (orders.isEmpty)
           Card(
             child: Padding(
@@ -102,13 +102,13 @@ class _MyTicketsPageState extends State<MyTicketsPage> {
                     child: const Icon(
                       Icons.confirmation_number_outlined,
                       size: 28,
-                      color: dcsvCrimson,
+                      color: cinnabar,
                     ),
                   ),
                   const SizedBox(height: 16),
                   Text(
                     'Bạn chưa có vé nào',
-                    style: serifHeading(
+                    style: galleryHeading(
                       Theme.of(context).textTheme.titleLarge,
                       fontSize: 20,
                     ),

@@ -395,9 +395,7 @@ class StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: active
-            ? dcsvJade.withValues(alpha: 0.12)
-            : dcsvSurfaceWarm,
+        color: active ? dcsvJade.withValues(alpha: 0.12) : dcsvSurfaceWarm,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
           color: active ? dcsvJade.withValues(alpha: 0.3) : dcsvBorder,

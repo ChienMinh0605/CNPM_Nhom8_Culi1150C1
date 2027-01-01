@@ -194,7 +194,7 @@ void main() {
     expect(style('Lớn')?.fontSize, theme.textTheme.headlineSmall?.fontSize);
     expect(style('Vừa')?.fontSize, theme.textTheme.titleLarge?.fontSize);
     expect(style('Nhỏ')?.fontSize, theme.textTheme.titleMedium?.fontSize);
-    expect(style('Lớn')?.fontWeight, FontWeight.w600);
+    expect(style('Nhỏ')?.fontWeight, FontWeight.w600);
 
     expect(_span(tester, 'đậm').style?.fontWeight, FontWeight.w600);
     expect(_span(tester, 'nghiêng').style?.fontStyle, FontStyle.italic);

@@ -41,6 +41,12 @@ flutter:
           weight: 500
         - asset: assets/fonts/BeVietnamPro-SemiBold.ttf
           weight: 600
+    # Trirong, giấy phép SIL OFL 1.1 (assets/fonts/OFL-Trirong.txt) – chữ tiêu đề cổng công khai.
+    - family: Trirong
+      fonts:
+        - asset: assets/fonts/Trirong-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Trirong-Regular.ttf
     # Noto Serif Display, giấy phép SIL OFL 1.1 – tiêu đề di sản có chân tiếng Việt.
     - family: NotoSerifDisplay
       fonts:

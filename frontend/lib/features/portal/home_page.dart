@@ -1,17 +1,19 @@
+import 'dart:math';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
-import '../../core/heritage_ornaments.dart';
-import '../../core/theme.dart';
+import '../../core/portal_theme.dart';
+import 'assistant_panel.dart';
 import 'exhibition_public_view.dart';
 import 'exhibitions_page.dart';
 import 'portal_shell.dart';
 import 'public_image.dart';
 import 'zones_page.dart';
 
-/// Trang chủ cổng công khai (US12, FR28): banner di sản toàn chiều ngang,
-/// 5 khu trưng bày theo dòng lịch sử, triển lãm đang diễn ra và hiện vật nổi bật.
+/// Trang chủ cổng công khai (US12, FR28): một hiện vật hiện ra từ nền then, lối
+/// vào 5 khu, triển lãm đang mở, hiện vật hôm nay và ô hỏi trợ lý.
 class HomePage extends StatefulWidget {
   const HomePage({super.key, this.api});
 
@@ -29,18 +31,15 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Map<String, dynamic>>(
-      future: _home,
-      builder: (context, snapshot) {
-        final data = snapshot.connectionState == ConnectionState.done &&
-                snapshot.error == null
-            ? snapshot.data
-            : null;
-        final zoneCount = (data?['zones'] as List? ?? const []).length;
-
-        return PortalShell(
-          fullWidthTop: _Hero(zoneCount: zoneCount),
-          body: Loaded(
+    final gap = MediaQuery.sizeOf(context).width < 700 ? 72.0 : 128.0;
+    return PortalShell(
+      bleed: true,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Ảnh mở đầu nằm sẵn trong ứng dụng nên hiện ngay, không chờ máy chủ.
+          const _Opening(),
+          Loaded(
             future: _home,
             onRetry: () => setState(() {
               _home = _load();
@@ -49,396 +48,421 @@ class _HomePageState extends State<HomePage> {
               List<Map<String, dynamic>> list(String key) =>
                   (home[key] as List? ?? const []).cast();
               final exhibitions = list('currentExhibitions');
-              final zones = list('zones');
               final featured = list('featuredArtifacts');
-              final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  sectionTitle(
-                    context,
-                    'Khu trưng bày',
-                    subtitle:
-                        'Hành trình qua các thời kỳ lịch sử dân tộc từ Tiền sử đến triều Nguyễn',
-                    action: TextButton(
-                      onPressed: () => context.go('/khu-trung-bay'),
-                      child: const Text('Xem tất cả'),
-                    ),
+                  PortalWidth(child: _ZoneRail(zones: list('zones'))),
+                  SizedBox(height: gap),
+                  PortalWidth(
+                    child: exhibitions.isEmpty
+                        ? sectionTitle(
+                            context,
+                            'Triển lãm',
+                            subtitle: 'Hiện chưa có triển lãm đang diễn ra',
+                          )
+                        : _Exhibitions(exhibitions: exhibitions),
                   ),
-                  CardGrid(
-                    minWidth: 205,
-                    children: [for (final z in zones) zoneCard(context, z)],
-                  ),
-                  const SizedBox(height: 36),
-                  const HeritageDivider(),
-                  const SizedBox(height: 28),
-                  sectionTitle(
-                    context,
-                    'Triển lãm đang diễn ra',
-                    subtitle: 'Các chuyên đề trưng bày và tuyển chọn hiện vật nổi bật',
-                    action: TextButton(
-                      onPressed: () => context.go('/trien-lam'),
-                      child: const Text('Xem tất cả'),
-                    ),
-                  ),
-                  if (exhibitions.isEmpty)
-                    Text(
-                      'Hiện chưa có triển lãm đang diễn ra',
-                      style: TextStyle(color: muted),
-                    )
-                  else
-                    _ExhibitionsShowcase(exhibitions: exhibitions),
                   if (featured.isNotEmpty) ...[
-                    const SizedBox(height: 36),
-                    const HeritageDivider(),
-                    const SizedBox(height: 28),
-                    sectionTitle(
-                      context,
-                      'Hiện vật nổi bật',
-                      subtitle:
-                          'Những cổ vật tiêu biểu phản ánh nghệ thuật và đời sống người Việt qua nhiều thời đại',
-                      action: TextButton(
-                        onPressed: () => context.go('/tim-kiem'),
-                        child: const Text('Tìm hiện vật'),
+                    SizedBox(height: gap),
+                    PaperSheet(
+                      child: PortalWidth(
+                        top: gap * 0.75,
+                        bottom: gap * 0.75,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            sectionTitle(
+                              context,
+                              'Hôm nay mời bạn xem',
+                              subtitle: 'Mỗi ngày một nhóm hiện vật khác nhau, đủ năm khu.',
+                              action: OutlinedButton(
+                                onPressed: () => context.go('/tim-kiem'),
+                                child: const Text('Tìm hiện vật'),
+                              ),
+                            ),
+                            CardGrid(
+                              children: [
+                                for (final a in featured)
+                                  artifactCard(context, a),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    CardGrid(
-                      children: [
-                        for (final a in featured) artifactCard(context, a),
-                      ],
-                    ),
-                  ],
-                  const SizedBox(height: 36),
-                  const _VisitPlanBanner(),
+                  ] else
+                    SizedBox(height: gap),
+                  const _AskBand(),
+                  SizedBox(height: gap),
+                  const PortalWidth(child: _Visit()),
+                  SizedBox(height: gap),
                 ],
               );
             },
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// Banner di sản toàn chiều ngang: nền chuyển sắc đỏ son Hoàng thành – nâu trầm,
-/// hoa văn Chim Lạc Đông Sơn bên trái và mặt Trống đồng Ngọc Lũ bên phải.
-class _Hero extends StatelessWidget {
-  const _Hero({required this.zoneCount});
-
-  final int zoneCount;
-
-  @override
-  Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final narrow = width < 720;
-    final textTheme = Theme.of(context).textTheme;
-
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [dcsvCrimson, dcsvCrimsonDeep, dcsvTimber],
-          stops: [0.0, 0.56, 1.0],
-        ),
-        border: Border(bottom: BorderSide(color: dcsvGold, width: 3)),
-      ),
-      child: ClipRect(
-        child: Stack(
-          children: [
-            if (!narrow)
-              const Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                child: HeroLeftChimLacWatermark(opacity: 0.92),
-              ),
-            Positioned(
-              right: narrow ? -110 : -40,
-              top: narrow ? -70 : -115,
-              child: DongSonWatermark(
-                size: narrow ? 300 : 580,
-                color: dcsvGoldLight,
-                opacity: narrow ? 0.16 : 0.28,
-              ),
-            ),
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1200),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: narrow ? 16 : 24,
-                    vertical: narrow ? 36 : 58,
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 660),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: dcsvGoldLight.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(
-                                color: dcsvGoldLight.withValues(alpha: 0.45),
-                              ),
-                            ),
-                            child: Text(
-                              zoneCount > 0
-                                  ? '$zoneCount thời kỳ lịch sử · Không gian di sản số Việt Nam'
-                                  : 'Không gian di sản số lịch sử dân tộc Việt Nam',
-                              style: const TextStyle(
-                                color: dcsvGoldLight,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            museumName,
-                            style: serifHeading(
-                              narrow
-                                  ? textTheme.headlineMedium
-                                  : textTheme.displaySmall,
-                              color: const Color(0xFFFFF9F0),
-                              height: 1.18,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 580),
-                            child: const Text(
-                              'Hành trình qua các thời kỳ lịch sử Việt Nam qua hiện vật nguyên bản, triển lãm chuyên đề và vé tham quan trực tuyến.',
-                              style: TextStyle(
-                                color: Color(0xFFE9DCC9),
-                                fontSize: 15.5,
-                                height: 1.58,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 26),
-                          Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: [
-                              FilledButton.icon(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: dcsvGold,
-                                  foregroundColor: const Color(0xFF1F140A),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 20,
-                                    vertical: 14,
-                                  ),
-                                  textStyle: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                onPressed: () => context.go('/mua-ve'),
-                                icon: const Icon(
-                                  Icons.confirmation_number_outlined,
-                                  size: 18,
-                                ),
-                                label: const Text('Mua vé'),
-                              ),
-                              OutlinedButton(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: const Color(0xFFFFF9F0),
-                                  side: BorderSide(
-                                    color: const Color(
-                                      0xFFFFF9F0,
-                                    ).withValues(alpha: 0.6),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 20,
-                                    vertical: 14,
-                                  ),
-                                ),
-                                onPressed: () => context.go('/tham-quan'),
-                                child: const Text('Thông tin tham quan'),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Hiển thị triển lãm trên trang chủ: nếu chỉ có 1 hoặc 2 triển lãm trên màn rộng,
-/// triển lãm đầu tiên nổi bật dạng thẻ ngang kiểu tạp chí bảo tàng.
-class _ExhibitionsShowcase extends StatelessWidget {
-  const _ExhibitionsShowcase({required this.exhibitions});
-
-  final List<Map<String, dynamic>> exhibitions;
-
-  @override
-  Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 860;
-    if (!wide || exhibitions.length != 1) {
-      return CardGrid(
-        minWidth: 320,
-        children: [for (final e in exhibitions) exhibitionCard(context, e)],
-      );
-    }
-    final e = exhibitions.first;
-    final imagePath = e['hasCover'] == true
-        ? '/exhibitions/${e['id']}/cover'
-        : switch (e['artifactCoverMediaId']) {
-            final int id => '/media/$id/file',
-            _ => null,
-          };
-    final summary = '${e['summary'] ?? ''}';
-    return Card(
-      child: InkWell(
-        onTap: () => context.go('/trien-lam/${e['id']}'),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 420,
-              height: 250,
-              child: imagePath == null
-                  ? const ZoneFallbackArtwork(code: 'RB')
-                  : publicImage(imagePath),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: dcsvJade,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: const Text(
-                        'Chuyên đề nổi bật',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      e['title'] as String? ?? '',
-                      style: serifHeading(
-                        Theme.of(context).textTheme.headlineSmall,
-                        fontSize: 22,
-                      ),
-                    ),
-                    if (summary.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        summary,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: dcsvInkMuted,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    Text(
-                      '${exhibitionDates(e)} · ${e['artifactCount'] ?? 0} hiện vật',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: dcsvCrimson,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _VisitPlanBanner extends StatelessWidget {
-  const _VisitPlanBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    final narrow = MediaQuery.sizeOf(context).width < 680;
-    return Container(
-      padding: EdgeInsets.all(narrow ? 20 : 28),
-      decoration: BoxDecoration(
-        color: dcsvSurfaceWarm,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: dcsvBorder),
-      ),
-      child: Wrap(
-        spacing: 24,
-        runSpacing: 16,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 660),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Lên kế hoạch tham quan bảo tàng',
-                  style: serifHeading(
-                    Theme.of(context).textTheme.titleLarge,
-                    color: dcsvCrimson,
-                    fontSize: 20,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Chọn khung giờ vào cửa, thanh toán trực tuyến qua VNPay và nhận vé mã QR tức thì qua email.',
-                  style: TextStyle(color: dcsvInkMuted, height: 1.5),
-                ),
-              ],
-            ),
-          ),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              FilledButton(
-                onPressed: () => context.go('/mua-ve'),
-                child: const Text('Đặt vé ngay'),
-              ),
-              OutlinedButton(
-                onPressed: () => context.go('/tham-quan'),
-                child: const Text('Xem giá vé & giờ mở cửa'),
-              ),
-            ],
           ),
         ],
       ),
     );
   }
+}
+
+/// Màn mở đầu: thống gốm thời Trần sáng dần lên từ nền then.
+class _Opening extends StatelessWidget {
+  const _Opening();
+
+  static const _code = 'DCSV-RB-0010';
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final narrow = size.width < 900;
+    final image = TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.25, end: 1),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 1600),
+      curve: Curves.easeOutExpo,
+      builder: (context, light, child) => Opacity(opacity: light, child: child),
+      // Nền ảnh đen tuyền, nâng lên đúng màu nền then để không lộ mép ảnh.
+      child: ColorFiltered(
+        colorFilter: lacquerTone,
+        child: Image.asset(
+          'assets/images/thong_gom_tran.jpg',
+          fit: BoxFit.contain,
+          semanticLabel: 'Thống gốm hoa nâu thời Trần',
+        ),
+      ),
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            'Nghìn năm lịch\u00A0sử qua các cổ\u00A0vật',
+            style: galleryHeading(
+              null,
+              color: eggshell,
+              fontSize: narrow ? 42 : (size.width * 0.058).clamp(52, 88),
+              height: 1.08,
+            ),
+          ),
+        ),
+        const SizedBox(height: 28),
+        // Nhãn hiện vật như trong phòng trưng bày, kèm tác giả ảnh (NFR13).
+        Container(
+          width: min(size.width, 400),
+          padding: const EdgeInsets.only(top: 16),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: lacquerLine)),
+          ),
+          child: const Text.rich(
+            TextSpan(
+              style: TextStyle(color: eggshellMuted, height: 1.6),
+              children: [
+                TextSpan(
+                  text: 'Thống gốm hoa nâu thời Trần\n',
+                  style: TextStyle(
+                    color: goldLeaf,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                TextSpan(text: 'Thế kỷ 13–14, khu Rồng bay\n'),
+                TextSpan(
+                  text: 'Ảnh: Gryffindor, Wikimedia Commons, CC BY-SA 3.0',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 32),
+        Wrap(
+          spacing: 16,
+          runSpacing: 12,
+          children: [
+            FilledButton(
+              onPressed: () => context.go('/hien-vat/$_code'),
+              child: const Text('Nghe câu chuyện'),
+            ),
+            OutlinedButton(
+              onPressed: () => context.go('/khu-trung-bay'),
+              child: const Text('Vào phòng trưng bày'),
+            ),
+          ],
+        ),
+      ],
+    );
+    if (narrow) {
+      return PortalWidth(
+        bottom: 48,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: SizedBox(height: min(size.width, 460), child: image),
+            ),
+            const SizedBox(height: 8),
+            text,
+          ],
+        ),
+      );
+    }
+    // Chừa thanh menu và thước năm khu để cả ba nằm gọn trong màn hình đầu.
+    final height = (size.height - 190).clamp(520.0, 860.0);
+    return PortalWidth(
+      child: Row(
+        children: [
+          Expanded(flex: 5, child: text),
+          Expanded(
+            flex: 6,
+            child: SizedBox(height: height, child: image),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Năm lối vào năm khu, xếp theo thời gian như một thước niên đại.
+class _ZoneRail extends StatelessWidget {
+  const _ZoneRail({required this.zones});
+
+  final List<Map<String, dynamic>> zones;
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    Widget entry(Map<String, dynamic> zone) => InkWell(
+      onTap: () => context.go('/khu-trung-bay/${zone['id']}'),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: eraTone('${zone['code']}'), width: 2),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${zone['name'] ?? ''}',
+                    style: galleryHeading(null, color: eggshell, fontSize: 24),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    zoneYears(zone),
+                    style: const TextStyle(color: eggshellMuted),
+                  ),
+                ],
+              ),
+            ),
+            if (!wide) const Icon(Icons.arrow_forward, color: eggshellMuted),
+          ],
+        ),
+      ),
+    );
+    return wide
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [for (final z in zones) Expanded(child: entry(z))],
+          )
+        : Column(children: [for (final z in zones) entry(z)]);
+  }
+}
+
+/// Các triển lãm đang mở, mỗi cái một bức lớn, chữ đổi bên xen kẽ.
+class _Exhibitions extends StatelessWidget {
+  const _Exhibitions({required this.exhibitions});
+
+  final List<Map<String, dynamic>> exhibitions;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (index, e) in exhibitions.indexed) ...[
+        if (index > 0) const SizedBox(height: 72),
+        _wall(context, e, flip: index.isOdd),
+      ],
+    ],
+  );
+
+  Widget _wall(
+    BuildContext context,
+    Map<String, dynamic> exhibition, {
+    required bool flip,
+  }) {
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final cover = exhibitionCover(exhibition);
+    void open() => context.go('/trien-lam/${exhibition['id']}');
+    final image = InkWell(
+      onTap: open,
+      child: AspectRatio(
+        aspectRatio: flip ? 16 / 9 : 3 / 2,
+        child: cover == null ? const ImagePlaceholder() : publicImage(cover),
+      ),
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '${exhibition['title'] ?? ''}',
+          style: galleryHeading(
+            null,
+            color: eggshell,
+            fontSize: wide ? (flip ? 40 : 50) : 34,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Triển lãm đang diễn ra, ${exhibitionDates(exhibition)}',
+          style: const TextStyle(color: goldLeaf),
+        ),
+        if ('${exhibition['summary'] ?? ''}'.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(
+            '${exhibition['summary']}',
+            style: const TextStyle(
+              color: eggshellMuted,
+              fontSize: 16,
+              height: 1.6,
+            ),
+          ),
+        ],
+        const SizedBox(height: 28),
+        OutlinedButton(onPressed: open, child: const Text('Xem triển lãm')),
+      ],
+    );
+    if (!wide) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [image, const SizedBox(height: 24), text],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: flip
+          ? [
+              Expanded(flex: 6, child: text),
+              const SizedBox(width: 56),
+              Expanded(flex: 7, child: image),
+            ]
+          : [
+              Expanded(flex: 8, child: image),
+              const SizedBox(width: 56),
+              Expanded(flex: 5, child: text),
+            ],
+    );
+  }
+}
+
+/// Dải đỏ son mời hỏi trợ lý; gửi câu hỏi thì khung trợ lý mở ra và trả lời.
+class _AskBand extends StatefulWidget {
+  const _AskBand();
+
+  @override
+  State<_AskBand> createState() => _AskBandState();
+}
+
+class _AskBandState extends State<_AskBand> {
+  final _question = TextEditingController();
+
+  @override
+  void dispose() {
+    _question.dispose();
+    super.dispose();
+  }
+
+  void _ask() {
+    final text = _question.text.trim();
+    if (text.isEmpty) return;
+    _question.clear();
+    FocusScope.of(context).unfocus();
+    assistantQuestion.value = text;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final title = Text(
+      'Hỏi bảo tàng bất cứ điều gì',
+      style: galleryHeading(
+        null,
+        color: Colors.white,
+        fontSize: wide ? 46 : 32,
+      ),
+    );
+    final field = Theme(
+      data: paperTheme,
+      child: TextField(
+        controller: _question,
+        textInputAction: TextInputAction.send,
+        style: const TextStyle(fontSize: 16),
+        decoration: InputDecoration(
+          hintText: 'Ấn vàng nào nặng nhất?',
+          fillColor: eggshell,
+          contentPadding: const EdgeInsets.all(22),
+          suffixIcon: IconButton(
+            tooltip: 'Gửi câu hỏi',
+            color: cinnabar,
+            icon: const Icon(Icons.arrow_forward),
+            onPressed: _ask,
+          ),
+        ),
+        onSubmitted: (_) => _ask(),
+      ),
+    );
+    return ColoredBox(
+      color: cinnabar,
+      child: PortalWidth(
+        top: wide ? 72 : 48,
+        bottom: wide ? 72 : 48,
+        child: wide
+            ? Row(
+                children: [
+                  Expanded(child: title),
+                  const SizedBox(width: 56),
+                  Expanded(child: field),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [title, const SizedBox(height: 24), field],
+              ),
+      ),
+    );
+  }
+}
+
+class _Visit extends StatelessWidget {
+  const _Visit();
+
+  @override
+  Widget build(BuildContext context) => sectionTitle(
+    context,
+    'Ghé thăm bảo tàng',
+    subtitle: 'Chọn khung giờ vào cửa, thanh toán qua VNPay và nhận vé mã QR qua email.',
+    action: Wrap(
+      spacing: 16,
+      runSpacing: 12,
+      children: [
+        FilledButton(
+          onPressed: () => context.go('/mua-ve'),
+          child: const Text('Đặt vé'),
+        ),
+        OutlinedButton(
+          onPressed: () => context.go('/tham-quan'),
+          child: const Text('Giá vé và giờ vào cửa'),
+        ),
+      ],
+    ),
+  );
 }

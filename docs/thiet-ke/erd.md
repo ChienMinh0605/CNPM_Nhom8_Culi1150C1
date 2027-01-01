@@ -17,7 +17,7 @@ Lược đồ gồm **12 bảng vật lý** (và bảng `assistant_questions` th
 - **Kiểu dữ liệu tùy biến:** `CREATE TYPE timerange AS RANGE (subtype = time)` ([02_schema.sql](../../database/init/02_schema.sql)) cho ràng buộc loại trừ chống chồng lấn khung giờ (`FR36`).
 - **Bộ dữ liệu hạt giống (Seed data):**
   - [03_seed.sql](../../database/init/03_seed.sql): **5 tài khoản** thử cho 5 vai trò nội bộ (Thành viên tự đăng ký), **5 khu trưng bày** theo dòng thời gian (`KN`, `GT`, `RB`, `VN`, `HT`) và **4 loại vé** (*Người lớn*, *Sinh viên*, *Trẻ em*, *Người cao tuổi*).
-  - [04_seed_hien_vat.sql](../../database/init/04_seed_hien_vat.sql) & [06_seed_hien_vat_bo_sung.sql](../../database/init/06_seed_hien_vat_bo_sung.sql): **60 hiện vật lịch sử Việt Nam** đã xuất bản kèm mô tả chuyên môn, mô tả công chúng và thuyết minh cho 5 khu (được bổ sung **84 ảnh** và **24 video YouTube** qua [nap_anh_video.py](../../database/nap_anh_video.py)).
+  - [04_seed_hien_vat.sql](../../database/init/04_seed_hien_vat.sql) & [06_seed_hien_vat_bo_sung.sql](../../database/init/06_seed_hien_vat_bo_sung.sql): **60 hiện vật lịch sử Việt Nam** đã xuất bản kèm mô tả chuyên môn, mô tả công chúng và thuyết minh cho 5 khu (được bổ sung **93 ảnh** và **24 video YouTube** qua [nap_anh_video.py](../../database/nap_anh_video.py)).
   - [05_seed_trien_lam.sql](../../database/init/05_seed_trien_lam.sql): **4 triển lãm** mẫu (`2 CURRENT`, `1 UPCOMING`, `1 PAST`) liên kết tới các hiện vật qua `exhibition_items`.
 
 ---

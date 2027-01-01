@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme.dart';
+import '../../core/portal_theme.dart';
 
 /// Đường dẫn tới điểm [index] của lộ trình gồm các hiện vật [codes]. Lộ trình nằm
 /// ngay trong đường dẫn nên gửi cho người khác hay tải lại trang đều được.
@@ -25,8 +25,8 @@ class TourBar extends StatelessWidget {
         children: [
           LinearProgressIndicator(
             value: (index + 1) / codes.length,
-            color: dcsvGold,
-            backgroundColor: dcsvBorder,
+            color: goldLeaf,
+            backgroundColor: lacquerLine,
             semanticsLabel: 'Tiến độ lộ trình',
           ),
           const SizedBox(height: 8),

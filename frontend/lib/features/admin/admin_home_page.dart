@@ -35,8 +35,7 @@ class AdminHomePage extends StatelessWidget {
         const _QuickAction(
           icon: Icons.fact_check_outlined,
           title: 'Nội dung chờ duyệt',
-          description:
-              'Xem trước, duyệt xuất bản hoặc trả về bản nháp các bài hiện vật và triển lãm.',
+          description: 'Xem trước, duyệt xuất bản hoặc trả về bản nháp các bài hiện vật và triển lãm.',
           path: '/quan-tri/duyet',
         ),
       );
@@ -46,8 +45,7 @@ class AdminHomePage extends StatelessWidget {
         const _QuickAction(
           icon: Icons.edit_note_outlined,
           title: 'Nội dung của tôi',
-          description:
-              'Theo dõi trạng thái bản nháp, nội dung chờ duyệt, bị từ chối hoặc đã xuất bản.',
+          description: 'Theo dõi trạng thái bản nháp, nội dung chờ duyệt, bị từ chối hoặc đã xuất bản.',
           path: '/quan-tri/noi-dung',
         ),
       );
@@ -56,8 +54,7 @@ class AdminHomePage extends StatelessWidget {
       final desc = switch (role) {
         'CURATOR' =>
           'Tạo, cập nhật hồ sơ hiện vật và quản lý ảnh, video tài nguyên số.',
-        'EDITOR' =>
-          'Xem danh sách hiện vật để soạn và chỉnh sửa bài giới thiệu công khai.',
+        'EDITOR' => 'Xem danh sách hiện vật để soạn và chỉnh sửa bài giới thiệu công khai.',
         _ => 'Tra cứu hồ sơ hiện vật và theo dõi trạng thái xuất bản.',
       };
       actions.add(
@@ -74,8 +71,7 @@ class AdminHomePage extends StatelessWidget {
         const _QuickAction(
           icon: Icons.place_outlined,
           title: 'Khu trưng bày',
-          description:
-              'Quản lý thông tin giới thiệu, ảnh bìa và thứ tự 5 khu trưng bày theo dòng lịch sử.',
+          description: 'Quản lý thông tin giới thiệu, ảnh bìa và thứ tự 5 khu trưng bày theo dòng lịch sử.',
           path: '/quan-tri/khu-trung-bay',
         ),
       );
@@ -98,8 +94,7 @@ class AdminHomePage extends StatelessWidget {
         const _QuickAction(
           icon: Icons.confirmation_number_outlined,
           title: 'Thiết lập bán vé',
-          description:
-              'Cấu hình loại vé, giá vé, khung giờ tham quan và lịch ngày đóng cửa.',
+          description: 'Cấu hình loại vé, giá vé, khung giờ tham quan và lịch ngày đóng cửa.',
           path: '/quan-tri/ve',
         ),
       );
@@ -109,8 +104,7 @@ class AdminHomePage extends StatelessWidget {
         const _QuickAction(
           icon: Icons.bar_chart_outlined,
           title: 'Báo cáo doanh thu',
-          description:
-              'Thống kê doanh thu, số vé đã bán và lượt khách vào cổng theo khoảng ngày.',
+          description: 'Thống kê doanh thu, số vé đã bán và lượt khách vào cổng theo khoảng ngày.',
           path: '/quan-tri/bao-cao',
         ),
       );
@@ -119,8 +113,7 @@ class AdminHomePage extends StatelessWidget {
       const _QuickAction(
         icon: Icons.public,
         title: 'Cổng công khai',
-        description:
-            'Mở trang khách tham quan để kiểm tra nội dung và hình ảnh đang hiển thị.',
+        description: 'Mở trang khách tham quan để kiểm tra nội dung và hình ảnh đang hiển thị.',
         path: '/',
       ),
     );

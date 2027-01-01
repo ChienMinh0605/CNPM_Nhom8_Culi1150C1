@@ -24,6 +24,7 @@ class _AudioPlayerState extends State<AudioPlayer> {
   Widget build(BuildContext context) {
     final onTop = ModalRoute.isCurrentOf(context) ?? true;
     _setClickable(onTop);
+    _audio?.style.colorScheme = Theme.of(context).brightness.name;
     return SizedBox(
       height: 54,
       child: HtmlElementView.fromTagName(
@@ -36,7 +37,9 @@ class _AudioPlayerState extends State<AudioPlayer> {
             ..preload = 'metadata'
             ..src = widget.url
             ..setAttribute('aria-label', widget.label);
-          _audio!.style.width = '100%';
+          _audio!.style
+            ..width = '100%'
+            ..colorScheme = Theme.of(context).brightness.name;
           _setClickable(ModalRoute.isCurrentOf(context) ?? true);
         },
       ),

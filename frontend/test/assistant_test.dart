@@ -99,10 +99,31 @@ void main() {
   setUp(() {
     assistantTurns.clear();
     assistantOpen.value = false;
+    assistantQuestion.value = null;
     assistantLarge.value = false;
     pageTaps = 0;
     rated.clear();
     rateStatus = 204;
+  });
+
+  testWidgets('câu hỏi từ ô khác trên trang mở khung và gửi đúng một lần', (
+    tester,
+  ) async {
+    for (final size in const [Size(1280, 900), Size(375, 812)]) {
+      assistantTurns.clear();
+      assistantOpen.value = false;
+      final sent = <Map<String, dynamic>>[];
+      await _open(tester, (body) {
+        sent.add(body);
+        return Future.value(_reply('Ấn Hoàng đế chi bảo.'));
+      }, size: size);
+      assistantQuestion.value = 'Ấn vàng nào nặng nhất?';
+      await tester.pumpAndSettle();
+      expect(sent.single['question'], 'Ấn vàng nào nặng nhất?');
+      expect(find.text('Trợ lý bảo tàng'), findsOneWidget);
+      expect(find.text('Ấn Hoàng đế chi bảo.'), findsOneWidget);
+      expect(assistantQuestion.value, isNull);
+    }
   });
 
   testWidgets('hỏi, chờ, trả lời kèm thẻ và gợi ý; câu sau gửi lịch sử', (
