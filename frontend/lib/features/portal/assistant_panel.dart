@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../core/heritage_ornaments.dart';
+import '../../core/html_shield.dart';
 import '../../core/theme.dart';
 import 'artifact_public_view.dart';
 import 'public_image.dart';
@@ -108,47 +109,49 @@ class _AssistantDockState extends State<AssistantDock> {
         alignment: Alignment.bottomRight,
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: wide && assistantOpen.value
-              ? SizedBox(
-                  width: assistantLarge.value
-                      ? (size.width - 32).clamp(400, 760)
-                      : 400,
-                  height: assistantLarge.value
-                      ? double.infinity
-                      : (size.height * 0.75).clamp(360, 640),
-                  child: Material(
-                    color: dcsvCardWhite,
-                    elevation: 8,
-                    clipBehavior: Clip.antiAlias,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: const BorderSide(color: dcsvBorder),
+          child: HtmlShield(
+            child: wide && assistantOpen.value
+                ? SizedBox(
+                    width: assistantLarge.value
+                        ? (size.width - 32).clamp(400, 760)
+                        : 400,
+                    height: assistantLarge.value
+                        ? double.infinity
+                        : (size.height * 0.75).clamp(360, 640),
+                    child: Material(
+                      color: dcsvCardWhite,
+                      elevation: 8,
+                      clipBehavior: Clip.antiAlias,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: const BorderSide(color: dcsvBorder),
+                      ),
+                      child: AssistantPanel(
+                        api: widget.api,
+                        path: widget.path,
+                        autofocus: _justOpened,
+                        onToggleSize: () =>
+                            assistantLarge.value = !assistantLarge.value,
+                        onClose: () => assistantOpen.value = false,
+                        onOpenArtifact: (code) => context.go('/hien-vat/$code'),
+                      ),
                     ),
-                    child: AssistantPanel(
-                      api: widget.api,
-                      path: widget.path,
-                      autofocus: _justOpened,
-                      onToggleSize: () =>
-                          assistantLarge.value = !assistantLarge.value,
-                      onClose: () => assistantOpen.value = false,
-                      onOpenArtifact: (code) => context.go('/hien-vat/$code'),
-                    ),
+                  )
+                // Màn hẹp chỉ hiện biểu tượng để không che bài đang đọc.
+                : FloatingActionButton.extended(
+                    tooltip: 'Hỏi trợ lý',
+                    backgroundColor: dcsvCrimson,
+                    foregroundColor: Colors.white,
+                    isExtended: wide,
+                    icon: const Icon(Icons.chat_outlined),
+                    label: const Text('Hỏi trợ lý'),
+                    onPressed: () {
+                      if (!wide) return _openFullScreen();
+                      _justOpened = true;
+                      assistantOpen.value = true;
+                    },
                   ),
-                )
-              // Màn hẹp chỉ hiện biểu tượng để không che bài đang đọc.
-              : FloatingActionButton.extended(
-                  tooltip: 'Hỏi trợ lý',
-                  backgroundColor: dcsvCrimson,
-                  foregroundColor: Colors.white,
-                  isExtended: wide,
-                  icon: const Icon(Icons.chat_outlined),
-                  label: const Text('Hỏi trợ lý'),
-                  onPressed: () {
-                    if (!wide) return _openFullScreen();
-                    _justOpened = true;
-                    assistantOpen.value = true;
-                  },
-                ),
+          ),
         ),
       ),
     );

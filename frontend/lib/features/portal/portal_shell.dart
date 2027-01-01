@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../core/heritage_ornaments.dart';
+import '../../core/html_shield.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../auth/auth_card.dart';
@@ -152,7 +153,7 @@ class PortalShell extends StatelessWidget {
           ],
         ),
       ),
-      drawer: wide ? null : const _MenuDrawer(),
+      drawer: wide ? null : const HtmlShield(child: _MenuDrawer()),
       body: Stack(
         fit: StackFit.expand,
         children: [
