@@ -36,6 +36,8 @@ TEST(AskRequest, KeepsLastTurnsAndLimitsLength) {  // FR51
     std::string answer = "a";
     for (int k = 0; k < 2000; ++k) answer += "ố";
     turn["answer"] = answer;
+    turn["codes"].append("DCSV-KN-0002");
+    turn["codes"].append(7);
     body["history"].append(turn);
   }
   const auto request = AskRequest::fromJson(body, &error);
@@ -44,11 +46,26 @@ TEST(AskRequest, KeepsLastTurnsAndLimitsLength) {  // FR51
   EXPECT_EQ(request->history[0].question, "Câu 3");
   EXPECT_EQ(request->history[0].answer.size(), 1u + 999 * 3);
   EXPECT_EQ(request->searchText(), "Câu 5 Nó ở đâu?");
+  EXPECT_EQ(request->history[2].codes,
+            std::vector<std::string>{"DCSV-KN-0002"});
 
   body["history"][4].removeMember("answer");
   EXPECT_FALSE(AskRequest::fromJson(body, &error));
   body["history"] = "x";
   EXPECT_FALSE(AskRequest::fromJson(body, &error));
+}
+
+TEST(AskRequest, ListingQuestionsNeedReasoning) {  // FR51
+  AskRequest request;
+  for (const char *hard : {"Liệt kê các tượng", "Hãy so sánh hai trống",
+                           "Hiện vật nào bằng đá?", "Bảo tàng có những ấn nào?"}) {
+    request.question = hard;
+    EXPECT_TRUE(request.needsReasoning()) << hard;
+  }
+  for (const char *easy : {"Nó ở đâu?", "Giá vé bao nhiêu?", "Cửu đỉnh là gì?"}) {
+    request.question = easy;
+    EXPECT_FALSE(request.needsReasoning()) << easy;
+  }
 }
 
 TEST(Assistant, PromptHasPublicDataOnly) {  // FR51, NFR04
@@ -58,8 +75,20 @@ TEST(Assistant, PromptHasPublicDataOnly) {  // FR51, NFR04
   drum.publicDescription = "Bài về trống";
   drum.storageLocation = "Kho bí mật";
   drum.expertDescription = "Ghi chú nội bộ";
-  context.catalogue = {drum};
-  context.articles = {drum};
+  drum.zoneName = "Khởi nguồn";
+  drum.material = "Đồng";
+  Artifact treasure = artifact("DCSV-HT-0001", "Cửu đỉnh");
+  treasure.publicDescription = "Được công nhận **Bảo vật quốc gia**";
+  treasure.zoneName = "Hoàng triều";
+  Artifact axe = artifact("DCSV-KN-0001", "Rìu đá");
+  axe.publicDescription = "Hiện vật này không phải Bảo vật quốc gia";
+  axe.zoneName = "Khởi nguồn";
+  context.catalogue = {axe, drum, treasure};
+  context.related = {"DCSV-KN-0002"};
+  DayAvailability day;
+  day.date = "2027-01-02";
+  day.slots.push_back({TimeSlot{1, "08:00", "10:00", 50}, 12});
+  context.days = {day, DayAvailability{"2027-01-03", true, "Bảo trì", {}}};
   Exhibition exhibition;
   exhibition.title = "Ký ức trên đá";
   exhibition.phase = "UPCOMING";
@@ -67,13 +96,38 @@ TEST(Assistant, PromptHasPublicDataOnly) {  // FR51, NFR04
   context.exhibitions = {exhibition};
   AskRequest request;
   request.question = "Trống có gì?";
-  request.history.push_back({"Chào", "Chào bạn"});
+  request.history.push_back({"Chào", "Chào bạn", {}});
 
   const auto messages = assistantMessages(request, context);
   ASSERT_EQ(messages.size(), 4u);
   EXPECT_EQ(messages[0].role, "system");
   EXPECT_NE(messages[0].content.find("Bài về trống"), std::string::npos);
-  EXPECT_NE(messages[0].content.find("Danh mục 1 hiện vật"), std::string::npos);
+  EXPECT_NE(messages[0].content.find(
+                "3 hiện vật, chia 2 khu: Hoàng triều 1; Khởi nguồn 2;"),
+            std::string::npos);
+  EXPECT_NE(messages[0].content.find("Trong đó 1 hiện vật"), std::string::npos);
+  EXPECT_NE(messages[0].content.find("Chỗ còn trống thứ Bảy 02/01/2027: "
+                                     "08:00–10:00 còn 12 chỗ"),
+            std::string::npos);
+  EXPECT_NE(messages[0].content.find("Chủ nhật 03/01/2027: đóng cửa"),
+            std::string::npos);
+  // Bài đầy đủ chỉ của hiện vật liên quan và hiện vật đang mở.
+  EXPECT_EQ(messages[0].content.find("## [DCSV-HT-0001]"), std::string::npos);
+  EXPECT_EQ(messages[0].content.find("Khách đang xem"), std::string::npos);
+  request.artifactCode = "DCSV-HT-0001";
+  const std::string opened = assistantMessages(request, context)[0].content;
+  EXPECT_NE(opened.find("## [DCSV-HT-0001]"), std::string::npos);
+  EXPECT_NE(opened.find("Khách đang xem hiện vật Cửu đỉnh"), std::string::npos);
+  EXPECT_NE(opened.find("- Đồng: Trống đồng Ngọc Lũ [DCSV-KN-0002]\n"),
+            std::string::npos);
+  EXPECT_EQ(opened.find("- Vàng:"), std::string::npos);
+  request.history.back().codes = {"DCSV-KN-0001"};
+  const auto followed = assistantMessages(request, context);
+  EXPECT_NE(followed[0].content.find("## [DCSV-KN-0001]"), std::string::npos);
+  EXPECT_EQ(followed[2].content, "Chào bạn [DCSV-KN-0001]");
+  request.artifactCode = "khong-co";
+  EXPECT_EQ(assistantMessages(request, context)[0].content.find("Khách đang xem"),
+            std::string::npos);
   EXPECT_NE(messages[0].content.find("Sắp diễn ra: Ký ức trên đá (31/01/2027"),
             std::string::npos);
   EXPECT_EQ(messages[0].content.find("Kho bí mật"), std::string::npos);
@@ -98,6 +152,30 @@ TEST(Assistant, ReplyCodesBecomeSources) {  // FR51
   EXPECT_EQ(AssistantAnswer::fromReply("Gồm:\n* **A**: 1\n  * B\n**C** * 2", {}).answer,
             "Gồm:\n- **A**: 1\n- B\n**C** * 2");
   EXPECT_TRUE(AssistantAnswer::fromReply("Chào bạn", {}).toJson()["sources"].isArray());
+}
+
+TEST(Assistant, NamedArtifactWithoutCodeIsStillASource) {  // FR51
+  const std::vector<Artifact> catalogue{
+      artifact("DCSV-HT-0012", "Ngục trung nhật ký (Nhật ký trong tù)"),
+      artifact("DCSV-KN-0003", "Trống đồng Hoàng Hạ")};
+  const auto answer =
+      AssistantAnswer::fromReply("Cuốn **ngục trung nhật ký** viết năm 1942.", catalogue);
+  ASSERT_EQ(answer.sources.size(), 1u);
+  EXPECT_EQ(answer.sources[0].code, "DCSV-HT-0012");
+}
+
+TEST(Assistant, FollowUpLineBecomesSuggestions) {  // FR51
+  const std::vector<Artifact> catalogue{artifact("DCSV-KN-0002", "Ngọc Lũ")};
+  const auto answer = AssistantAnswer::fromReply(
+      "Trống đẹp [DCSV-KN-0002].\n\n**HỎI TIẾP:** Đúc khi nào? | | Ở đâu "
+      "[DCSV-KN-0002]? | Ba? | Bốn?\n",
+      catalogue);
+  EXPECT_EQ(answer.answer, "Trống đẹp.");
+  EXPECT_EQ(answer.followUps,
+            (std::vector<std::string>{"Đúc khi nào?", "Ở đâu?", "Ba?"}));
+  EXPECT_EQ(answer.toJson()["followUps"].size(), 3u);
+  EXPECT_TRUE(answer.toJson()["sources"][0]["coverMediaId"].isNull());
+  EXPECT_TRUE(AssistantAnswer::fromReply("Chào", {}).toJson()["followUps"].empty());
 }
 
 TEST(RateLimit, CountsPerKeyInsideWindow) {  // FR52

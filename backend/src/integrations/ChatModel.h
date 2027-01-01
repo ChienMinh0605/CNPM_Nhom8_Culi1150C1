@@ -22,9 +22,10 @@ class ChatModel {
  public:
   virtual ~ChatModel() = default;
 
-  // Câu trả lời cho cuộc trò chuyện; lỗi thì ném ChatModelError.
-  virtual drogon::Task<std::string> reply(
-      std::vector<ChatMessage> messages) const = 0;
+  // Câu trả lời cho cuộc trò chuyện; lỗi thì ném ChatModelError. careful là câu
+  // khó, chấp nhận chờ lâu hơn để suy luận kỹ.
+  virtual drogon::Task<std::string> reply(std::vector<ChatMessage> messages,
+                                          bool careful) const = 0;
 };
 
 }  // namespace dcsv

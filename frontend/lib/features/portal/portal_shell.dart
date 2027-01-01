@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../core/heritage_ornaments.dart';
+import '../../core/html_shield.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../auth/auth_card.dart';
@@ -143,9 +144,7 @@ class PortalShell extends StatelessWidget {
 
     return Scaffold(
       appBar: PreferredSize(
-        preferredSize: Size.fromHeight(
-          kToolbarHeight + 2 + (wide ? 32 : 0),
-        ),
+        preferredSize: Size.fromHeight(kToolbarHeight + 2 + (wide ? 32 : 0)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -154,39 +153,35 @@ class PortalShell extends StatelessWidget {
           ],
         ),
       ),
-      drawer: wide ? null : const _MenuDrawer(),
-      // Màn hẹp chỉ hiện biểu tượng để không che bài đang đọc.
-      floatingActionButton: FloatingActionButton.extended(
-        tooltip: 'Hỏi trợ lý',
-        backgroundColor: dcsvCrimson,
-        foregroundColor: Colors.white,
-        isExtended: width >= 700,
-        icon: const Icon(Icons.chat_outlined),
-        label: const Text('Hỏi trợ lý'),
-        onPressed: () => showAssistant(context),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ?fullWidthTop,
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1200),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    width < 600 ? 16 : 24,
-                    fullWidthTop == null ? (width < 600 ? 20 : 28) : 28,
-                    width < 600 ? 16 : 24,
-                    40,
+      drawer: wide ? null : const HtmlShield(child: _MenuDrawer()),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ?fullWidthTop,
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1200),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        width < 600 ? 16 : 24,
+                        fullWidthTop == null ? (width < 600 ? 20 : 28) : 28,
+                        width < 600 ? 16 : 24,
+                        40,
+                      ),
+                      child: body,
+                    ),
                   ),
-                  child: body,
                 ),
-              ),
+                const _PortalFooter(),
+              ],
             ),
-            const _PortalFooter(),
-          ],
-        ),
+          ),
+          Positioned.fill(child: AssistantDock(path: current)),
+        ],
       ),
     );
   }
@@ -649,9 +644,8 @@ Widget sectionTitle(
           padding: const EdgeInsets.only(left: 17),
           child: Text(
             subtitle,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: dcsvInkMuted),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: dcsvInkMuted),
           ),
         ),
       ],
