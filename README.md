@@ -28,7 +28,7 @@ Tác nhân: Quản trị viên (`ADMIN`), Quản lý bảo tàng (`MANAGER`), Ch
 ## Kiến trúc tổng quan & Công nghệ
 
 - **Kiến trúc:** Tách biệt Frontend – Backend qua REST API (`NFR12`), tổ chức theo Mô hình 4+1 (`docs/thiet-ke/kien-truc.md`), Backend phân tầng một chiều `Controller → Service → Repository → Model / Integration / Utils`, Frontend dùng Observer Pattern (`Session extends ChangeNotifier`, `ListenableBuilder`, `GoRouter`).
-- **CSDL & Dữ liệu thật:** PostgreSQL 17 (`postgres:17-alpine`, 12 bảng vật lý, `unaccent`, `EXCLUDE USING gist`, `SELECT ... FOR UPDATE`), nạp sẵn **5 khu trưng bày**, **36 hiện vật lịch sử Việt Nam**, **57 ảnh**, **24 video YouTube**, **4 triển lãm** (`2 CURRENT`, `1 UPCOMING`, `1 PAST`), **4 loại vé** và **5 tài khoản thử** cho 5 vai trò nội bộ (Thành viên tự đăng ký bằng email).
+- **CSDL & Dữ liệu thật:** PostgreSQL 17 (`postgres:17-alpine`, 12 bảng vật lý, `unaccent`, `EXCLUDE USING gist`, `SELECT ... FOR UPDATE`), nạp sẵn **5 khu trưng bày**, **60 hiện vật lịch sử Việt Nam**, **84 ảnh**, **24 video YouTube**, **4 triển lãm** (`2 CURRENT`, `1 UPCOMING`, `1 PAST`), **4 loại vé** và **5 tài khoản thử** cho 5 vai trò nội bộ (Thành viên tự đăng ký bằng email).
 
 | Thành phần | Công nghệ / Triển khai |
 |---|---|
@@ -59,8 +59,8 @@ frontend/           Giao diện Flutter Web
   lib/features      portal (cổng công khai & mua vé), auth, admin, checkin
   test              13 bộ Unit & Widget Test (flutter test)
 database/           Tài nguyên CSDL & dữ liệu mẫu
-  init/             01_extensions.sql .. 05_seed_trien_lam.sql (36 hiện vật, 4 triển lãm, 4 loại vé, 5 tài khoản nội bộ)
-  anh-hien-vat/     57 ảnh & video.json (24 video YouTube)
+  init/             01_extensions.sql .. 06_seed_hien_vat_bo_sung.sql (60 hiện vật, 4 triển lãm, 4 loại vé, 5 tài khoản nội bộ)
+  anh-hien-vat/     84 ảnh & video.json (24 video YouTube)
   anh-bia-khu/      5 ảnh bìa khu trưng bày & nguon.json (nguồn, giấy phép)
   nap_anh_video.py  Script nạp ảnh và video vào backend qua API
 docs/               Tài liệu đặc tả, kiến trúc 4+1, ERD, API, UML, V-Model, RTM, backlog, báo cáo & slide
@@ -105,7 +105,7 @@ curl http://localhost:8080/api/health/db
 
 Kết quả mong đợi: `{"service":"dcsv-backend","status":"ok"}` và `{"database":"ok"}`.
 
-Nạp **57 ảnh** và **24 video YouTube** cho 36 hiện vật thật (lần đầu khi volume còn trống; chạy lại nhiều lần vẫn an toàn):
+Nạp **84 ảnh** và **24 video YouTube** cho 60 hiện vật thật (lần đầu khi volume còn trống; chạy lại nhiều lần vẫn an toàn):
 
 ```bash
 DCSV_PASSWORD=123456789 python3 database/nap_anh_video.py http://localhost:8080
@@ -180,7 +180,7 @@ Chi tiết chiến lược V-Model và 33 ca kiểm thử hệ thống xem tại
 | [Danh mục tài liệu & Sơ đồ UML](docs/README.md) | Tổng hợp sơ đồ tổng quan (Hình 1), 12 sơ đồ UML (Hình 2–13), ERD (Hình 14), V-Model (Hình 15) |
 | [Kế hoạch kiểm thử V-Model](docs/kiem-thu/ke-hoach-kiem-thu-v-model.md) | Ánh xạ V-Model, phân biệt Verification/Validation, thiết kế ca kiểm thử EP/BVA/State |
 | [Ma trận truy vết & Test Case (RTM)](docs/kiem-thu/ma-tran-truy-vet-va-test-case.md) | Phủ 100% 22 US / 46 FR / 13 NFR và 33 ca kiểm thử trọng yếu |
-| [Nguồn dữ liệu hiện vật](docs/du-lieu/nguon-hien-vat.md) | Nguồn khảo cổ, hình ảnh, giấy phép của 36 hiện vật trong 5 khu |
+| [Nguồn dữ liệu hiện vật](docs/du-lieu/nguon-hien-vat.md) | Nguồn khảo cổ, hình ảnh, giấy phép của 60 hiện vật trong 5 khu |
 | [Backlog theo sprint](docs/quan-ly/backlog.md) | Tiến độ hoàn thiện 3 sprint và phân công thành viên |
 | [Quản lý rủi ro](docs/quan-ly/quan-ly-rui-ro.md) | 10 rủi ro chính, xác suất, hậu quả và biện pháp |
 | [Báo cáo cuối kỳ](docs/bao-cao/bao-cao-cuoi-ky.pdf) · [Slide](docs/bao-cao/slide-cuoi-ky.pdf) | Bản PDF nộp cuối kỳ, đã lược mã số sinh viên |

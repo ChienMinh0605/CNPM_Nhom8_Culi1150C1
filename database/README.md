@@ -12,7 +12,9 @@
     Chuyên viên sưu tập và một Biên tập viên.
   - `05_seed_trien_lam.sql`: 4 triển lãm mẫu đã xuất bản (2 đang diễn ra, 1 sắp diễn ra, 1 đã kết
     thúc, ngày tính theo ngày tạo CSDL), chưa có ảnh bìa.
-  - `anh-hien-vat/`: 57 ảnh và danh sách 24 video YouTube của bộ hiện vật trên. Ảnh không nằm trong
+  - `06_seed_hien_vat_bo_sung.sql`: 24 hiện vật bổ sung, đưa mỗi khu lên đủ 12 (tổng 60). Chạy được cả trên
+    CSDL đang có dữ liệu (lệnh ghi ở đầu file), chạy lại không tạo trùng; sau đó chạy script nạp ảnh bên dưới.
+  - `anh-hien-vat/`: 84 ảnh và danh sách 24 video YouTube của 60 hiện vật trên. Ảnh không nằm trong
     file SQL: sau khi backend chạy, nạp bằng `python3 database/nap_anh_video.py http://localhost:8080`
     (cần mật khẩu tài khoản thử; chạy lại nhiều lần vẫn an toàn).
   - `anh-bia-khu/`: 5 ảnh bìa khu trưng bày kèm `nguon.json` (nguồn, giấy phép), cùng script trên nạp.

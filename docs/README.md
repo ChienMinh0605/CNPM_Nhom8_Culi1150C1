@@ -5,7 +5,7 @@
 | [yeu-cau/](yeu-cau/) | Tài liệu đặc tả yêu cầu (22 User Stories, 46 FR, 13 NFR) và [Ma trận phân quyền v1.0](yeu-cau/MaTranPhanQuyen_DCSV_DigitalCMS_v10.docx) |
 | [thiet-ke/](thiet-ke/) | [Kiến trúc 4+1](thiet-ke/kien-truc.md), [Đặc tả API](thiet-ke/api.md), [Mô hình dữ liệu ERD](thiet-ke/erd.md), [ERD_DCSV.png](thiet-ke/ERD_DCSV.png), sơ đồ tổng quan (Hình 1) và 12 sơ đồ UML (Hình 2–13) |
 | [kiem-thu/](kiem-thu/) | [VModel_DCSV.png](kiem-thu/VModel_DCSV.png), [Kế hoạch kiểm thử V-Model](kiem-thu/ke-hoach-kiem-thu-v-model.md), [Ma trận truy vết RTM & Test Case](kiem-thu/ma-tran-truy-vet-va-test-case.md), script kiểm chứng tự động [kiem-chung-he-thong-va-nfr.py](kiem-thu/kiem-chung-he-thong-va-nfr.py) |
-| [du-lieu/](du-lieu/) | [nguon-hien-vat.md](du-lieu/nguon-hien-vat.md) (nguồn, ảnh và giấy phép của 36 hiện vật thật trong 5 khu) |
+| [du-lieu/](du-lieu/) | [nguon-hien-vat.md](du-lieu/nguon-hien-vat.md) (nguồn, ảnh và giấy phép của 60 hiện vật thật trong 5 khu) |
 | [quan-ly/](quan-ly/) | [Backlog theo sprint](quan-ly/backlog.md) (trạng thái hoàn thiện E01–E06), [Quản lý rủi ro](quan-ly/quan-ly-rui-ro.md) |
 | [bao-cao/](bao-cao/) | [Báo cáo cuối kỳ](bao-cao/bao-cao-cuoi-ky.pdf) và [slide cuối kỳ](bao-cao/slide-cuoi-ky.pdf) (PDF, đã lược mã số sinh viên) |
 

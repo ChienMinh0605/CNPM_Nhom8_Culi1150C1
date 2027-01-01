@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nạp ảnh và video của bộ dữ liệu hiện vật (04_seed_hien_vat.sql) vào hệ thống qua API.
+"""Nạp ảnh và video của bộ dữ liệu hiện vật (04 và 06_seed_hien_vat*.sql) vào hệ thống qua API.
 
 Làm đúng như người dùng thật: Chuyên viên sưu tập tải ảnh, đặt Công khai kèm nguồn và giấy phép
 (NFR13), gắn video YouTube; thêm tài nguyên đưa hiện vật về Nháp (FR11) nên Biên tập viên phụ

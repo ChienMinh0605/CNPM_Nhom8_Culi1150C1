@@ -328,15 +328,15 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
   - `/public/visit-info` trả đúng `address`, chỉ các `ticketTypes` có `active == true`, `timeSlots`, và tối đa 10 `closedDays` sắp tới.
 - **Trạng thái / Cách kiểm chứng:** Kiểm chứng tự động qua `kiem-chung-he-thong-va-nfr.py` + `portal_test.dart`.
 
-#### `TC-E04-02` — Duyệt 36 hiện vật theo 5 khu trưng bày theo thứ tự thời gian
+#### `TC-E04-02` — Duyệt 60 hiện vật theo 5 khu trưng bày theo thứ tự thời gian
 - **Liên kết:** `US13` · `FR30` | **Mức độ:** System / UAT (Medium)
-- **Tiền điều kiện:** 36 hiện vật đã xuất bản trong 5 khu.
+- **Tiền điều kiện:** 60 hiện vật đã xuất bản trong 5 khu.
 - **Bước thực hiện & Dữ liệu thử:**
   1. Gọi `GET /api/v1/public/zones`.
   2. Gọi `GET /api/v1/public/artifacts?zoneId={zone_id}&page=1&pageSize=12`.
 - **Kết quả mong đợi:**
   - Thứ tự 5 khu đúng: `Khởi nguồn (KN)` → `Giao thoa (GT)` → `Rồng bay (RB)` → `Vững nền (VN)` → `Hoàng triều (HT)`.
-  - Tổng `artifactCount` của 5 khu đạt 36 hiện vật đã xuất bản; phân trang trả `items` và `total` chính xác.
+  - Tổng `artifactCount` của 5 khu đạt 60 hiện vật đã xuất bản; phân trang trả `items` và `total` chính xác.
 - **Trạng thái / Cách kiểm chứng:** `kiem-chung-he-thong-va-nfr.py`, `portal_test.dart`.
 
 #### `TC-E04-03` — Tìm kiếm tiếng Việt không phân biệt hoa thường và không dấu (`unaccent`)
@@ -354,7 +354,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 
 #### `TC-E04-04` — Xem chi tiết hiện vật công khai: ảnh phóng to, nguồn/giấy phép, ẩn tuyệt đối trường nội bộ
 - **Liên kết:** `US15` · `FR32`, `NFR04`, `NFR13` | **Mức độ:** System / UAT (Critical)
-- **Tiền điều kiện:** Đã nạp 57 ảnh & 24 video cho 36 hiện vật.
+- **Tiền điều kiện:** Đã nạp 84 ảnh & 24 video cho 60 hiện vật.
 - **Bước thực hiện & Dữ liệu thử:**
   1. Gọi `GET /api/v1/public/artifacts/DCSV-KN-0002`.
   2. Mở `/hien-vat/DCSV-KN-0002` trên trình duyệt, bấm nút Phóng to ảnh và kiểm tra video YouTube.
@@ -478,7 +478,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 
 #### `TC-NFR-01` — Đo hiệu năng đáp ứng cổng công khai (`< 3s`) và tìm kiếm / soát vé (`< 2s`)
 - **Liên kết:** `NFR01` | **Mức độ:** System (High)
-- **Tiền điều kiện:** Hệ thống Docker (`db`, `backend`) chạy ổn định, đã seed 36 hiện vật và 4 triển lãm.
+- **Tiền điều kiện:** Hệ thống Docker (`db`, `backend`) chạy ổn định, đã seed 60 hiện vật và 4 triển lãm.
 - **Bước thực hiện & Dữ liệu thử:**
   1. Đo thời gian phản hồi HTTP `GET /api/v1/public/home`, `/public/visit-info`, `/public/zones`, `/public/exhibitions`.
   2. Đo thời gian phản hồi `GET /api/v1/public/artifacts?q=ngoc+lu` và `POST /api/v1/check-in`.
