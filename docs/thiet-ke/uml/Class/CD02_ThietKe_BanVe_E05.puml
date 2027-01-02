@@ -3,10 +3,12 @@
 '  Xem trực tuyến: dán toàn bộ nội dung vào https://www.plantuml.com/plantuml
 ' ============================================================
 @startuml CD02_ThietKe_BanVe_E05
-title Hình 11. Biểu đồ lớp thiết kế – Phân hệ Bán vé và soát vé (E05)
 
 skinparam defaultFontName "Noto Sans"
 skinparam shadowing false
+skinparam dpi 220
+skinparam nodesep 20
+skinparam ranksep 30
 skinparam ArrowColor #374151
 skinparam classAttributeIconSize 0
 skinparam class {
@@ -20,30 +22,30 @@ skinparam note {
 
 ' ---------- Tầng giao tiếp & Lập lịch ----------
 class TimeSlotController <<controller>> #EAF2FD {
-  + list(req: HttpRequestPtr): Task<HttpResponsePtr>
-  + create(req: HttpRequestPtr): Task<HttpResponsePtr>
-  + update(req: HttpRequestPtr, id: long): Task<HttpResponsePtr>
-  + remove(req: HttpRequestPtr, id: long): Task<HttpResponsePtr>
-  + listClosedDays(req: HttpRequestPtr): Task<HttpResponsePtr>
-  + saveClosedDay(req: HttpRequestPtr): Task<HttpResponsePtr>
-  + removeClosedDay(req, date: std::string): Task<HttpResponsePtr>
+  + list(req): Task<HttpResponsePtr>
+  + create(req): Task<HttpResponsePtr>
+  + update(req, id): Task<HttpResponsePtr>
+  + remove(req, id): Task<HttpResponsePtr>
+  + listClosedDays(req): Task<HttpResponsePtr>
+  + saveClosedDay(req): Task<HttpResponsePtr>
+  + removeClosedDay(req, date): Task<HttpResponsePtr>
 }
 class TicketTypeController <<controller>> #EAF2FD {
-  + list(req: HttpRequestPtr): Task<HttpResponsePtr>
-  + create(req: HttpRequestPtr): Task<HttpResponsePtr>
-  + update(req: HttpRequestPtr, id: long): Task<HttpResponsePtr>
-  + remove(req: HttpRequestPtr, id: long): Task<HttpResponsePtr>
+  + list(req): Task<HttpResponsePtr>
+  + create(req): Task<HttpResponsePtr>
+  + update(req, id): Task<HttpResponsePtr>
+  + remove(req, id): Task<HttpResponsePtr>
 }
 class CheckInController <<controller>> #EAF2FD {
-  + checkIn(req: HttpRequestPtr): drogon::Task<HttpResponsePtr>
+  + checkIn(req): Task<HttpResponsePtr>
 }
 class TicketOrderController <<controller>> #EAF2FD {
-  + ticketTypes(req: HttpRequestPtr): Task<HttpResponsePtr>
-  + availability(req: HttpRequestPtr): Task<HttpResponsePtr>
-  + create(req: HttpRequestPtr): Task<HttpResponsePtr>
-  + mine(req: HttpRequestPtr): Task<HttpResponsePtr>
-  + paymentReturn(req: HttpRequestPtr): Task<HttpResponsePtr>
-  + paymentIpn(req: HttpRequestPtr): Task<HttpResponsePtr>
+  + ticketTypes(req): Task<HttpResponsePtr>
+  + availability(req): Task<HttpResponsePtr>
+  + create(req): Task<HttpResponsePtr>
+  + mine(req): Task<HttpResponsePtr>
+  + paymentReturn(req): Task<HttpResponsePtr>
+  + paymentIpn(req): Task<HttpResponsePtr>
 }
 class ExpiredOrderJob <<scheduler>> #FDF4E3 {
   + startExpiredOrderJob(): void {mỗi 60s}
@@ -51,106 +53,106 @@ class ExpiredOrderJob <<scheduler>> #FDF4E3 {
 
 ' ---------- Tầng nghiệp vụ ----------
 class TimeSlotService <<service>> #E8EBF5 {
-  + listAll(): drogon::Task<std::vector<TimeSlot>>
-  + create(slot: TimeSlot): drogon::Task<TimeSlot>
-  + update(id: long, slot: TimeSlot): drogon::Task<TimeSlot>
-  + remove(id: long): drogon::Task<>
-  + listClosedDays(): drogon::Task<std::vector<ClosedDay>>
-  + saveClosedDay(day: ClosedDay): drogon::Task<ClosedDay>
-  + removeClosedDay(date: std::string): drogon::Task<>
+  + listAll(): Task<vector<TimeSlot>>
+  + create(slot): Task<TimeSlot>
+  + update(id, slot): Task<TimeSlot>
+  + remove(id): Task<>
+  + listClosedDays(): Task<vector<ClosedDay>>
+  + saveClosedDay(day): Task<ClosedDay>
+  + removeClosedDay(date): Task<>
 }
 class TicketTypeService <<service>> #E8EBF5 {
-  + listAll(): drogon::Task<std::vector<TicketType>>
-  + listActive(): drogon::Task<std::vector<TicketType>>
-  + create(type: TicketType): drogon::Task<TicketType>
-  + update(id: long, type: TicketType): drogon::Task<TicketType>
-  + remove(id: long): drogon::Task<>
+  + listAll(): Task<vector<TicketType>>
+  + listActive(): Task<vector<TicketType>>
+  + create(type): Task<TicketType>
+  + update(id, type): Task<TicketType>
+  + remove(id): Task<>
 }
 class CheckInService <<service>> #E8EBF5 {
-  + checkIn(code: std::string): drogon::Task<CheckInResult>
-  - invalidReason(order: std::optional<TicketOrder>): std::string
+  + checkIn(code): Task<CheckInResult>
+  - invalidReason(order): string
 }
 class TicketOrderService <<service>> #E8EBF5 {
   + HOLD_MINUTES: int = 15
   - paymentGateway_: const PaymentGateway&
   - emailSender_: const EmailSender&
-  + TicketOrderService(paymentGateway: const PaymentGateway&, emailSender: const EmailSender&)
+  + TicketOrderService(paymentGateway, emailSender)
   + defaultInstance(): const TicketOrderService&
-  + availabilityCoro(date: std::string): drogon::Task<DayAvailability>
-  + createOrderCoro(req: CreateOrderRequest, ip: std::string): drogon::Task<CreatedOrder>
-  + confirmPaymentCoro(params: VnpayParams): drogon::Task<IpnReply>
-  + paymentResultCoro(params: VnpayParams): drogon::Task<PaymentResult>
-  + myOrdersCoro(memberId: long): drogon::Task<MyOrders>
-  + cancelExpiredOrdersCoro(): drogon::Task<int>
+  + availabilityCoro(date): Task<DayAvailability>
+  + createOrderCoro(req, ip): Task<CreatedOrder>
+  + confirmPaymentCoro(params): Task<IpnReply>
+  + paymentResultCoro(params): Task<PaymentResult>
+  + myOrdersCoro(memberId): Task<MyOrders>
+  + cancelExpiredOrdersCoro(): Task<int>
 }
 class CheckInResult <<dto>> #F3F4F6 {
   + valid: bool
-  + reason: std::string
-  + order: std::optional<TicketOrder>
+  + reason: string
+  + order: optional<TicketOrder>
   + toJson(): Json::Value
 }
 class QrPng <<component>> #F3F4F6 {
-  + qrPng(text: std::string, scale: int, border: int): std::string
-  + ticketMail(order: TicketOrder, toAddress: std::string, toName: std::string, url: std::string): MailContent
+  + qrPng(text, scale, border): string
+  + ticketMail(order, toAddress, toName, url): MailContent
 }
 class OrderPaymentNotifier <<component>> #F3F4F6 {
   - paymentGateway_: const PaymentGateway&
   - emailSender_: const EmailSender&
-  + OrderPaymentNotifier(paymentGateway: const PaymentGateway&, emailSender: const EmailSender&)
-  + buildPaymentUrl(order: TicketOrder, clientIp: std::string, holdMinutes: int): std::string
-  + verifyAndNotifyTicket(params: VnpayParams, order: TicketOrder&, toAddress: std::string, toName: std::string, url: std::string): bool
+  + OrderPaymentNotifier(paymentGateway, emailSender)
+  + buildPaymentUrl(order, clientIp, holdMinutes): string
+  + verifyAndNotifyTicket(params, order, toAddress, toName, url): bool
 }
 
 ' ---------- Tầng truy cập dữ liệu ----------
 class TimeSlotRepository <<repository>> #E6F4F1 {
-  + findAll(): drogon::Task<std::vector<TimeSlot>>
-  + insert(slot: TimeSlot): drogon::Task<TimeSlot>
-  + update(id: long, slot: TimeSlot): drogon::Task<std::optional<TimeSlot>>
-  + remove(id: long): drogon::Task<bool>
-  + findClosedDays(): drogon::Task<std::vector<ClosedDay>>
-  + saveClosedDay(day: ClosedDay): drogon::Task<ClosedDay>
-  + removeClosedDay(date: std::string): drogon::Task<bool>
+  + findAll(): Task<vector<TimeSlot>>
+  + insert(slot): Task<TimeSlot>
+  + update(id, slot): Task<optional<TimeSlot>>
+  + remove(id): Task<bool>
+  + findClosedDays(): Task<vector<ClosedDay>>
+  + saveClosedDay(day): Task<ClosedDay>
+  + removeClosedDay(date): Task<bool>
 }
 class TicketTypeRepository <<repository>> #E6F4F1 {
-  + findAll(): drogon::Task<std::vector<TicketType>>
-  + findActive(): drogon::Task<std::vector<TicketType>>
-  + insert(type: TicketType): drogon::Task<TicketType>
-  + update(id: long, type: TicketType): drogon::Task<std::optional<TicketType>>
-  + remove(id: long): drogon::Task<bool>
+  + findAll(): Task<vector<TicketType>>
+  + findActive(): Task<vector<TicketType>>
+  + insert(type): Task<TicketType>
+  + update(id, type): Task<optional<TicketType>>
+  + remove(id): Task<bool>
 }
 class TicketOrderRepository <<repository>> #E6F4F1 {
-  + dayStatus(db: DbClientPtr, date: std::string): drogon::Task<DayStatus>
-  + findSlots(db: DbClientPtr, date: std::string): drogon::Task<std::vector<SlotAvailability>>
-  + lockSlotAndCountRemaining(db: DbClientPtr, slotId: long, date: std::string): drogon::Task<int>
-  + priceLines(db: DbClientPtr, lines: std::vector<OrderLine>): drogon::Task<std::vector<OrderLine>>
-  + insert(db: DbClientPtr, memberId: long, date: std::string, slotId: long, total: int, ...): drogon::Task<CreatedOrder>
-  + findByCode(db: DbClientPtr, code: std::string): drogon::Task<std::optional<TicketOrder>>
-  + findByMember(db: DbClientPtr, memberId: long): drogon::Task<std::vector<TicketOrder>>
-  + findMemberContact(db: DbClientPtr, code: std::string): drogon::Task<std::optional<std::pair<std::string, std::string>>>
-  + markPaid(db: DbClientPtr, code: std::string): drogon::Task<bool>
-  + markUsed(db: DbClientPtr, code: std::string): drogon::Task<bool>
-  + cancelExpired(db: DbClientPtr): drogon::Task<int>
+  + dayStatus(db, date): Task<DayStatus>
+  + findSlots(db, date): Task<vector<SlotAvailability>>
+  + lockSlotAndCountRemaining(db, slotId, date): Task<int>
+  + priceLines(db, lines): Task<vector<OrderLine>>
+  + insert(db, memberId, date, slotId, total, ...): Task<CreatedOrder>
+  + findByCode(db, code): Task<optional<TicketOrder>>
+  + findByMember(db, memberId): Task<vector<TicketOrder>>
+  + findMemberContact(db, code): Task<optional<pair<string, string>>>
+  + markPaid(db, code): Task<bool>
+  + markUsed(db, code): Task<bool>
+  + cancelExpired(db): Task<int>
 }
 
 ' ---------- Tích hợp bên ngoài ----------
 interface PaymentGateway #F1EAF8 {
-  + createUrl(orderCode: std::string, amount: int, clientIp: std::string, holdMinutes: int): std::string
-  + verifySignature(params: VnpayParams): bool
+  + createUrl(orderCode, amount, clientIp, holdMinutes): string
+  + verifySignature(params): bool
 }
 class VnpayGateway #F1EAF8 {
   + defaultInstance(): const VnpayGateway&
-  + createUrl(orderCode: std::string, amount: int, clientIp: std::string, holdMinutes: int): std::string
-  + verifySignature(params: VnpayParams): bool
-  + createPaymentUrl(...): std::string
-  + verify(params: VnpayParams): bool
+  + createUrl(orderCode, amount, clientIp, holdMinutes): string
+  + verifySignature(params): bool
+  + createPaymentUrl(...): string
+  + verify(params): bool
 }
 interface EmailSender #F1EAF8 {
-  + send(mail: MailContent): void
+  + send(mail): void
 }
 class Mailer <<SmtpEmailSender>> #F1EAF8 {
   + defaultInstance(): const Mailer&
-  + send(mail: MailContent): void
-  + sendInBackground(mail: MailContent): void
+  + send(mail): void
+  + sendInBackground(mail): void
 }
 
 ' ---------- Quan hệ chuẩn MVC: Controller -> Service -> Repository ----------
@@ -160,7 +162,7 @@ TimeSlotController ..> TimeSlotService
 TicketTypeController ..> TicketTypeService
 CheckInController ..> CheckInService
 TicketOrderController ..> TicketOrderService
-TicketOrderController ..> TicketTypeService
+TicketOrderController .[norank].> TicketTypeService
 ExpiredOrderJob ..> TicketOrderService
 
 TimeSlotService ..> TimeSlotRepository
@@ -180,12 +182,25 @@ OrderPaymentNotifier ..> QrPng : <<use>>
 PaymentGateway <|.. VnpayGateway
 EmailSender <|.. Mailer
 
-note "Chuẩn MVC phân lớp: mọi Controller chỉ gọi Service,\nKHÔNG gọi thẳng Repository.\nĐơn quá HOLD_MINUTES chưa thanh toán bị hủy và trả chỗ (FR41)." as N_MVC
-note "OrderPaymentNotifier: lớp minh họa mẫu Template/DI,\nchỉ unit test (tests/OopDesignTest.cc) dùng.\nLuồng IPN thật nằm ở TicketOrderService::confirmPayment\n(xem Hình 12)." as N_OPN
+note "OrderPaymentNotifier: lớp minh họa cách thay dịch vụ thật\nbằng lớp giả khi kiểm thử (OopDesignTest.cc).\nLuồng IPN thật nằm ở TicketOrderService::confirmPayment\n(xem Hình 3.5)." as N_OPN
 N_OPN .. OrderPaymentNotifier
-note "Lớp thực thể TicketOrder, OrderItem, TicketType,\nTimeSlot, ClosedDay: xem Hình 10.\nKiểu dữ liệu bám sát mã nguồn C++20 + Drogon." as N1
+note as N1
+Mọi Controller chỉ gọi Service,
+không gọi thẳng Repository.
+Đơn quá HOLD_MINUTES chưa thanh toán
+bị hủy và trả chỗ (FR41).
+Các lớp TicketOrder, OrderItem, TicketType,
+TimeSlot, ClosedDay: xem Hình 3.7.
+Tham số chỉ ghi tên; kiểu đầy đủ
+xem trong mã nguồn.
+end note
+
+' ---------- Hai tầng: đặt vé và soát vé ở trên, loại vé và khung giờ ở dưới ----------
+Mailer -[hidden]-> TicketTypeController
+VnpayGateway -[hidden]-> TimeSlotController
+TicketOrderRepository -[hidden]-> N1
 
 legend bottom left
-  **Chú thích:**  ◇── Tập hợp / Tiêm phụ thuộc (aggregation, giữ tham chiếu const&)   |   - - -> Phụ thuộc «use» (gọi hàm static)   |   - - ▷ Hiện thực interface
+  **Chú thích:**  ◇── Tập hợp (dùng đối tượng được truyền từ ngoài vào)   |   - - -> Có gọi đến («use»)   |   - - ▷ Cài đặt interface
 endlegend
 @enduml

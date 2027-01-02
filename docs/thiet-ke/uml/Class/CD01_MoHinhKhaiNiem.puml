@@ -3,7 +3,6 @@
 '  Xem trực tuyến: dán toàn bộ nội dung vào https://www.plantuml.com/plantuml
 ' ============================================================
 @startuml CD01_MoHinhKhaiNiem
-title Hình 10. Biểu đồ lớp – Mô hình khái niệm (Domain Model) – DCSV Digital CMS
 
 skinparam defaultFontName "Noto Sans"
 skinparam shadowing false
@@ -56,6 +55,8 @@ class Artifact <<Hiện vật>> #E6F4F1 {
   - code: String
   - name: String
   - dating: String
+  - yearFrom: int
+  - yearTo: int
   - material: String
   - dimensions: String
   - discoveryPlace: String
@@ -130,6 +131,7 @@ enum ContentStatus {
 enum MediaType {
   IMAGE
   VIDEO
+  AUDIO
 }
 enum Visibility {
   PUBLIC
@@ -164,13 +166,13 @@ OrderItem "0..*" -- "1" TicketType
 TicketOrder "0..*" -- "1" TimeSlot
 
 note top of Content
-  Vòng đời Content theo Hình 8.
+  Vòng đời Content theo Hình 3.9.
 end note
 note right of OrderItem
   unitPrice lưu giá tại thời điểm mua (NFR08).
 end note
 note bottom of TicketOrder
-  Vòng đời TicketOrder theo Hình 9. Đổi trạng thái do
+  Vòng đời TicketOrder theo Hình 3.10. Đổi trạng thái do
   TicketOrderRepository làm bằng câu UPDATE có điều kiện
   (markPaid, markUsed, cancelExpired), không qua phương thức
   của thực thể. orderCode là mã giao dịch VNPay (vnp_TxnRef)

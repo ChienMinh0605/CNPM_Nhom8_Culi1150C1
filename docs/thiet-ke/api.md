@@ -25,7 +25,7 @@
 
 ---
 
-## Danh sách endpoint chính thức (E01–E06)
+## Danh sách endpoint chính thức (E01–E07)
 
 Ký hiệu vai trò theo [Ma trận phân quyền v1.0](../yeu-cau/MaTranPhanQuyen_DCSV_DigitalCMS_v10.docx):
 `QTV` = Quản trị viên (`ADMIN`), `QL` = Quản lý bảo tàng (`MANAGER`), `CV` = Chuyên viên sưu tập (`CURATOR`), `BTV` = Biên tập viên (`EDITOR`), `NV` = Nhân viên quầy vé (`TICKET_STAFF`), `TV` = Thành viên (`MEMBER`).
@@ -278,14 +278,14 @@ Mọi đường ở đây chỉ trả nội dung `PUBLISHED`; hiện vật, tri�
   |---|---|---|
   | `"00"` | `"Confirm Success"` | Chữ ký hợp lệ; nếu `vnp_ResponseCode == "00"` & `vnp_TransactionStatus == "00"` và đơn `PENDING` còn hạn giữ chỗ → chuyển `PAID`, ghi `paid_at`, gửi email vé kèm ảnh QR (`cid:qr`) ở luồng nền (`Mailer`). Nếu VNPay báo giao dịch thất bại (`!= "00"`) → giữ đơn `PENDING` tới khi hết giữ chỗ. |
   | `"01"` | `"Order not found"` | Không tìm thấy đơn theo `vnp_TxnRef`. |
-  | `"02"` | `"Order already confirmed"` | Đơn đã `PAID`/`USED` (idempotency — không gửi trùng email) hoặc đơn đã hết giữ chỗ/bị hủy (`CANCELLED`, ghi log đối soát). |
+  | `"02"` | `"Order already confirmed"` | Đơn đã `PAID`/`USED` (không gửi trùng email) hoặc đơn đã hết giữ chỗ/bị hủy (`CANCELLED`, ghi log đối soát). |
   | `"04"` | `"Invalid amount"` | `vnp_Amount` không khớp `totalAmount * 100`. |
   | `"97"` | `"Invalid signature"` | Sai chữ ký HMAC-SHA512 (`NFR06`). |
 
 #### 5. Soát vé QR (`CheckInController`)
 - `POST /check-in` (`TicketStaffOnly`, `FR43`–`FR45`):
   - Body: `{ "code": "A1B2C3D4E5F6" }`. Controller tự loại bỏ khoảng trắng và ép chữ hoa; rỗng hoặc dài `> 64` ký tự trả `400 INVALID_INPUT` (`"Cần có mã vé"`).
-  - Thực thi câu cập nhật nguyên tử `UPDATE ticket_orders SET status = 'USED', checked_in_at = now() WHERE code = $1 AND status = 'PAID' AND visit_date = VN_NOW::date`.
+  - Thực thi một câu `UPDATE ticket_orders SET status = 'USED', checked_in_at = now() WHERE code = $1 AND status = 'PAID' AND visit_date = VN_NOW::date`.
   - Response `200 OK` cho cả vé hợp lệ và vé không hợp lệ (`{ "valid": bool, "reason": string, "order": TicketOrder | null }`):
     - Hợp lệ: `valid: true`, `reason: ""`, `order` có `status: "USED"`, `checkedInAt` đã gán, kèm `items` để nhân viên đếm đủ số khách trong đoàn (soát **1 lần duy nhất cho cả đoàn**, không kiểm tra khung giờ — `FR44`).
     - Không hợp lệ (`valid: false`):

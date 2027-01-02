@@ -1,6 +1,6 @@
 # services
 
-Lớp nghiệp vụ («service» trong Hình 11): chứa quy tắc nghiệp vụ và điều phối giao dịch, không đọc/ghi HTTP trực tiếp.
+Lớp nghiệp vụ: chứa quy tắc nghiệp vụ và điều phối giao dịch, không đọc/ghi HTTP trực tiếp.
 
 ## Nguyên tắc kiến trúc phân lớp MVC
 
@@ -12,7 +12,7 @@ Hệ thống tuân thủ chặt chẽ luồng phân lớp một chiều:
 - **Service** thực thi quy tắc nghiệp vụ, điều phối giao dịch (transaction), tích hợp cổng ngoài (`integrations/`) và ánh xạ lỗi CSDL sang ngoại lệ nghiệp vụ (`AccountError`, `ArtifactError`, `OrderError`).
 - **Repository** chỉ thực thi truy vấn CSDL qua Drogon ORM.
 
-## Danh sách các lớp Service theo 6 Epic
+## Danh sách các lớp Service theo 7 Epic
 
 - **E01 – Tài khoản & Phân quyền**:
   - `AccountService`: quản lý tài khoản nhân viên, vai trò và khóa/mở khóa tài khoản.
@@ -31,6 +31,8 @@ Hệ thống tuân thủ chặt chẽ luồng phân lớp một chiều:
   - `TicketTypeService`: quản lý loại vé và giá vé (lấy toàn bộ, lấy loại vé đang bán, thêm, sửa, xóa).
   - `TimeSlotService`: quản lý khung giờ tham quan, sức chứa và ngày đóng cửa.
   - `TicketOrderService`: kiểm tra chỗ trống, tạo đơn vé, xử lý kết quả/IPN VNPay, gửi email QR vé, xem vé của tôi và hủy đơn quá hạn.
-- **E06 – Soát vé QR & Báo cáo doanh thu**:
   - `CheckInService`: soát vé bằng mã QR và xác định lý do vé không hợp lệ.
+- **E06 – Báo cáo doanh thu**:
   - `ReportService`: tổng hợp báo cáo doanh thu, vé bán và lượt khách vào cổng.
+- **E07 – Tiện ích cho khách**:
+  - `AssistantService`: chọn dữ liệu công khai liên quan, hỏi dịch vụ AI, giới hạn số câu hỏi và lưu câu hỏi cho nhân viên xem.

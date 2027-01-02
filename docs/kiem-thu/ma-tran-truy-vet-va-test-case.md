@@ -1,12 +1,12 @@
 # Ma trận Truy vết Yêu cầu Hai chiều (RTM) & Đặc tả Ca Kiểm thử Trọng yếu — DCSV Digital CMS
 
-Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Requirements Traceability Matrix – RTM)** bảo đảm độ phủ **100%** cho toàn bộ **22/22 User Stories (`US01`–`US22`)**, **46/46 Yêu cầu chức năng (`FR01`–`FR46`)** và **13/13 Yêu cầu phi chức năng (`NFR01`–`NFR13`)** trích từ [DacTaYeuCau_DCSV_DigitalCMS.docx](../yeu-cau/DacTaYeuCau_DCSV_DigitalCMS.docx) và [MaTranPhanQuyen_DCSV_DigitalCMS_v10.docx](../yeu-cau/MaTranPhanQuyen_DCSV_DigitalCMS_v10.docx), kèm đặc tả chi tiết **33 ca kiểm thử hệ thống & chấp nhận trọng yếu**.
+Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Requirements Traceability Matrix – RTM)** bảo đảm độ phủ **100%** cho toàn bộ **25 User Stories (`US01`–`US23`, `US25`, `US26`)**, **55 Yêu cầu chức năng (`FR01`–`FR55`)** và **13/13 Yêu cầu phi chức năng (`NFR01`–`NFR13`)** trích từ [DacTaYeuCau_DCSV_DigitalCMS.docx](../yeu-cau/DacTaYeuCau_DCSV_DigitalCMS.docx) và [MaTranPhanQuyen_DCSV_DigitalCMS_v10.docx](../yeu-cau/MaTranPhanQuyen_DCSV_DigitalCMS_v10.docx), kèm đặc tả chi tiết **37 ca kiểm thử hệ thống & chấp nhận trọng yếu**.
 
 > **Lưu ý về trạng thái kiểm chứng:** Các cột trạng thái bên dưới phân biệt rõ giữa (i) test đơn vị & widget đã cài đặt sẵn trong mã nguồn (`backend/tests/*.cc`, `frontend/test/*.dart`) chạy qua CI ([ci.yml](../../.github/workflows/ci.yml)), (ii) kiểm chứng hệ thống/NFR tự động qua [kiem-chung-he-thong-va-nfr.py](kiem-chung-he-thong-va-nfr.py) trên môi trường Docker đang chạy, và (iii) kịch bản UAT nghiệm thu với người dùng & trình duyệt.
 
 ---
 
-## 1. Bảng 1 — Truy vết đầy đủ 22/22 User Stories (`US01`–`US22`)
+## 1. Bảng 1 — Truy vết 25 User Stories
 
 | Mã US | Tên User Story | Epic | Tác nhân | FR liên quan | Mã Test Case | File / Công cụ kiểm thử thực tế | Mức V-Model | Trạng thái thiết kế & bộ test |
 |---|---|---|---|---|---|---|---|---|
@@ -20,7 +20,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 | **US08** | Viết mô tả công chúng cho hiện vật | E03 | Biên tập viên | FR17, FR18 | `TC-E03-01` | `ContentRulesTest.cc`, `ContentModelsTest.cc`, `contents_test.dart` | Unit · System · UAT | Đã có Unit/Widget + Kịch bản UAT |
 | **US09** | Gửi duyệt và chỉnh sửa nội dung | E03 | Biên tập viên | FR19, FR20, FR21 | `TC-E03-02`, `TC-E03-03` | `ContentModelsTest.cc`, `contents_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System · UAT | Đã có Unit/Widget + Script System |
 | **US10** | Duyệt, xuất bản và gỡ nội dung | E03 | Quản lý bảo tàng | FR22, FR23, FR24 | `TC-E03-03`, `TC-E03-04` | `ContentModelsTest.cc`, `contents_test.dart`, `exhibitions_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System · UAT | Đã có Unit/Widget + Script System |
-| **US11** | Tạo trang triển lãm | E03 | Biên tập viên | FR25, FR26, FR27 | `TC-E03-05` | `ExhibitionModelsTest.cc`, `exhibitions_test.dart`, `OopDesignTest.cc` *(Task 1)* | Unit · Integration · UAT | Đã có Unit/Widget + Kịch bản UAT |
+| **US11** | Tạo trang triển lãm | E03 | Biên tập viên | FR25, FR26, FR27 | `TC-E03-05` | `ExhibitionModelsTest.cc`, `exhibitions_test.dart`, `OopDesignTest.cc` | Unit · Integration · UAT | Đã có Unit/Widget + Kịch bản UAT |
 | **US12** | Xem trang chủ và thông tin tham quan | E04 | Khách tham quan | FR28, FR29 | `TC-E04-01` | `ExhibitionModelsTest.cc` (`PortalModel`), `portal_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · System · UAT | Đã có Unit/Widget + Script NFR01 |
 | **US13** | Duyệt hiện vật theo khu trưng bày | E04 | Khách tham quan | FR30 | `TC-E04-02` | `portal_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Integration · System · UAT | Đã có Widget + Script System |
 | **US14** | Tìm kiếm hiện vật | E04 | Khách tham quan | FR31 | `TC-E04-03` | `ArtifactModelsTest.cc` (`ArtifactQuery`), `portal_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System · UAT | Đã có Unit/Widget + Script `unaccent` |
@@ -28,12 +28,12 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 | **US16** | Xem triển lãm trực tuyến | E04 | Khách tham quan | FR33 | `TC-E04-05` | `ExhibitionModelsTest.cc`, `portal_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · System · UAT | Đã có Unit/Widget + Script System |
 | **US17** | Thiết lập loại vé và giá vé | E05 | Quản lý bảo tàng | FR34, FR35 | `TC-E05-01` | `ModelsTest.cc` (`TicketTypeModel`), `ticket_settings_page_test.dart` | Unit · Integration · UAT | Đã có Unit/Widget + Kịch bản UAT |
 | **US18** | Thiết lập khung giờ, sức chứa và ngày đóng cửa | E05 | Quản lý bảo tàng | FR36, FR37 | `TC-E05-02` | `ModelsTest.cc` (`TimeSlotModel`), `ticket_settings_page_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System · UAT | Đã có Unit/Widget + Script `gist` |
-| **US19** | Mua vé online | E05 | Thành viên | FR38, FR39, FR40, FR41 | `TC-E05-03`, `TC-E05-04`, `TC-NFR-04`, `TC-NFR-05` | `ModelsTest.cc`, `VnpaySignatureTest.cc`, `EmailReportTest.cc`, `ticket_purchase_page_test.dart`, `payment_result_page_test.dart`, `OopDesignTest.cc` *(Task 1)*, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System · UAT | Đã có Unit/Widget + Script NFR06/07 |
+| **US19** | Mua vé online | E05 | Thành viên | FR38, FR39, FR40, FR41 | `TC-E05-03`, `TC-E05-04`, `TC-NFR-04`, `TC-NFR-05` | `ModelsTest.cc`, `VnpaySignatureTest.cc`, `EmailReportTest.cc`, `ticket_purchase_page_test.dart`, `payment_result_page_test.dart`, `OopDesignTest.cc`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System · UAT | Đã có Unit/Widget + Script NFR06/07 |
 | **US20** | Xem vé của tôi | E05 | Thành viên | FR42 | `TC-E05-05` | `EmailReportTest.cc` (`MyOrders`), `my_tickets_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · System · UAT | Đã có Unit/Widget + Script System |
 | **US21** | Soát vé bằng mã QR | E05 | Nhân viên quầy vé | FR43, FR44, FR45 | `TC-E05-06`, `TC-E05-07` | `ModelsTest.cc` (`CheckInResultModel`), `check_in_page_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System · UAT | Đã có Unit/Widget + Script QR |
 | **US22** | Xem báo cáo doanh thu và lượt khách | E06 | Quản lý bảo tàng | FR46 | `TC-E06-01` | `EmailReportTest.cc` (`RevenueQuery`, `RevenueReport`), `reports_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System · UAT | Đã có Unit/Widget + Script System |
 
-### Mở rộng sau bảo vệ — Epic E07 (Trải nghiệm tại bảo tàng)
+### Epic E07 — Tiện ích cho khách
 
 | US | Tên | Epic | Tác nhân | FR | Ca kiểm thử | Kiểm chứng tự động |
 |---|---|---|---|---|---|---|
@@ -53,7 +53,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 
 ---
 
-## 2. Bảng 2 — Truy vết đầy đủ 46/46 Yêu cầu chức năng (`FR01`–`FR46`)
+## 2. Bảng 2 — Truy vết 46 yêu cầu chức năng ban đầu (`FR01`–`FR46`); `FR47`–`FR55` xem phần E07 ở trên
 
 | Mã FR | Tên yêu cầu (theo SRS) | US | Endpoint / Thành phần cài đặt chính | Mã Test Case | File kiểm thử trực tiếp | Mức V-Model |
 |---|---|---|---|---|---|---|
@@ -69,7 +69,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 | **FR10** | Sinh mã hiện vật | US05 | `ArtifactCode::formatArtifactCode`, `ZoneRepository::takeSequence` (`FOR UPDATE`, `next_seq`) | `TC-E02-01` | `ArtifactCodeTest.cc`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System |
 | **FR11** | Sửa và xóa hồ sơ | US05 | `PUT /api/v1/artifacts/{id}`, `DELETE /api/v1/artifacts/{id}` (chỉ xóa `DRAFT`; sửa `PUBLISHED`/`UNPUBLISHED` về `DRAFT`) | `TC-E02-02` | `ArtifactService.cc`, `ArtifactRepository.cc`, `artifacts_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Integration · System · UAT |
 | **FR12** | Tra cứu hiện vật nội bộ | US05 | `GET /api/v1/artifacts?q=&zoneId=&status=&page=&pageSize=`, `GET /api/v1/artifacts/{id}` | `TC-E02-02` | `ArtifactModelsTest.cc` (`ArtifactQuery`), `artifacts_test.dart` | Unit · Integration · UAT |
-| **FR13** | Tải ảnh lên | US06 | `POST /api/v1/artifacts/{id}/media`, `MediaRules::detectImageType` & `imageProblem` (`<= 10 MB`), `MediaStorage` | `TC-E02-03` | `MediaRulesTest.cc`, `artifacts_test.dart`, `OopDesignTest.cc` *(Task 1)*, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System |
+| **FR13** | Tải ảnh lên | US06 | `POST /api/v1/artifacts/{id}/media`, `MediaRules::detectImageType` & `imageProblem` (`<= 10 MB`), `MediaStorage` | `TC-E02-03` | `MediaRulesTest.cc`, `artifacts_test.dart`, `OopDesignTest.cc`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System |
 | **FR14** | Gắn tài nguyên vào hiện vật | US06 | `POST /api/v1/artifacts/{id}/videos`, `PUT /api/v1/artifacts/{id}/media-order` (`is_cover`, `sort_order`) | `TC-E02-03` | `MediaRulesTest.cc`, `ArtifactModelsTest.cc` (`VideoRequest`, `MediaOrderRequest`), `artifacts_test.dart` | Unit · Integration · UAT |
 | **FR15** | Chế độ hiển thị và nguồn ảnh | US06 | `PUT /api/v1/media/{id}`, `GET /api/v1/media/{id}/file` (mặc định `INTERNAL`; `PUBLIC` cần nguồn & giấy phép) | `TC-E02-04`, `TC-NFR-03` | `ArtifactModelsTest.cc` (`MediaModel`), `artifacts_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · Integration · System |
 | **FR16** | Quản lý khu trưng bày | US07 | `GET /api/v1/zones`, `PUT/DELETE /api/v1/zones/{id}`, `PUT /api/v1/zones/{id}/cover`, `ON DELETE RESTRICT` | `TC-E02-05` | `ArtifactModelsTest.cc` (`ZoneModel`), `artifacts_test.dart` (`ZONE_HAS_ARTIFACTS`) | Unit · Integration · UAT |
@@ -116,17 +116,17 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 | **NFR04** | Bảo mật | Ảnh nội bộ, vị trí lưu giữ, tình trạng bảo quản và nội dung chưa xuất bản không mở được khi chưa đăng nhập nhân viên phù hợp | `PublicRepository` lọc `status='PUBLISHED'` & `visibility='PUBLIC'`, trả `404`; `ArtifactRepository`/`MediaService` ẩn 2 trường nội bộ & chặn `INTERNAL` với BTV (`403`) | `TC-NFR-03` | `ArtifactModelsTest.cc`, `ExhibitionModelsTest.cc`, `artifacts_test.dart`, `contents_test.dart`, `portal_test.dart`, `kiem-chung-he-thong-va-nfr.py` | Unit · System · Validation |
 | **NFR05** | Bảo mật | Website và API chạy qua HTTPS khi triển khai | Cấu hình `VNPAY_RETURN_URL`, địa chỉ IPN công khai HTTPS trong `.env.example`, header JWT `Bearer`, tách CORS qua `CORS_ALLOWED_ORIGIN` | `TC-NFR-07` | `.env.example`, `main.cc` (`setupCors`), kiểm tra cấu hình triển khai | Static Verification · UAT — **chưa đạt khi chạy local** (Docker chỉ có HTTP); HTTPS có khi triển khai qua Cloudflare Tunnel |
 | **NFR06** | Bảo mật | Thanh toán chỉ qua VNPay; không lưu thẻ và kiểm tra checksum kết quả trả về | `VnpayGateway` không nhận/lưu số thẻ; `vnpayVerify` dùng HMAC-SHA512 và so sánh hằng thời gian `CRYPTO_memcmp`; `payment/return` & `payment/ipn` tự xác minh | `TC-NFR-04` | `VnpaySignatureTest.cc`, `payment_result_page_test.dart`, `kiem-chung-he-thong-va-nfr.py` (`RspCode == "97"`, `"04"`, `"00"`, `"02"`) | Unit · Integration · System |
-| **NFR07** | Tin cậy | Không bao giờ bán vượt sức chứa kể cả khi nhiều người mua cùng lúc | `TicketOrderRepository::lockSlotAndCountRemaining` khóa dòng `time_slots` bằng `SELECT ... FOR UPDATE` trong transaction | `TC-NFR-05` | `TicketOrderRepository.cc`, `TicketOrderService.cc`, `kiem-chung-he-thong-va-nfr.py` (stress test 20 luồng đồng thời) | Integration · System (Validation) |
+| **NFR07** | Tin cậy | Không bao giờ bán vượt sức chứa kể cả khi nhiều người mua cùng lúc | `TicketOrderRepository::lockSlotAndCountRemaining` khóa dòng `time_slots` bằng `SELECT ... FOR UPDATE` trong transaction | `TC-NFR-05` | `TicketOrderRepository.cc`, `TicketOrderService.cc`, `kiem-chung-he-thong-va-nfr.py` (thử 20 người đặt vé cùng lúc) | Integration · System (Validation) |
 | **NFR08** | Tin cậy | Đơn đã thanh toán giữ nguyên giá lúc mua khi giá vé thay đổi | Cột `order_items.unit_price` sao chép `ticket_types.price` tại lúc đặt; `ReportRepository` tính `i.quantity * i.unit_price` | `TC-NFR-06` | `02_schema.sql`, `TicketOrderRepository.cc`, `ReportRepository.cc`, `ModelsTest.cc` | Unit · Integration · UAT |
 | **NFR09** | Khả dụng | Giao diện hiển thị tốt từ chiều rộng `360 px` đến `1920 px` | Responsive layout trong các trang Flutter (`LayoutBuilder`, drawer ở `360px`) | `TC-NFR-08` | `portal_test.dart` (360, 768, 1199, 1280, 1920 px), `artifacts_test.dart`, `contents_test.dart`, `exhibitions_test.dart`, `reports_test.dart` (360 px), `my_tickets_test.dart` (400 px); trang mua vé mới test ở 1400 px | Widget Test · UAT |
 | **NFR10** | Khả dụng | Giao diện tiếng Việt; ngày `dd/mm/yyyy`; tiền VNĐ dấu chấm; lỗi cạnh trường | `formatVnd()`, `formatDate()`, `TextFormField` validator, `ticketMail()` | `TC-NFR-08` | `formatters_test.dart`, `EmailReportTest.cc` (`1.240.000 ₫`, `05/12/2026`), `artifacts_test.dart`, `auth_test.dart` | Unit · Widget · UAT |
 | **NFR11** | Tương thích | Chạy trên Chrome, Edge, Firefox mới; soát vé trên trình duyệt di động có camera | Flutter Web + `mobile_scanner` hỗ trợ camera trình duyệt + ô nhập tay dự phòng (`CheckInPage`) | `TC-E05-06` | `check_in_page_test.dart`, nghiệm thu đa trình duyệt (UAT) | UAT |
-| **NFR12** | Bảo trì | FE và BE tách riêng qua REST API; kho lưu ảnh riêng (`MediaStorage`); Git + `README.md` | Kiến trúc tách `backend/` và `frontend/`; `MediaStorage` trừu tượng kho ảnh; Git + [README.md](../../README.md) + [ci.yml](../../.github/workflows/ci.yml) | `TC-NFR-07` | `kien-truc.md`, `CMakeLists.txt`, `ci.yml`, `OopDesignTest.cc` *(Task 1)* | Static Verification |
+| **NFR12** | Bảo trì | FE và BE tách riêng qua REST API; kho lưu ảnh riêng (`MediaStorage`); Git + `README.md` | Kiến trúc tách `backend/` và `frontend/`; `MediaStorage` trừu tượng kho ảnh; Git + [README.md](../../README.md) + [ci.yml](../../.github/workflows/ci.yml) | `TC-NFR-07` | `kien-truc.md`, `CMakeLists.txt`, `ci.yml`, `OopDesignTest.cc` | Static Verification |
 | **NFR13** | Pháp lý | Ảnh công khai luôn ghi nguồn và giấy phép | `CHECK (visibility = 'INTERNAL' OR (source <> '' AND license <> ''))` ở DB, `MediaUpdateRequest::fromJson` ở Model, bảng nguồn [nguon-hien-vat.md](../du-lieu/nguon-hien-vat.md) | `TC-E02-04` | `ArtifactModelsTest.cc` (`PublicNeedsSourceAndLicense`), `02_schema.sql`, `contents_test.dart`, `portal_test.dart` | Static · Unit · Integration |
 
 ---
 
-## 4. Đặc tả chi tiết 33 Ca Kiểm thử Hệ thống & Chấp nhận Trọng yếu
+## 4. Đặc tả chi tiết 37 Ca Kiểm thử Hệ thống & Chấp nhận Trọng yếu
 
 ### 4.1. Epic E01 — Quản lý người dùng
 
@@ -433,12 +433,12 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
   - Số chỗ còn lại `remaining` giảm đi đúng `3` chỗ ngay lập tức.
 - **Trạng thái / Cách kiểm chứng:** `ModelsTest.cc` (`DropsUnknownFields`), `TicketOrderService.cc`, `ticket_purchase_page_test.dart`, `kiem-chung-he-thong-va-nfr.py`.
 
-#### `TC-E05-04` — Xác nhận IPN thanh toán, idempotency, gửi email QR và tự hủy đơn quá 15 phút
+#### `TC-E05-04` — Xác nhận IPN thanh toán, không xử lý trùng, gửi email QR và tự hủy đơn quá 15 phút
 - **Liên kết:** `US19` · `FR40`, `FR41`, `NFR06` | **Mức độ:** System / UAT (Critical)
 - **Tiền điều kiện:** Đơn vé `PENDING` có `code = C` và `totalAmount = A`; biết `VNPAY_HASH_SECRET`.
 - **Bước thực hiện & Dữ liệu thử:**
   1. Gửi `GET /api/v1/payment/ipn` với `vnp_TxnRef=C`, `vnp_Amount=A*100`, `vnp_ResponseCode=00`, `vnp_TransactionStatus=00`, ký HMAC-SHA512 hợp lệ.
-  2. Gửi lại đúng request IPN đó lần thứ 2 (Idempotency).
+  2. Gửi lại đúng request IPN đó lần thứ 2.
   3. Kiểm tra hộp thư của Thành viên đặt đơn vừa thanh toán (cần cấu hình `SMTP_*`); đối với một đơn `PENDING` khác, đợi quá 15 phút để `ExpiredOrderJob` chạy.
 - **Kết quả mong đợi:**
   - Lần 1 IPN trả `{"RspCode":"00","Message":"Confirm Success"}`; đơn chuyển `PAID`; hộp thư nhận đúng **1 email** chứa ảnh QR nhúng (`cid:qr`), giá tiền định dạng dấu chấm (`NFR10`).
@@ -532,7 +532,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 - **Kết quả mong đợi:** IPN sai chữ ký trả `{"RspCode":"97","Message":"Invalid signature"}`; `/payment/return` sai chữ ký trả `400 INVALID_SIGNATURE`; IPN sai số tiền trả `{"RspCode":"04","Message":"Invalid amount"}`; đơn giữ nguyên `PENDING`.
 - **Trạng thái / Cách kiểm chứng:** `VnpaySignatureTest.cc` + kiểm chứng tự động trong `kiem-chung-he-thong-va-nfr.py`.
 
-#### `TC-NFR-05` — Stress test 20 luồng đồng thời chống bán vượt sức chứa (`FOR UPDATE`)
+#### `TC-NFR-05` — Thử 20 người đặt vé cùng lúc, không bán vượt sức chứa (`FOR UPDATE`)
 - **Liên kết:** `NFR07`, `FR38`, `FR39` | **Mức độ:** System (Critical)
 - **Tiền điều kiện:** Khung giờ tham quan còn đúng `R` chỗ trống (`R < 20 * qty_per_thread`).
 - **Bước thực hiện & Dữ liệu thử:**
@@ -546,7 +546,7 @@ Tài liệu này thiết lập **Ma trận truy vết yêu cầu hai chiều (Re
 
 ---
 
-### 4.7. Epic E07 — Trải nghiệm tại bảo tàng (mở rộng)
+### 4.7. Epic E07 — Tiện ích cho khách
 
 #### `TC-E07-01` — Xem hiện vật trên dòng thời gian
 - **Liên kết:** `US23` · `FR47`, `FR48` | **Mức độ:** System / UAT (High)

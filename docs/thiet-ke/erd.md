@@ -11,7 +11,7 @@ Tài liệu này mô tả chi tiết lược đồ cơ sở dữ liệu quan h�
 
 ## 1. Tổng quan lược đồ và dữ liệu hạt giống
 
-Lược đồ gồm **12 bảng vật lý** (và bảng `assistant_questions` thêm sau ở `09_cau_hoi_tro_ly.sql`, không liên kết bảng nào, chưa có trên sơ đồ) thuộc 4 phân hệ (`E01`, `E02`, `E03`, `E05`), cộng 1 extension và 1 kiểu miền tùy biến:
+Lược đồ gồm **13 bảng vật lý** thuộc 5 phân hệ (`E01`, `E02`, `E03`, `E05`, `E07`); bảng `assistant_questions` tạo ở `09_cau_hoi_tro_ly.sql` và không liên kết bảng nào, cộng 1 extension và 1 kiểu miền tùy biến:
 
 - **Extension:** `unaccent` ([01_extensions.sql](../../database/init/01_extensions.sql)) phục vụ tìm kiếm tiếng Việt không dấu và không phân biệt hoa thường (`FR31`).
 - **Kiểu dữ liệu tùy biến:** `CREATE TYPE timerange AS RANGE (subtype = time)` ([02_schema.sql](../../database/init/02_schema.sql)) cho ràng buộc loại trừ chống chồng lấn khung giờ (`FR36`).
@@ -22,7 +22,7 @@ Lược đồ gồm **12 bảng vật lý** (và bảng `assistant_questions` th
 
 ---
 
-## 2. Đặc tả chi tiết 12 bảng vật lý
+## 2. Đặc tả chi tiết các bảng
 
 ### 2.1. Phân hệ E01 – Người dùng & Phiên
 

@@ -12,13 +12,13 @@ Tầng **Model** của kiến trúc MVC + Layered (xem [docs/thiet-ke/kien-truc.
 ## Thiết kế OOP & Danh sách Model theo phân hệ
 
 ### Kế thừa & Đa hình (E03 – Biên tập và duyệt)
-- **`Content`** (`Content.h` / `Content.cc`): **lớp trừu tượng** mô hình hóa vòng đời nội dung `SM01` (`submitForReview`, `approve`, `reject`, `unpublish`, `edit`, `toContentItem`, `checkRequiredReviewFields`) với các phương thức thuần ảo `contentType()`, `displayTitle()`, `displayCode()`, `assignedEditorId()`, `readyForReview()`.
+- **`Content`** (`Content.h` / `Content.cc`): **lớp trừu tượng** mô hình hóa vòng đời nội dung `SM01` (`submitForReview`, `approve`, `reject`, `unpublish`, `edit`, `toContentItem`, `checkRequiredReviewFields`) với các phương thức trừu tượng `contentType()`, `displayTitle()`, `displayCode()`, `assignedEditorId()`, `readyForReview()`.
 - **`Artifact : public Content`** (`Artifact.h` / `Artifact.cc`): kế thừa `Content`; sở hữu theo quan hệ **Composition** tập `std::vector<MediaAsset> media`; ẩn `conservationStatus`, `storageLocation` khi xuất `toDetailJson()` cho Biên tập viên và xuất bản thể công khai qua `toPublicJson()` / `toPublicDetailJson()`.
 - **`Exhibition : public Content`** (`Exhibition.h` / `Exhibition.cc`): kế thừa `Content`; sở hữu theo quan hệ **Composition** tập `std::vector<ExhibitionItem> items`; thêm kiểm tra ảnh bìa và ít nhất 1 hiện vật trong `readyForReview()`.
 - DTO dùng chung trong `Content.h`: `ContentItem`, `ContentState`, `ContentQuery`, `PublicDescriptionRequest`, `RejectRequest`.
-- **Lưu ý:** `Content` và các phương thức vòng đời của nó là **mô hình miền minh họa OOP**, chỉ được gọi trong `backend/tests/OopDesignTest.cc`. Luồng thật không nạp `Content` để đổi trạng thái: `ContentService` gọi `ContentRepository`, và trạng thái được enforce bằng câu `UPDATE` có điều kiện trong `ContentRepository`, `ArtifactRepository` (`status <> 'PENDING'`, trả `CONTENT_LOCKED`) và `TicketOrderRepository`, để nguyên tử khi nhiều người thao tác cùng lúc (xem [kien-truc.md](../../../docs/thiet-ke/kien-truc.md) mục 1.3). `ContentItem` cho hàng chờ duyệt do `ContentRepository` dựng thẳng từ truy vấn `UNION ALL`.
+- **Lưu ý:** `Content` và các phương thức vòng đời của nó là **mô hình miền minh họa OOP**, chỉ được gọi trong `backend/tests/OopDesignTest.cc`. Luồng thật không nạp `Content` để đổi trạng thái: `ContentService` gọi `ContentRepository`, và trạng thái được enforce bằng câu `UPDATE` có điều kiện trong `ContentRepository`, `ArtifactRepository` (`status <> 'PENDING'`, trả `CONTENT_LOCKED`) và `TicketOrderRepository`, để không ghi đè nhau khi nhiều người thao tác cùng lúc (xem [kien-truc.md](../../../docs/thiet-ke/kien-truc.md) mục 1.3). `ContentItem` cho hàng chờ duyệt do `ContentRepository` dựng thẳng từ truy vấn `UNION ALL`.
 
-### Theo từng Epic (E01–E06)
+### Theo từng Epic (E01–E07)
 - **E01 – Người dùng (`Account.h`, `PasswordReset.h`):**
   `Account` (ẩn hoàn toàn `passwordHash`, `sessionVersion` khỏi `toJson()`), `Role`, `LoginRequest`, `RegisterRequest`, `StaffAccountRequest`, `AuthSession`, `ForgotPasswordRequest`, `ResetPasswordRequest`, `passwordResetMail()`.
 - **E02 – Hiện vật & Tài nguyên số (`Zone.h`, `Artifact.h`, `MediaAsset.h`):**
@@ -29,6 +29,8 @@ Tầng **Model** của kiến trúc MVC + Layered (xem [docs/thiet-ke/kien-truc.
   `TicketType`, `TimeSlot`, `ClosedDay`, `SlotAvailability`, `DayStatus`, `DayAvailability`, `TicketOrder` (sở hữu **Composition** `std::vector<OrderItem> items` lưu `unitPrice` theo `NFR08`), `OrderStatus`, `OrderLine`, `CreateOrderRequest`, `CreatedOrder`, `MyOrders`, `ticketMail()`, `CheckInResult`, `PaymentResult`, `IpnReply`.
 - **E06 – Báo cáo (`Report.h`):**
   `RevenueQuery`, `RevenueRow`, `RevenueReport`.
+- **E07 – Tiện ích cho khách (`Assistant.h`):**
+  câu hỏi và câu trả lời của trợ lý AI; khoảng năm của dòng thời gian nằm trong `Artifact`, bản thuyết minh nằm trong `MediaAsset`.
 - **Tiện ích dùng chung:** `JsonFields.h`.
 
 Kiểm thử đơn vị cho các lớp trên nằm tại `ModelsTest.cc`, `ArtifactModelsTest.cc`, `ContentModelsTest.cc`, `ExhibitionModelsTest.cc`, `EmailReportTest.cc` và `OopDesignTest.cc`.

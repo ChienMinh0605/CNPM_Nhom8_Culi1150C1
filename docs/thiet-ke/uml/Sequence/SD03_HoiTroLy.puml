@@ -1,0 +1,37 @@
+@startuml SD03_HoiTroLy
+skinparam defaultFontName "Noto Sans"
+skinparam shadowing false
+skinparam ArrowColor #374151
+skinparam sequenceMessageAlign center
+skinparam actor {
+  BorderColor #1E3A5F
+  BackgroundColor #1E3A5F
+}
+actor "Khách tham quan" as K
+boundary "Khung trợ lý" as UI #EAF2FD
+participant "Xử lý câu hỏi\n<size:10>:AssistantService</size>" as S #E8EBF5
+participant "Dữ liệu công khai\n<size:10>:PublicRepository</size>" as R #E6F4F1
+participant "Dịch vụ AI\n<size:10>Gemini</size>" as AI #F1EAF9
+autonumber "0."
+K -> UI : Gõ hoặc nói câu hỏi
+UI -> S : Gửi câu hỏi và hiện vật đang xem\n<size:10><i>POST /api/v1/public/questions</i></size>
+activate S
+alt hỏi quá nhanh hoặc hết lượt trong ngày
+  S --> UI : Báo khách hỏi lại sau
+else còn lượt
+  S -> R : Lấy danh mục, bài viết liên quan,\ntriển lãm, giờ mở cửa, chỗ trống
+  activate R
+  R --> S : Chỉ gồm nội dung đã công khai
+  deactivate R
+  S -> AI : Câu hỏi kèm dữ liệu của bảo tàng
+  activate AI
+  AI --> S : Câu trả lời, có ghi mã hiện vật
+  deactivate AI
+  S -> S : Đổi mã thành thẻ hiện vật,\nbỏ mã không có trong danh mục
+  S -> S : Lưu câu hỏi (không kèm tên khách)
+  S --> UI : Câu trả lời, thẻ hiện vật, câu gợi ý
+end
+deactivate S
+UI --> K : Hiện câu trả lời, khách bấm thẻ để mở bài gốc
+K -> UI : Đánh giá «Hữu ích» hoặc «Chưa đúng»
+@enduml
