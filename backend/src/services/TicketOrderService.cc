@@ -180,7 +180,7 @@ drogon::Task<PaymentResult> TicketOrderService::paymentResultCoro(
   if (!order) throw OrderError("NOT_FOUND", "Không tìm thấy đơn vé");
   // Môi trường devreg Sandbox mới không cấp trang cấu hình IPN URL; khi bật
   // VNPAY_CONFIRM_ON_RETURN=true, xác nhận luôn từ chữ ký HMAC-SHA512 hợp lệ
-  // do VNPay trả về (vẫn giữ nguyên tính lũy đẳng với /api/v1/payment/ipn).
+  // do VNPay trả về (mỗi đơn vẫn chỉ được xác nhận một lần như /api/v1/payment/ipn).
   if (order->status == OrderStatus::Pending &&
       env("VNPAY_CONFIRM_ON_RETURN") == "true" &&
       params["vnp_ResponseCode"] == "00" &&

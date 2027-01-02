@@ -1,8 +1,8 @@
 # integrations
 
-Tầng kết nối dịch vụ và hạ tầng bên ngoài theo mô hình **Dependency Injection / Aggregation** trong [CD02](../../../docs/thiet-ke/uml/Class/CD02_ThietKe_BanVe_E05.png). Mỗi loại dịch vụ được tách thành một **interface thuần ảo** (nằm ngoài Drogon để tầng nghiệp vụ và unit test có thể tiêm mock độc lập) và một **lớp cài đặt cụ thể**:
+Tầng kết nối dịch vụ và hạ tầng bên ngoài theo mô hình **Dependency Injection / Aggregation** trong [CD02](../../../docs/thiet-ke/uml/Class/CD02_ThietKe_BanVe_E05.png). Mỗi loại dịch vụ được tách thành một **interface** (nằm ngoài Drogon để tầng nghiệp vụ và unit test có thể tiêm mock độc lập) và một **lớp cài đặt cụ thể**:
 
-| Interface thuần ảo | Lớp cài đặt thực tế | Vai trò & Cấu hình |
+| Interface | Lớp cài đặt thực tế | Vai trò & Cấu hình |
 |---|---|---|
 | **`PaymentGateway`** (`PaymentGateway.h`) | **`VnpayGateway`** (`VnpayGateway.h` / `.cc`) | Tạo URL thanh toán và xác minh chữ ký HMAC-SHA512 của VNPay Sandbox (`VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_PAYMENT_URL`, `VNPAY_RETURN_URL`). |
 | **`EmailSender`** (`EmailSender.h`) | **`Mailer`** / alias `SmtpEmailSender` (`Mailer.h` / `.cc`) | Gửi email qua SMTP bằng `libcurl` trên luồng nền riêng `mailLoop()` (`SMTP_URL`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`): gửi qua Gmail SMTP (STARTTLS); để trống `SMTP_URL` thì không gửi thư, chỉ ghi lỗi vào log. |

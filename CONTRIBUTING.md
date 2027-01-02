@@ -38,13 +38,12 @@ docs: bổ sung ERD
 
 - Mỗi User Story là một Issue (dùng mẫu «User Story»), các Task là danh sách đánh dấu trong Issue đó.
 - Lỗi phát hiện khi kiểm thử dùng mẫu «Báo lỗi».
-- Danh sách 22 User Story theo sprint: [docs/quan-ly/backlog.md](docs/quan-ly/backlog.md).
 
 ## Quy ước mã nguồn
 
 **Backend (C++20)**
 
-- Tên lớp `PascalCase`, hàm và biến `camelCase`, hằng số `UPPER_SNAKE_CASE`; tên bằng tiếng Anh, khớp tên lớp ở Hình 10 và Hình 11.
+- Tên lớp `PascalCase`, hàm và biến `camelCase`, hằng số `UPPER_SNAKE_CASE`; tên bằng tiếng Anh, khớp tên lớp trong biểu đồ lớp (`docs/thiet-ke/uml/Class`).
 - Mỗi lớp một cặp file `.h` / `.cc`, đặt đúng thư mục tầng (`controllers`, `services`, `repositories`…).
 - Controller chỉ đọc yêu cầu và trả kết quả; quy tắc nghiệp vụ nằm ở service; SQL nằm ở repository.
 - Mọi API (trừ phần công khai) phải kiểm tra quyền ở máy chủ (NFR03).

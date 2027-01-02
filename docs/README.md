@@ -1,44 +1,32 @@
-# Tài liệu dự án – DCSV Digital CMS
+# Tài liệu kèm mã nguồn
 
 | Thư mục | Nội dung |
 |---|---|
-| [yeu-cau/](yeu-cau/) | Tài liệu đặc tả yêu cầu (22 User Stories, 46 FR, 13 NFR) và [Ma trận phân quyền v1.0](yeu-cau/MaTranPhanQuyen_DCSV_DigitalCMS_v10.docx) |
-| [thiet-ke/](thiet-ke/) | [Kiến trúc 4+1](thiet-ke/kien-truc.md), [Đặc tả API](thiet-ke/api.md), [Mô hình dữ liệu ERD](thiet-ke/erd.md), [ERD_DCSV.png](thiet-ke/ERD_DCSV.png), sơ đồ tổng quan (Hình 1) và 12 sơ đồ UML (Hình 2–13) |
-| [kiem-thu/](kiem-thu/) | [VModel_DCSV.png](kiem-thu/VModel_DCSV.png), [Kế hoạch kiểm thử V-Model](kiem-thu/ke-hoach-kiem-thu-v-model.md), [Ma trận truy vết RTM & Test Case](kiem-thu/ma-tran-truy-vet-va-test-case.md), script kiểm chứng tự động [kiem-chung-he-thong-va-nfr.py](kiem-thu/kiem-chung-he-thong-va-nfr.py) |
-| [du-lieu/](du-lieu/) | [nguon-hien-vat.md](du-lieu/nguon-hien-vat.md) (nguồn, ảnh và giấy phép của 60 hiện vật thật trong 5 khu) |
-| [quan-ly/](quan-ly/) | [Backlog theo sprint](quan-ly/backlog.md) (trạng thái hoàn thiện E01–E06), [Quản lý rủi ro](quan-ly/quan-ly-rui-ro.md) |
-| [bao-cao/](bao-cao/) | [Báo cáo cuối kỳ](bao-cao/bao-cao-cuoi-ky.pdf) và [slide cuối kỳ](bao-cao/slide-cuoi-ky.pdf) (PDF, đã lược mã số sinh viên) |
+| [yeu-cau/](yeu-cau/) | Đặc tả yêu cầu của phạm vi ban đầu (22 User Story, 46 FR, 13 NFR) và [ma trận phân quyền](yeu-cau/MaTranPhanQuyen_DCSV_DigitalCMS_v10.docx). US23, US25, US26 (FR47–FR55) bổ sung sau, xem [ma trận truy vết](kiem-thu/ma-tran-truy-vet-va-test-case.md) |
+| [thiet-ke/](thiet-ke/) | [Kiến trúc 4+1](thiet-ke/kien-truc.md), [đặc tả REST API](thiet-ke/api.md), [cơ sở dữ liệu](thiet-ke/erd.md) và các sơ đồ |
+| [kiem-thu/](kiem-thu/) | [Kế hoạch kiểm thử theo mô hình chữ V](kiem-thu/ke-hoach-kiem-thu-v-model.md), [ma trận truy vết](kiem-thu/ma-tran-truy-vet-va-test-case.md), script kiểm tra hệ thống và script chấm trợ lý AI |
+| [du-lieu/](du-lieu/) | [Nguồn và giấy phép](du-lieu/nguon-hien-vat.md) của 60 hiện vật |
 
----
+## Sơ đồ
 
-## Danh sách sơ đồ & hình vẽ
+Số hình theo báo cáo cuối kỳ. Mỗi ảnh có tệp nguồn `.drawio` hoặc `.puml` cùng thư mục.
 
-| Hình | Nội dung | Tệp ảnh | Nguồn / Tài liệu liên quan |
-|---|---|---|---|
-| 1 | Tổng quan hệ thống mức cao | [HighLevel_SystemOverview_DCSV.png](thiet-ke/HighLevel_SystemOverview_DCSV.png) | [HighLevel_SystemOverview_DCSV.drawio](thiet-ke/HighLevel_SystemOverview_DCSV.drawio) |
-| 2 | Use case tổng quát | [UC01_TongQuat.png](thiet-ke/uml/UseCase/UC01_TongQuat.png) | `thiet-ke/uml/UseCase/` |
-| 3 | Use case quản lý nội dung (E02, E03) | [UC02_QuanLyNoiDung_E02_E03.png](thiet-ke/uml/UseCase/UC02_QuanLyNoiDung_E02_E03.png) | `thiet-ke/uml/UseCase/` |
-| 4 | Use case bán vé và soát vé (E05) | [UC03_BanVe_SoatVe_E05.png](thiet-ke/uml/UseCase/UC03_BanVe_SoatVe_E05.png) | `thiet-ke/uml/UseCase/` |
-| 5 | Activity biên tập và duyệt nội dung | [AD01_BienTap_DuyetNoiDung_E03.png](thiet-ke/uml/Activity/AD01_BienTap_DuyetNoiDung_E03.png) | `thiet-ke/uml/Activity/` |
-| 6 | Activity mua vé online | [AD02_MuaVeOnline_E05.png](thiet-ke/uml/Activity/AD02_MuaVeOnline_E05.png) | `thiet-ke/uml/Activity/` |
-| 7 | Activity soát vé QR | [AD03_SoatVeQR_E05.png](thiet-ke/uml/Activity/AD03_SoatVeQR_E05.png) | `thiet-ke/uml/Activity/` |
-| 8 | State vòng đời nội dung | [SM01_VongDoiNoiDung.png](thiet-ke/uml/State/SM01_VongDoiNoiDung.png) | `thiet-ke/uml/State/` |
-| 9 | State vòng đời đơn vé | [SM02_VongDoiDonVe.png](thiet-ke/uml/State/SM02_VongDoiDonVe.png) | `thiet-ke/uml/State/` |
-| 10 | Class – mô hình khái niệm | [CD01_MoHinhKhaiNiem.png](thiet-ke/uml/Class/CD01_MoHinhKhaiNiem.png) | `thiet-ke/uml/Class/` |
-| 11 | Class – thiết kế phân hệ bán vé | [CD02_ThietKe_BanVe_E05.png](thiet-ke/uml/Class/CD02_ThietKe_BanVe_E05.png) | `thiet-ke/uml/Class/` |
-| 12 | Sequence mua vé online qua VNPay | [SD01_MuaVeOnline_VNPay.png](thiet-ke/uml/Sequence/SD01_MuaVeOnline_VNPay.png) | `thiet-ke/uml/Sequence/` |
-| 13 | Sequence soát vé QR | [SD02_SoatVeQR.png](thiet-ke/uml/Sequence/SD02_SoatVeQR.png) | `thiet-ke/uml/Sequence/` |
-| 14 | Sơ đồ thực thể – liên kết vật lý (PostgreSQL 17) | [ERD_DCSV.png](thiet-ke/ERD_DCSV.png) | [ERD_DCSV.drawio](thiet-ke/ERD_DCSV.drawio) · [thiet-ke/erd.md](thiet-ke/erd.md) |
-| 15 | Quy trình chữ V (V-Model) & V&V | [VModel_DCSV.png](kiem-thu/VModel_DCSV.png) | [VModel_DCSV.drawio](kiem-thu/VModel_DCSV.drawio) · [ke-hoach-kiem-thu-v-model.md](kiem-thu/ke-hoach-kiem-thu-v-model.md) |
-
-Mỗi sơ đồ UML và thiết kế đều có file nguồn `.drawio` (chỉnh sửa bằng draw.io) và file `.puml` (cho các sơ đồ UML) đi kèm cùng thư mục.
-
----
-
-## Trạng thái hoàn thiện giai đoạn thiết kế & kiểm thử
-
-- [x] ERD vật lý 12 bảng và lược đồ PostgreSQL 17 ([database/init/02_schema.sql](../database/init/02_schema.sql), [thiet-ke/erd.md](thiet-ke/erd.md), [thiet-ke/ERD_DCSV.png](thiet-ke/ERD_DCSV.png))
-- [x] Giao diện Flutter Web đầy đủ 4 nhóm chức năng (`portal`, `auth`, `admin`, `checkin`) và responsive `360px`–`1920px`
-- [x] Đặc tả REST API chính thức cho toàn bộ E01–E06 ([thiet-ke/api.md](thiet-ke/api.md))
-- [x] Chuẩn hóa kiểu dữ liệu C++20 và kiến trúc phân lớp + 4+1 Views ([CD02_ThietKe_BanVe_E05.png](thiet-ke/uml/Class/CD02_ThietKe_BanVe_E05.png), [thiet-ke/kien-truc.md](thiet-ke/kien-truc.md))
-- [x] Hoàn thiện bộ tài liệu V-Model, ma trận truy vết 100% US/FR/NFR và script kiểm chứng tự động ([kiem-thu/](kiem-thu/))
+| Hình | Nội dung | Tệp |
+|---|---|---|
+| 2.1 | Use case tổng quát | [UC01_TongQuat.png](thiet-ke/uml/UseCase/UC01_TongQuat.png) |
+| 2.2 | Use case quản lý nội dung | [UC02_QuanLyNoiDung_E02_E03.png](thiet-ke/uml/UseCase/UC02_QuanLyNoiDung_E02_E03.png) |
+| 2.3 | Use case bán vé và soát vé | [UC03_BanVe_SoatVe_E05.png](thiet-ke/uml/UseCase/UC03_BanVe_SoatVe_E05.png) |
+| 3.1 | Tổng quan hệ thống | [HighLevel_SystemOverview_DCSV.png](thiet-ke/HighLevel_SystemOverview_DCSV.png) |
+| 3.2 | Mô hình triển khai | [TrienKhai.png](thiet-ke/TrienKhai.png) |
+| 3.3 | Hoạt động: biên tập và duyệt nội dung | [AD01_BienTap_DuyetNoiDung_E03.png](thiet-ke/uml/Activity/AD01_BienTap_DuyetNoiDung_E03.png) |
+| 3.4 | Hoạt động: mua vé trực tuyến | [AD02_MuaVeOnline_E05.png](thiet-ke/uml/Activity/AD02_MuaVeOnline_E05.png) |
+| – | Hoạt động: soát vé QR | [AD03_SoatVeQR_E05.png](thiet-ke/uml/Activity/AD03_SoatVeQR_E05.png) |
+| 3.5 | Tuần tự: mua vé qua VNPay | [SD01_MuaVeOnline_VNPay.png](thiet-ke/uml/Sequence/SD01_MuaVeOnline_VNPay.png) |
+| 3.6 | Tuần tự: soát vé QR | [SD02_SoatVeQR.png](thiet-ke/uml/Sequence/SD02_SoatVeQR.png) |
+| 3.7 | Lớp: mô hình khái niệm | [CD01_MoHinhKhaiNiem.png](thiet-ke/uml/Class/CD01_MoHinhKhaiNiem.png) |
+| 3.8 | Lớp: phân hệ bán vé và soát vé | [CD02_ThietKe_BanVe_E05.png](thiet-ke/uml/Class/CD02_ThietKe_BanVe_E05.png) |
+| 3.9 | Trạng thái: vòng đời nội dung | [SM01_VongDoiNoiDung.png](thiet-ke/uml/State/SM01_VongDoiNoiDung.png) |
+| 3.10 | Trạng thái: vòng đời đơn vé | [SM02_VongDoiDonVe.png](thiet-ke/uml/State/SM02_VongDoiDonVe.png) |
+| 3.11 | Cơ sở dữ liệu (ERD) | [ERD_DCSV.png](thiet-ke/ERD_DCSV.png) |
+| 4.2 | Tuần tự: hỏi trợ lý AI | [SD03_HoiTroLy.png](thiet-ke/uml/Sequence/SD03_HoiTroLy.png) |
+| 6.1 | Mô hình chữ V | [VModel_DCSV.png](kiem-thu/VModel_DCSV.png) |
