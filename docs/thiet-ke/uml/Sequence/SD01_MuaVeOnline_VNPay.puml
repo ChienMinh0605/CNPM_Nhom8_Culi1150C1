@@ -3,7 +3,6 @@
 '  Xem trực tuyến: dán toàn bộ nội dung vào https://www.plantuml.com/plantuml
 ' ============================================================
 @startuml SD01_MuaVeOnline_VNPay
-title Hình 12. Biểu đồ tuần tự – Mua vé online và thanh toán qua VNPay (E05)
 
 skinparam defaultFontName "Noto Sans"
 skinparam shadowing false
@@ -144,7 +143,7 @@ deactivate TOC
 VNP -> UI : Chuyển hướng về trang kết quả\n<size:10><i>returnUrl?vnp_*</i></size>
 UI -> TOC : Lấy kết quả thanh toán\n<size:10><i>GET /api/v1/payment/return?vnp_*</i></size>
 activate TOC
-TOC -> TOS : Xem kết quả (không đổi trạng thái đơn)\n<size:10><i>paymentResult(params)</i></size>
+TOC -> TOS : Xem kết quả (hoặc xác nhận nếu\nbật VNPAY_CONFIRM_ON_RETURN)\n<size:10><i>paymentResult(params)</i></size>
 activate TOS
 TOS -> VG : Kiểm tra chữ ký\n<size:10><i>verifySignature(params)</i></size>
 activate VG
@@ -163,6 +162,6 @@ UI --> TV : hiển thị kết quả và vé QR
 note over TOC, TOR
   Đơn quá hạn giữ chỗ (15 phút) vẫn «Chờ thanh toán»: ExpiredOrderJob chạy mỗi 60 giây
   gọi cancelExpired() (UPDATE ... SET status = 'CANCELLED' WHERE status = 'PENDING'
-  AND expires_at <= now()) để hủy đơn và trả lại chỗ (FR41, Hình 6, Hình 9).
+  AND expires_at <= now()) để hủy đơn và trả lại chỗ (FR41, Hình 3.4, Hình 3.10).
 end note
 @enduml

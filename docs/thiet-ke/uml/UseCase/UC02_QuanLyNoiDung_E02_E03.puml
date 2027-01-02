@@ -4,7 +4,6 @@
 '  hoặc trong draw.io: Sắp xếp (Arrange) > Chèn (Insert) > Nâng cao (Advanced) > PlantUML
 ' ============================================================
 @startuml UC02_QuanLyNoiDung_E02_E03
-title Hình 3. Biểu đồ use case chi tiết – Phân hệ Quản lý nội dung và tài nguyên số (E02 + E03)
 left to right direction
 
 skinparam defaultFontName "Noto Sans"
@@ -47,7 +46,7 @@ rectangle "Phân hệ Quản lý nội dung và tài nguyên số (E02 + E03)" {
   usecase "Cập nhật / xóa khu trưng bày\n& ảnh bìa khu" as UC_KHU #E6F4F1;line:1F7A6B;text:155E52
   usecase "Sinh mã hiện vật\ntự động" as UC_MA #FFFFFF;line:1F7A6B;line.dashed;text:155E52
   usecase "Tải ảnh lên" as UC_TAI #FFFFFF;line:1F7A6B;line.dashed;text:155E52
-  usecase "Nhúng video YouTube" as UC_VIDEO #FFFFFF;line:1F7A6B;line.dashed;text:155E52
+  usecase "Nhúng video YouTube,\ntải bản thuyết minh" as UC_VIDEO #FFFFFF;line:1F7A6B;line.dashed;text:155E52
 
   ' ----- E03 · Biên tập & duyệt nội dung (vàng đất) -----
   usecase "Viết mô tả công chúng" as UC_MOTA #FDF4E3;line:B7791F;text:7A4B0E
